@@ -34,6 +34,30 @@ test("NOS and tagesschau feeds are configured to display headlines only", () => 
   }
 });
 
+test("new publisher feeds display only headlines, dates and links", () => {
+  const expected = new Map([
+    ["euronews-europe", "Euronews · Europa"],
+    ["euronews-world", "Euronews · Wereld"],
+    ["politico-europe", "POLITICO Europe"],
+    ["politico-us", "POLITICO US"],
+    ["vrt-nws", "VRT NWS"],
+  ]);
+  for (const [id, name] of expected) {
+    const configured = SOURCES.find(item => item.id === id);
+    assert.ok(configured, `${id} feed is configured`);
+    assert.equal(configured.name, name);
+    assert.equal(configured.feedUse, "title-only");
+  }
+  const xml = `<rss><item><title>Politics item</title><link>https://example.test/p</link><pubDate>Wed, 10 Dec 2026 10:00:00 GMT</pubDate><description>Do not display</description></item></rss>`;
+  for (const id of expected.keys()) {
+    const [article] = parseFeed(xml, SOURCES.find(item => item.id === id));
+    assert.equal(article.summary, "");
+    assert.equal(article.title, "Politics item");
+    assert.equal(article.published, "2026-12-10T10:00:00.000Z");
+  }
+  assert.equal(SOURCES.some(item => item.id === "cnn"), false);
+});
+
 test("region uses story geography before the publisher feed fallback", () => {
   assert.equal(classifyRegion("Belgian cabinet faces confidence vote", "world"), "belgium");
   assert.equal(classifyRegion("U.S. Senate begins vote", "world"), "usa");
@@ -104,6 +128,7 @@ test("worker serves the PWA shell, manifest, and a clear not-found response", as
   assert.match(await home.text(), /POLITICO Europe/);
   assert.match(await home.text(), /POLITICO US/);
   assert.match(await home.text(), /CNN/);
+  assert.match(await home.text(), /CNN · momenteel alleen als link/);
   assert.match(await home.text(), /Nederland/);
   assert.match(await home.text(), /Duitsland/);
   assert.match(await home.text(), /Verenigd Koninkrijk/);
