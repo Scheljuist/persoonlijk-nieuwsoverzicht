@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker, {SOURCES, classifyRegion, classifyTopics, groupStories, parseFeed} from "../worker/index.js";
+import worker, {SOURCES, classifyRegion, classifyEuropeSection, classifyTopics, groupStories, parseFeed} from "../worker/index.js";
 
 const source = {id:"feed-a", name:"Redactie A", origin:"België", region:"world", url:"https://example.test/rss", feedUse:"description"};
 
@@ -11,6 +11,7 @@ test("RSS items expose safe title, link, date, and allowed feed description", ()
   assert.equal(article.link, "https://news.example/story");
   assert.equal(article.summary, "The European Commission presented a new plan.");
   assert.equal(article.region, "europe");
+  assert.equal(article.europeSection, "eu");
   assert.equal(article.published, "2026-12-10T10:00:00.000Z");
 });
 
@@ -47,6 +48,25 @@ test("region uses story geography before the publisher feed fallback", () => {
   assert.equal(classifyRegion("Aid convoy reaches remote town", "world"), "world");
 });
 
+test("European stories are split by country and EU topic", () => {
+  assert.equal(classifyEuropeSection("Dutch cabinet announces a policy", "other"), "netherlands");
+  assert.equal(classifyEuropeSection("German Bundestag votes on a new law", "other"), "germany");
+  assert.equal(classifyEuropeSection("UK government announces a policy", "other"), "uk");
+  assert.equal(classifyEuropeSection("European Commission proposes new policy", "other"), "eu");
+  assert.equal(classifyEuropeSection("Swiss government announces a policy", "other"), "other");
+  assert.equal(classifyEuropeSection("A Europe story without a named place", "other"), "other");
+  assert.equal(classifyEuropeSection("Dutch cabinet", "netherlands"), "netherlands");
+});
+
+test("grouped European stories use the most common article subregion", () => {
+  const article = (title, domain, europeSection) => ({title, domain, region:"europe", europeSection, source:domain, origin:"Nederland", link:`https://${domain}/story`, published:"2026-12-10T10:00:00.000Z", topics:[], summary:""});
+  const [group] = groupStories([
+    article("Dutch cabinet announces new policy", "nos.test", "netherlands"),
+    article("Dutch government announces new policy", "guardian.test", "netherlands"),
+  ]);
+  assert.equal(group.europeSection, "netherlands");
+});
+
 test("political marker and cross-source story grouping are deterministic", () => {
   const article = (title, domain, region="europe") => ({title, domain, region, source:domain, origin:"Verenigd Koninkrijk", link:`https://${domain}/story`, published:"2026-12-10T10:00:00.000Z", topics:classifyTopics(title), summary:""});
   const groups = groupStories([
@@ -80,6 +100,11 @@ test("worker serves the PWA shell, manifest, and a clear not-found response", as
   assert.match(await home.text(), /POLITICO Europe/);
   assert.match(await home.text(), /POLITICO US/);
   assert.match(await home.text(), /CNN/);
+  assert.match(await home.text(), /Nederland/);
+  assert.match(await home.text(), /Duitsland/);
+  assert.match(await home.text(), /Verenigd Koninkrijk/);
+  assert.match(await home.text(), /Europese Unie/);
+  assert.match(await home.text(), /Andere Europese landen/);
   const manifest = await worker.fetch(new Request("https://local.test/manifest.webmanifest"));
   assert.equal(manifest.status, 200);
   assert.equal((await manifest.json()).display, "standalone");
