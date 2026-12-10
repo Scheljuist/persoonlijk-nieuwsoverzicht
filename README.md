@@ -16,7 +16,7 @@ De site toont geen artikelteksten, afbeeldingen of betaalmuurinhoud. Alleen NPR 
 
 ## Selectie en beperkingen
 
-De regio gaat over het onderwerp van een artikel; de vestigingsplaats van de redactie staat daarnaast apart. Herkenbare woorden uit de kop en toegestane feedomschrijving bepalen de regio. De feedrubriek of het URL-pad vormt een terugval wanneer er geen duidelijke plaats genoemd wordt. Gelijke artikellinks worden ontdubbeld; eenvoudige woordovereenkomst groepeert verwante koppen. Dat kan verhalen missen of gebeurtenissen ten onrechte samenvoegen. Meer onafhankelijke bronnen en actualiteit wegen mee in de volgorde; een trefwoord markeert mogelijke politiek.
+De regio gaat over het onderwerp van een artikel; de vestigingsplaats van de redactie staat daarnaast apart. Herkenbare woorden uit de kop en toegestane feedomschrijving bepalen de regio. De feedrubriek of het URL-pad vormt een terugval wanneer er geen duidelijke plaats genoemd wordt. Binnen Europa zijn er filters voor Nederland, Duitsland, Verenigd Koninkrijk, Europese Unie en andere Europese landen. Een eenvoudige trefwoordcontrole bepaalt deze subregio; landen hebben voorrang op EU-termen en koppen zonder herkende plek vallen terug op de feedrubriek (bij NOS Politiek: Nederland). Daardoor kunnen brede Europese onderwerpen ook bij “Andere Europese landen” belanden. Gelijke artikellinks worden ontdubbeld; eenvoudige woordovereenkomst groepeert verwante koppen. Dat kan verhalen missen of gebeurtenissen ten onrechte samenvoegen. Meer onafhankelijke bronnen en actualiteit wegen mee in de volgorde; een trefwoord markeert mogelijke politiek.
 
 ## Netlify en toegang
 
