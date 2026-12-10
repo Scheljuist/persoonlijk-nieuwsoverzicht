@@ -413,10 +413,10 @@ function safeReason(error) {
 
 function parseFeed(xml, source) {
   if (typeof xml !== "string" || !/<(?:rss|feed)\b/i.test(xml)) return [];
-  const blocks = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)].map(match => match[1]);
+  const blocks = [\n    ...[...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item\\s*>/gi)],\n    ...[...xml.matchAll(/<entry\\b[^>]*>([\\s\\S]*?)<\\/entry\\s*>/gi)],\n  ].sort((a,b) => a.index - b.index).map(match => match[1]);
   return blocks.map(block => {
     const title = getTag(block, "title");
-    const link = getTag(block, "link");
+    const link = getFeedLink(block);
     const published = getTag(block, "pubDate") || getTag(block, "published") || getTag(block, "updated");
     const description = getTag(block, "description") || getTag(block, "summary");
     if (!title || !safeHttpUrl(link)) return null;
@@ -438,6 +438,18 @@ function parseFeed(xml, source) {
       domain: new URL(safeHttpUrl(link)).hostname.replace(/^www\./, ""),
     };
   }).filter(Boolean).filter(item => item.title).slice(0, 30);
+}
+
+function getFeedLink(block) {
+  const textLink = getTag(block, "link");
+  if (textLink) return textLink;
+  const links = [...block.matchAll(/<link\\b([^>]*)\\/?\\s*>/gi)].map(match => {
+    const attrs = match[1];
+    const href = attrs.match(/\\bhref\\s*=\\s*["']([^"']+)["']/i)?.[1] || "";
+    const rel = attrs.match(/\\brel\\s*=\\s*["']([^"']+)["']/i)?.[1] || "alternate";
+    return {href, rel};
+  });
+  return links.find(link => link.rel.toLowerCase() !== "self" && link.href)?.href || links[0]?.href || "";
 }
 
 function getTag(xml, name) {
