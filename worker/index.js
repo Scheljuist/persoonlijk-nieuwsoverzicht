@@ -66,10 +66,10 @@ const SOURCES = [
   },
   {
     id: "euronews-europe",
-    name: "Euronews · Europa",
+    name: "Euronews · EU-nieuws",
     origin: "Frankrijk",
     region: "europe",
-    url: "https://www.euronews.com/rss?format=mrss&level=vertical&name=my-europe",
+    url: "https://www.euronews.com/rss?format=mrss&level=theme&name=european-union",
     feedUse: "title-only",
   },
   {
@@ -384,7 +384,7 @@ async function getNews() {
   const results = await Promise.all(SOURCES.map(async source => {
     try {
       const response = await fetch(source.url, {
-        headers: {"accept":"application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.5"},
+        headers: {"accept":"application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.5", "user-agent":"PersoonlijkNieuwsoverzicht/1.0 (+https://github.com/Scheljuist/persoonlijk-nieuwsoverzicht)"},
         signal: AbortSignal.timeout(7000),
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
