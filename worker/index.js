@@ -791,7 +791,7 @@ function canonicalLink(value) {
 }
 
 
-const ARTICLE_HOSTS = ["standaard.be", "npr.org", "theguardian.com", "nos.nl", "tagesschau.de", "euronews.com", "politico.eu", "politico.com", "vrt.be", "vrtnws.be", "cnn.com"];
+const ARTICLE_HOSTS = ["standaard.be", "hln.be", "nieuwsblad.be", "demorgen.be", "npr.org", "theguardian.com", "nos.nl", "tagesschau.de", "euronews.com", "politico.eu", "politico.com", "vrt.be", "vrtnws.be", "cnn.com"];
 
 class SummaryError extends Error {
   constructor(status, publicMessage) {
