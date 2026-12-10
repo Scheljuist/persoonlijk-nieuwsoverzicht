@@ -1,0 +1,40 @@
+# Mijn nieuws — persoonlijke eerste versie
+
+Dit project maakt een persoonlijke nieuwswebsite voor België, Europa, de Verenigde Staten en Wereld. De code is voorbereid voor Netlify Functions. De nieuwsfeed wordt pas opgehaald wanneer de pagina wordt geopend of ververst; er staat geen automatische taak op de achtergrond.
+
+## Bronnen in deze proef
+
+- **De Standaard** — de officiële RSS-feed `https://www.standaard.be/rss/`. De feed wordt als nieuwslezerbron gebruikt; de site toont alleen kop, publicatietijd, bron en artikel-link.
+- **NPR** — RSS-feed voor persoonlijk, niet-commercieel gebruik, met bronvermelding en link terug naar NPR. Er wordt geen AI gebruikt op NPR-inhoud.
+- **The Guardian** — RSS-feeds voor Europa, VS en Wereld; de uitgever noemt persoonlijk, niet-commercieel RSS-gebruik.
+- **VRT NWS** — alleen een rechtstreekse link naar VRT NWS. De huidige VRT-voorwaarden zeggen dat bij integratie van de RSS-feed alleen de link zelf mag worden overgenomen en dat geen VRT-feedinhoud mag worden gebruikt. Daarom worden VRT-koppen niet ingelezen of getoond.
+
+De site toont geen artikelteksten, afbeeldingen of betaalmuurinhoud. Alleen NPR en The Guardian leveren een korte RSS-omschrijving in deze proef; die blijft als uitgeversfeedtekst herkenbaar en wordt begrensd tot maximaal 280 tekens. Ze wordt niet door AI herschreven of samengevat. De Standaard wordt alleen met kop, datum, bron en link getoond.
+
+## Selectie en beperkingen
+
+De regio gaat over het onderwerp van een artikel; de vestigingsplaats van de redactie staat daarnaast apart. De rubriek van een feed vormt een terugval wanneer de kop zelf geen duidelijke regio noemt. Eenvoudige woordovereenkomst groepeert verwante koppen; dit kan verhalen missen of gebeurtenissen ten onrechte samenvoegen. Meer onafhankelijke bronnen en actualiteit wegen mee in de volgorde; een trefwoord markeert mogelijke politiek.
+
+## Netlify en toegang
+
+Netlify bouwt de publieke websitebestanden en voert `netlify/functions/news.mjs` uit voor het ophalen van feeds. Zet de Netlify-projectzichtbaarheid op **Private**. De gratis zichtbaarheid is volgens Netlify alleen toegankelijk voor de eigenaar van het team. Het GitHub-project bevat alleen broncode; zet daar nooit wachtwoorden, API-geheimen of privéberichten in.
+
+Supabase wordt in deze eerste proef niet gebruikt. Er zijn geen gebruikersvoorkeuren, bladwijzers of historische nieuwsdata die een database nodig hebben. Dat houdt het onderhoud en de kans op gratis-limietproblemen kleiner.
+
+## Lokaal bouwen en controleren
+
+```sh
+npm run build
+npm test
+npm run validate
+```
+
+De lokale tests controleren de RSS-parser, regioherkenning, groepering en PWA-bestanden. Live ophalen van feeds en toegangsbeveiliging moeten na een private Netlify-deploy worden gecontroleerd.
+
+## Officiële voorwaarden
+
+- [VRT-gebruiksvoorwaarden, met RSS en hergebruik](https://www.vrt.be/nl/info/gebruiksvoorwaarden)
+- [De Standaard: hoe RSS werkt](https://www.standaard.be/nieuws/hoe-werkt-rss/42829032.html)
+- [NPR Terms of Use](https://www.npr.org/about-npr/179876898/terms-of-use)
+- [The Guardian RSS-feeds](https://www.theguardian.com/help/feeds)
+- [Netlify project visibility](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/)
