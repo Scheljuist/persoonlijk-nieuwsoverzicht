@@ -117,6 +117,7 @@ const PAGE = `<!doctype html>
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Scheljuist">
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="/.netlify/functions/apple-icon">
   <link rel="icon" href="/scheljuist-icon-2026.svg" type="image/svg+xml">
   <title>Scheljuist Media Inc — persoonlijk nieuws</title>
   <style>
