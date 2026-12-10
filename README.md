@@ -1,4 +1,3 @@
-Warning: readFile was declared with const; use let for reassignable variables.
 # Mijn nieuws — persoonlijke eerste versie
 
 Dit project maakt een persoonlijke nieuwswebsite voor België, Europa, de Verenigde Staten en Wereld. De code is voorbereid voor Netlify Functions. De nieuwsfeed wordt pas opgehaald wanneer de pagina wordt geopend of ververst; er staat geen automatische taak op de achtergrond.
