@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker, {SOURCES, classifyRegion, classifyEuropeSection, classifyTopics, groupStories, parseFeed} from "../worker/index.js";
+import worker, {SOURCES, checkedArticleUrl, classifyRegion, classifyEuropeSection, classifyTopics, extractArticleText, groupStories, parseFeed} from "../worker/index.js";
 
 const source = {id:"feed-a", name:"Redactie A", origin:"België", region:"world", url:"https://example.test/rss", feedUse:"description"};
 
@@ -127,6 +127,29 @@ test("identical article links imported from multiple feeds appear once", () => {
   ]);
   assert.equal(groups.length, 1);
   assert.equal(groups[0].articles.length, 1);
+});
+
+
+test("article text extraction uses article paragraphs and ignores page furniture", () => {
+  const first = "The government announced a new policy after months of negotiations. ".repeat(7);
+  const second = "Officials said the proposal will now go to parliament for debate. ".repeat(7);
+  const html = "<html><nav>Navigation and cookie settings</nav><article><h1>Headline only</h1><p>" + first + "</p><p>" + second + "</p></article><aside>Related stories</aside></html>";
+  const text = extractArticleText(html);
+  assert.ok(text.length > 500);
+  assert.match(text, /months of negotiations/);
+  assert.doesNotMatch(text, /Navigation|Related stories|Headline only/);
+});
+
+test("article summary fetch allows only HTTPS publisher domains", () => {
+  assert.equal(checkedArticleUrl("https://www.politico.com/news/story").hostname, "www.politico.com");
+  assert.throws(() => checkedArticleUrl("http://www.cnn.com/story"), /beveiligde artikellinks/);
+  assert.throws(() => checkedArticleUrl("https://example.test/story"), /nieuwsbron is niet ingesteld/);
+});
+
+test("summary endpoint clearly reports missing private Gemini configuration", async () => {
+  const response = await worker.fetch(new Request("https://local.test/api/summary?url=https%3A%2F%2Fwww.politico.com%2Fnews%2Fstory"));
+  assert.equal(response.status, 503);
+  assert.match((await response.json()).error, /Gemini-sleutel/);
 });
 
 test("worker serves the PWA shell, manifest, and a clear not-found response", async () => {

@@ -9,6 +9,12 @@
   status = 200
   force = true
 
+[[redirects]]
+  from = "/api/summary"
+  to = "/.netlify/functions/summary"
+  status = 200
+  force = true
+
 [[headers]]
   for = "/manifest.webmanifest"
   [headers.values]

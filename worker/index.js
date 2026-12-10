@@ -182,6 +182,19 @@ const PAGE = `<!doctype html>
     .summary-label { margin: 0 0 3px; color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
     .summary { margin: 0; color: #49555e; font-size: 14px; line-height: 1.5; }
     .summary-source { display: inline-block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .story h3 .summary-trigger { display: inline; border: 0; padding: 0; color: var(--ink); background: transparent; text-align: left; font: inherit; font-weight: inherit; line-height: inherit; cursor: pointer; }
+    .story h3 .summary-trigger:hover { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+    .story h3 .summary-trigger:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 2px; }
+    .original-link { display: inline-block; margin-top: 6px; color: #2f5c50; font-size: 12px; font-weight: 650; text-decoration: none; }
+    .original-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .article-summary { margin-top: 12px; border-left: 3px solid var(--green); border-radius: 0 9px 9px 0; background: #f3f7f5; padding: 11px 13px; }
+    .article-summary[hidden] { display: none; }
+    .article-summary p { margin: 0; }
+    .article-summary .summary-label { margin-bottom: 5px; }
+    .article-summary .summary-copy { color: #35433d; font-size: 14px; line-height: 1.55; white-space: pre-line; }
+    .article-summary .summary-origin { margin-top: 7px; color: var(--muted); font-size: 12px; }
+    .article-summary .summary-error { color: #8b352d; font-size: 13px; }
+    .summary-disclosure { margin-top: 8px; color: var(--muted); font-size: 11px; line-height: 1.45; }
     .no-summary { margin: 10px 0 0; color: #75808a; font-size: 13px; }
     .article-list { border-top: 1px solid var(--line); padding: 4px 20px; }
     .article-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: 10px 0; }
@@ -236,7 +249,7 @@ const PAGE = `<!doctype html>
       <div class="private-note"><span class="lock" aria-hidden="true"></span>Alleen toegankelijk met jouw account</div>
     </header>
     <section class="intro" aria-label="Overzicht">
-      <p>Belangrijke verhalen uit verschillende redacties, gerangschikt per regio. Open de bron voor het volledige artikel en de context van de journalist.</p>
+      <p>Belangrijke verhalen uit verschillende redacties, gerangschikt per regio. Tik op een kop voor een korte samenvatting; open de bron voor het volledige artikel en de context.</p>
       <div class="update-box"><div class="update-time" id="updated">Nog niet bijgewerkt<strong>—</strong></div><button class="refresh" id="refresh" type="button">Ververs nieuws</button></div>
     </section>
     <nav class="region-nav" aria-label="Nieuwsregio">
@@ -260,12 +273,13 @@ const PAGE = `<!doctype html>
         <div class="stories" id="stories"><div class="empty"><strong>Even geduld</strong>De eerste nieuwsfeeds worden opgehaald.</div></div>
       </section>
       <aside class="side">
+        <section class="side-card"><h2>Samenvattingen</h2><p>Op jouw verzoek haalt de site de toegankelijke artikeltekst op en stuurt die naar Google Gemini. Bij gratis gebruik kan Google de inhoud gebruiken om producten te verbeteren. Betaal- en inlogmuren worden niet omzeild.</p></section>
         <section class="side-card"><h2>Bronnenstatus</h2><ul class="source-health" id="sources"><li>De feedstatus verschijnt na de eerste update.</li></ul></section>
         <section class="side-card"><h2>Uitgeverswebsites</h2><p>Open een uitgever om het volledige artikel en de context te lezen.</p><ul class="source-links" style="margin-top:10px"><li><a href="https://www.euronews.com/" target="_blank" rel="noopener noreferrer">Euronews</a></li><li><a href="https://www.politico.eu/" target="_blank" rel="noopener noreferrer">POLITICO Europe</a></li><li><a href="https://www.politico.com/" target="_blank" rel="noopener noreferrer">POLITICO US</a></li><li><a href="https://edition.cnn.com/" target="_blank" rel="noopener noreferrer">CNN · momenteel alleen als link</a></li><li><a href="https://www.vrt.be/vrtnws/nl/" target="_blank" rel="noopener noreferrer">VRT NWS</a></li></ul><p style="margin-top:9px">De koppen, publicatietijden en links van Euronews, POLITICO en VRT komen uit de RSS-feeds. CNN heeft momenteel geen actuele officiële RSS-feed die nieuwsberichten aanlevert.</p></section>
         <section class="side-card"><h2>Hoe de selectie werkt</h2><p>Meerdere bronnen over een vergelijkbare kop komen samen. Verhalen met meer verschillende bronnen en recentere publicaties staan eerder. Politiek wordt met herkenbare trefwoorden gemarkeerd; dat is geen oordeel over de kwaliteit of het belang.</p></section>
       </aside>
     </div>
-    <details class="method"><summary>Regio, groepering en samenvattingen</summary><p>De regio gaat over het onderwerp van het bericht. De herkomst van de redactie staat er apart bij. We bepalen de regio met herkenbare woorden in de kop en, als de feed die mag tonen, de meegestuurde omschrijving. Een feedrubriek of URL-pad is de terugval als er geen duidelijke plek genoemd wordt. Binnen Europa delen herkenbare plaats- en instellingnamen berichten in bij Nederland, Duitsland, het Verenigd Koninkrijk, de Europese Unie of Andere Europese landen. Als een kop geen van die plekken noemt, kan ze bij de laatste groep terechtkomen. Dit is een eenvoudige woordcontrole en kan soms verkeerd uitpakken. Gelijke artikellinks worden ontdubbeld; verwante koppen van verschillende berichten worden met woordovereenkomst gegroepeerd. Dat kan verhalen missen of gebeurtenissen ten onrechte samenvoegen. Samenvattingen worden niet door AI gemaakt. Deze proef toont van Euronews, POLITICO, VRT NWS, NOS en tagesschau alleen de kop, publicatietijd, bron en link. CNN wordt rechtstreeks gelinkt zolang er geen actuele officiële RSS-feed beschikbaar is.</p></details>
+    <details class="method"><summary>Regio, groepering en samenvattingen</summary><p>De regio gaat over het onderwerp van het bericht. De herkomst van de redactie staat er apart bij. We bepalen de regio met herkenbare woorden in de kop en, als de feed die mag tonen, de meegestuurde omschrijving. Een feedrubriek of URL-pad is de terugval als er geen duidelijke plek genoemd wordt. Binnen Europa delen herkenbare plaats- en instellingnamen berichten in bij Nederland, Duitsland, het Verenigd Koninkrijk, de Europese Unie of Andere Europese landen. Als een kop geen van die plekken noemt, kan ze bij de laatste groep terechtkomen. Dit is een eenvoudige woordcontrole en kan soms verkeerd uitpakken. Gelijke artikellinks worden ontdubbeld; verwante koppen van verschillende berichten worden met woordovereenkomst gegroepeerd. Dat kan verhalen missen of gebeurtenissen ten onrechte samenvoegen. Een samenvatting wordt pas gemaakt als je op een kop klikt. De site leest daarvoor de toegankelijke artikeltekst en stuurt die naar Gemini; bij gratis gebruik kan Google inhoud gebruiken om producten te verbeteren. Artikelen achter een betaalmuur of login worden niet geopend. Deze proef toont van Euronews, POLITICO, VRT NWS, NOS en tagesschau alleen de kop, publicatietijd, bron en link. CNN wordt rechtstreeks gelinkt zolang er geen actuele officiële RSS-feed beschikbaar is.</p></details>
     <p class="footer">De nieuwsfeeds verversen wanneer je deze pagina opent en daarna ongeveer elke 10 minuten zolang de pagina open is. De app ververst niet op de achtergrond wanneer je ze sluit. Artikels en eventuele betaalmuren blijven bij de oorspronkelijke uitgever.</p>
   </main>
   <script>
@@ -275,6 +289,7 @@ const PAGE = `<!doctype html>
     let activeEuropeSection = "all";
     let latest = null;
     let updating = false;
+    const summaryCache = new Map();
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const dateLabel = (iso) => { if (!iso) return "Tijdstip onbekend"; const d = new Date(iso); return Number.isNaN(+d) ? "Tijdstip onbekend" : new Intl.DateTimeFormat("nl-BE", {dateStyle:"medium", timeStyle:"short"}).format(d); };
     function render() {
@@ -310,7 +325,7 @@ const PAGE = `<!doctype html>
         const sectionTag = group.region === "europe" ? '<span class="tag">' + esc(europeSectionNames[group.europeSection] || europeSectionNames.other) + '</span>' : "";
         const tags = '<span class="tag">' + esc(regionNames[group.region]) + '</span>' + sectionTag + (political ? '<span class="tag politics">Politiek</span>' : "") + multi;
         const summaryFallback = summaryLines.length ? "" : '<p class="no-summary">Geen toegankelijke bronomschrijving — open een van de oorspronkelijke artikels.</p>';
-        return '<article class="story"><div class="story-top"><div class="story-tags">' + tags + '</div><h3><a href="' + esc(primary.link) + '" target="_blank" rel="noopener noreferrer">' + esc(primary.title) + '</a></h3>' + summaries + summaryFallback + '</div><div class="article-list">' + articles + '</div></article>';
+        return '<article class="story"><div class="story-top"><div class="story-tags">' + tags + '</div><h3><button class="summary-trigger" type="button" aria-expanded="false" data-summary-url="' + esc(primary.link) + '" data-summary-source="' + esc(primary.source) + '" data-summary-title="' + esc(primary.title) + '" title="Klik voor een korte samenvatting">' + esc(primary.title) + '</button></h3><a class="original-link" href="' + esc(primary.link) + '" target="_blank" rel="noopener noreferrer">Open oorspronkelijk artikel bij ' + esc(primary.source) + ' ↗</a><div class="article-summary" hidden aria-live="polite"></div>' + summaries + summaryFallback + '</div><div class="article-list">' + articles + '</div></article>';
       }).join("");
     }
     function setStatus(text, kind="ok") {
@@ -345,6 +360,39 @@ const PAGE = `<!doctype html>
     }
     document.querySelectorAll(".region-tab").forEach(button => button.addEventListener("click", () => {activeRegion = button.dataset.region; render();}));
     document.querySelectorAll(".europe-tab").forEach(button => button.addEventListener("click", () => {activeEuropeSection = button.dataset.europeSection; render();}));
+    document.getElementById("stories").addEventListener("click", async event => {
+      const button = event.target.closest(".summary-trigger");
+      if (!button) return;
+      const panel = button.closest(".story").querySelector(".article-summary");
+      if (!panel.hidden) {
+        panel.hidden = true;
+        button.setAttribute("aria-expanded", "false");
+        return;
+      }
+      panel.hidden = false;
+      button.setAttribute("aria-expanded", "true");
+      const articleUrl = button.dataset.summaryUrl;
+      const cached = summaryCache.get(articleUrl);
+      if (cached) {
+        panel.innerHTML = '<p class="summary-label">Automatische samenvatting · ' + esc(button.dataset.summarySource) + '</p><p class="summary-copy">' + esc(cached) + '</p><p class="summary-origin">Gebaseerd op de toegankelijke artikeltekst. <a href="' + esc(articleUrl) + '" target="_blank" rel="noopener noreferrer">Controleer het oorspronkelijke artikel ↗</a></p>';
+        return;
+      }
+      button.disabled = true;
+      panel.innerHTML = '<p class="summary-copy">Artikeltekst ophalen en samenvatting maken…</p>';
+      try {
+        const response = await fetch("/api/summary?url=" + encodeURIComponent(articleUrl), {headers:{"Accept":"application/json"}, cache:"no-store"});
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "De samenvatting is nu niet beschikbaar.");
+        const summary = String(data.summary || "").trim();
+        if (!summary) throw new Error("Gemini gaf geen samenvatting terug.");
+        summaryCache.set(articleUrl, summary);
+        panel.innerHTML = '<p class="summary-label">Automatische samenvatting · ' + esc(button.dataset.summarySource) + '</p><p class="summary-copy">' + esc(summary) + '</p><p class="summary-origin">Gebaseerd op de toegankelijke artikeltekst. <a href="' + esc(articleUrl) + '" target="_blank" rel="noopener noreferrer">Controleer het oorspronkelijke artikel ↗</a></p>';
+      } catch (error) {
+        panel.innerHTML = '<p class="summary-error">' + esc(error.message || "De samenvatting is nu niet beschikbaar.") + '</p><p class="summary-origin"><a href="' + esc(articleUrl) + '" target="_blank" rel="noopener noreferrer">Open het oorspronkelijke artikel ↗</a></p>';
+      } finally {
+        button.disabled = false;
+      }
+    });
     document.getElementById("refresh").addEventListener("click", refreshNews);
     refreshNews();
     window.setInterval(() => { if (document.visibilityState === "visible") refreshNews(); }, 10 * 60 * 1000);
@@ -367,12 +415,13 @@ const MANIFEST = JSON.stringify({
 const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="34" fill="#2f6556"/><path d="M37 29h54v12H50v18h36v12H50v27H37z" fill="#fff"/><circle cx="91" cy="92" r="9" fill="#d5b77d"/></svg>`;
 
 export default {
-  async fetch(request) {
+  async fetch(request, env = {}) {
     const url = new URL(request.url);
     if (url.pathname === "/api/news") {
       if (request.method !== "GET") return new Response("Method not allowed", {status:405});
       return Response.json(await getNews(), {headers:{"cache-control":"no-store"}});
     }
+    if (url.pathname === "/api/summary") return summaryResponse(request, env.GEMINI_API_KEY);
     if (url.pathname === "/manifest.webmanifest") return new Response(MANIFEST, {headers:{"content-type":"application/manifest+json; charset=utf-8", "cache-control":"public, max-age=3600"}});
     if (url.pathname === "/icon.svg") return new Response(ICON, {headers:{"content-type":"image/svg+xml; charset=utf-8", "cache-control":"public, max-age=86400"}});
     if (url.pathname === "/" || url.pathname === "/index.html") return new Response(PAGE, {headers:{"content-type":"text/html; charset=utf-8", "cache-control":"no-store"}});
@@ -583,4 +632,160 @@ function canonicalLink(value) {
   catch { return ""; }
 }
 
-export {SOURCES, getNews, parseFeed, classifyRegion, classifyEuropeSection, classifyTopics, groupStories};
+
+const ARTICLE_HOSTS = ["standaard.be", "npr.org", "theguardian.com", "nos.nl", "tagesschau.de", "euronews.com", "politico.eu", "politico.com", "vrt.be", "cnn.com"];
+
+class SummaryError extends Error {
+  constructor(status, publicMessage) {
+    super(publicMessage);
+    this.status = status;
+    this.publicMessage = publicMessage;
+  }
+}
+
+function checkedArticleUrl(value) {
+  const link = safeHttpUrl(value);
+  if (!link) throw new SummaryError(400, "De artikellink is ongeldig.");
+  const url = new URL(link);
+  if (url.protocol !== "https:") throw new SummaryError(400, "Alleen beveiligde artikellinks kunnen worden geopend.");
+  if (url.username || url.password) throw new SummaryError(400, "Deze artikellink kan niet worden geopend.");
+  const hostAllowed = ARTICLE_HOSTS.some(domain => url.hostname === domain || url.hostname.endsWith("." + domain));
+  if (!hostAllowed) throw new SummaryError(400, "Deze nieuwsbron is niet ingesteld voor samenvattingen.");
+  return url;
+}
+
+function decodeHtmlEntities(value) {
+  const named = {amp:"&", lt:"<", gt:">", quot:'"', apos:"'", nbsp:" ", rsquo:"’", lsquo:"‘", rdquo:"”", ldquo:"“", ndash:"–", mdash:"—", hellip:"…"};
+  return String(value ?? "").replace(/&(#x[\da-f]+|#\d+|[a-z][a-z0-9]+);/gi, (whole, entity) => {
+    if (entity[0] !== "#") return named[entity.toLowerCase()] ?? whole;
+    const number = entity[1].toLowerCase() === "x" ? parseInt(entity.slice(2), 16) : Number(entity.slice(1));
+    try { return Number.isFinite(number) ? String.fromCodePoint(number) : whole; } catch { return whole; }
+  });
+}
+
+function htmlToPlainText(value) {
+  return decodeHtmlEntities(String(value ?? "")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<(?:br|\/p|\/div|\/li|\/h[1-6])\b[^>]*>/gi, "\n")
+    .replace(/<[^>]+>/g, " "))
+    .replace(/[ \t\f\v]+/g, " ")
+    .replace(/ *\n */g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function findArticleBodies(value, results=[]) {
+  if (Array.isArray(value)) {
+    for (const item of value) findArticleBodies(item, results);
+  } else if (value && typeof value === "object") {
+    for (const [key, child] of Object.entries(value)) {
+      if (key.toLowerCase() === "articlebody" && typeof child === "string") results.push(child);
+      else if (child && typeof child === "object") findArticleBodies(child, results);
+    }
+  }
+  return results;
+}
+
+function extractArticleText(html) {
+  if (typeof html !== "string" || !html.trim()) return "";
+  const jsonLdBodies = [];
+  for (const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/gi)) {
+    try { jsonLdBodies.push(...findArticleBodies(JSON.parse(match[1]))); } catch {}
+  }
+  const jsonLdText = jsonLdBodies.map(htmlToPlainText).filter(text => text.length > 500).sort((a,b) => b.length-a.length)[0] || "";
+  if (jsonLdText) return jsonLdText;
+
+  const articleMatch = html.match(/<article\b[^>]*>([\s\S]*?)<\/article\s*>/i);
+  const scope = articleMatch ? articleMatch[1] : html;
+  const cleaned = scope.replace(/<(script|style|svg|nav|header|footer|aside|button|form|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ");
+  const paragraphs = [...cleaned.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p\s*>/gi)]
+    .map(match => htmlToPlainText(match[1]))
+    .filter(text => text.length >= 45)
+    .filter(text => !/^(read more|related|advertisement|subscribe|sign in|meer lezen|lees ook|abonneer|meld je aan)\b/i.test(text))
+    .filter((text,index,list) => list.indexOf(text) === index);
+  return paragraphs.join("\n\n");
+}
+
+async function fetchArticleHtml(articleUrl) {
+  let current = checkedArticleUrl(articleUrl);
+  for (let attempt=0; attempt<4; attempt++) {
+    let response;
+    try {
+      response = await fetch(current.href, {
+        method:"GET",
+        redirect:"manual",
+        headers:{"accept":"text/html,application/xhtml+xml;q=0.9", "user-agent":"PersoonlijkNieuwsoverzicht/1.0 (+https://github.com/Scheljuist/persoonlijk-nieuwsoverzicht)"},
+        signal:AbortSignal.timeout(12000),
+      });
+    } catch {
+      throw new SummaryError(502, "De artikelpagina is tijdelijk niet bereikbaar.");
+    }
+    if ([301,302,303,307,308].includes(response.status)) {
+      const location = response.headers.get("location");
+      if (!location) throw new SummaryError(502, "De artikelpagina verwees naar een ongeldige bestemming.");
+      let redirected;
+      try { redirected = new URL(location, current); } catch { throw new SummaryError(502, "De artikelpagina verwees naar een ongeldige bestemming."); }
+      current = checkedArticleUrl(redirected.href);
+      continue;
+    }
+    if (response.status === 401 || response.status === 403 || response.status === 402) {
+      throw new SummaryError(403, "De bron vraagt toegang of weigert automatisch ophalen. Open het artikel bij de uitgever.");
+    }
+    if (response.status === 429) throw new SummaryError(503, "De nieuwsbron beperkt tijdelijk automatisch ophalen. Probeer later opnieuw.");
+    if (!response.ok) throw new SummaryError(502, "De artikelpagina kon niet worden opgehaald.");
+    const contentType = response.headers.get("content-type") || "";
+    if (!/html|xhtml/i.test(contentType)) throw new SummaryError(415, "De nieuwsbron leverde geen leesbare artikelpagina.");
+    const html = await response.text();
+    if (html.length > 2_000_000) throw new SummaryError(413, "De artikelpagina is te groot om veilig te verwerken.");
+    if (/subscribe to continue reading|subscribe to unlock|only subscribers can read|sign in to continue reading|log in to read|alleen voor abonnees|abonneer om verder te lezen/i.test(html)) {
+      throw new SummaryError(403, "Dit artikel lijkt toegang via abonnement of login te vragen. De site omzeilt die toegang niet.");
+    }
+    return {html, finalUrl:current.href};
+  }
+  throw new SummaryError(502, "De artikelpagina verwijst te vaak door.");
+}
+
+async function summarizeArticle(articleUrl, apiKey) {
+  if (!apiKey) throw new SummaryError(503, "Samenvattingen zijn nog niet ingesteld. Er ontbreekt een geheime Gemini-sleutel in Netlify.");
+  const {html, finalUrl} = await fetchArticleHtml(articleUrl);
+  const articleText = extractArticleText(html);
+  if (articleText.length < 500) throw new SummaryError(422, "Er is onvoldoende toegankelijke artikeltekst gevonden. De site vat geen kop alleen samen.");
+  if (articleText.length > 80000) throw new SummaryError(413, "Dit artikel is te lang om in één gratis samenvattingsverzoek te verwerken.");
+  const prompt = "Vat het volledige artikel hieronder samen in het Nederlands, in 3 tot 5 korte zinnen en maximaal 100 woorden. Herschrijf in eigen woorden. Gebruik uitsluitend informatie uit de aangeleverde artikeltekst. Voeg geen externe feiten of citaten toe. Als het artikel onzekerheid, beschuldigingen of een reactie bevat, behoud die nuance. Maak duidelijk als de tekst zelf iets niet vaststelt. Geef alleen de samenvatting, zonder titel of inleiding.\n\nARTIKELTEKST:\n" + articleText;
+  let response;
+  try {
+    response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent", {
+      method:"POST",
+      headers:{"content-type":"application/json", "x-goog-api-key":apiKey},
+      body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0.2,maxOutputTokens:220}}),
+      signal:AbortSignal.timeout(30000),
+    });
+  } catch {
+    throw new SummaryError(502, "Google Gemini is tijdelijk niet bereikbaar.");
+  }
+  if (response.status === 429) throw new SummaryError(429, "De gratis Gemini-limiet is bereikt. Probeer later opnieuw.");
+  if (response.status === 401 || response.status === 403 || response.status === 400 || response.status === 404) {
+    throw new SummaryError(503, "Gemini kon de samenvatting niet maken. Controleer of de API-sleutel en het gratis model goed zijn ingesteld.");
+  }
+  if (!response.ok) throw new SummaryError(502, "Google Gemini kon de samenvatting niet maken.");
+  let data;
+  try { data = await response.json(); } catch { throw new SummaryError(502, "Google Gemini gaf geen leesbaar antwoord terug."); }
+  const summary = (data.candidates?.[0]?.content?.parts || []).map(part => part.text || "").join("").trim();
+  if (!summary) throw new SummaryError(502, "Google Gemini gaf geen samenvatting terug.");
+  return {summary, sourceUrl:finalUrl, sourceTextCharacters:articleText.length};
+}
+
+async function summaryResponse(request, apiKey) {
+  if (request.method !== "GET") return Response.json({error:"Gebruik GET voor deze aanvraag."}, {status:405});
+  const url = new URL(request.url);
+  try {
+    const data = await summarizeArticle(url.searchParams.get("url") || "", apiKey);
+    return Response.json(data, {headers:{"cache-control":"no-store"}});
+  } catch (error) {
+    const status = error instanceof SummaryError ? error.status : 502;
+    const message = error instanceof SummaryError ? error.publicMessage : "De samenvatting is nu niet beschikbaar.";
+    return Response.json({error:message}, {status,headers:{"cache-control":"no-store"}});
+  }
+}
+
+export {SOURCES, getNews, parseFeed, classifyRegion, classifyEuropeSection, classifyTopics, groupStories, checkedArticleUrl, extractArticleText, summarizeArticle, summaryResponse};
