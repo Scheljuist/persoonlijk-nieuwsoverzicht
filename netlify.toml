@@ -4,6 +4,12 @@
   functions = "netlify/functions"
 
 [[redirects]]
+  from = "/api/article"
+  to = "/.netlify/functions/article"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/news"
   to = "/.netlify/functions/news"
   status = 200

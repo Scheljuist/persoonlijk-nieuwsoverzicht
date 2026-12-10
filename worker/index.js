@@ -1,3 +1,4 @@
+import {extractArticleDocument, isEditorialCartoon} from "./article-content.js";
 const SOURCES = [
   {
     id: "standaard-be",
@@ -111,13 +112,13 @@ const PAGE = `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f7f5">
+  <meta name="theme-color" content="#102b46">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Nieuwsbrief">
+  <meta name="apple-mobile-web-app-title" content="Nieuwsvenster">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <title>Nieuwsbrief — jouw nieuws in context</title>
+  <title>Nieuwsvenster — nieuws in context</title>
   <style>
     :root {
       color-scheme: light;
@@ -240,16 +241,18 @@ const PAGE = `<!doctype html>
       time { font-size: 11px; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
-  </style>
+
+    :root { --paper:#f4f6f8; --ink:#14283d; --muted:#607184; --line:#dce3e9; --green:#102b46; --green-light:#e9f0f7; --amber:#e06b56; --amber-light:#fff0eb; }
+    .shell { max-width:1100px; padding:22px 18px 56px; } .masthead { align-items:center; border-bottom:3px solid #e06b56; } .brand-mark { background:#102b46; border-radius:8px; } .eyebrow,.refresh:hover { color:#e06b56; } .region-tab[aria-selected="true"] { background:#102b46; border-color:#102b46; } .story { overflow:hidden; } .story:first-child { border-top:4px solid #e06b56; } .story-image { display:block; width:100%; max-height:430px; object-fit:cover; background:#e9edf0; } .story-meta,.classification-note { color:#607184; font-size:12px; margin:9px 0 0; } .reader-trigger { padding:0; border:0; background:none; text-align:left; font-size:inherit; font-weight:inherit; line-height:inherit; cursor:pointer; } .reader-trigger:hover { color:#bd4d3b; text-decoration:underline; } .summary-trigger { padding:0; border:0; background:none; color:#bd4d3b; font-size:13px; font-weight:700; cursor:pointer; } .article-list ul { margin:8px 0 0; padding:0; list-style:none; } .article-list li { padding:10px 0; border-top:1px solid var(--line); } .article-list li a { display:block; color:#173d61; font-weight:650; } .article-list li span { display:block; margin-top:3px; color:var(--muted); font-size:12px; } #reader { width:min(820px,100%); max-width:none; height:min(92dvh,1000px); max-height:none; margin:auto; padding:0; border:0; border-radius:14px; color:var(--ink); } #reader::backdrop { background:rgba(7,22,37,.68); } .reader-head { position:sticky; top:0; z-index:2; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 18px; border-bottom:1px solid var(--line); background:white; } .reader-close { width:42px; height:42px; border:1px solid var(--line); border-radius:50%; background:#fff; font-size:24px; cursor:pointer; } .reader-content { padding:clamp(20px,5vw,52px); } .reader-content h2 { margin:0 0 12px; font:700 clamp(27px,6vw,42px)/1.12 Georgia,serif; } .reader-byline { color:var(--muted); font-size:14px; margin:0 0 20px; } .reader-original { display:inline-block; margin:0 0 26px; color:#bd4d3b; font-weight:700; } .reader-photo { display:block; width:100%; height:auto; margin:0 auto 6px; } .reader-credit { color:var(--muted); font-size:12px; margin:0 0 22px; } .reader-body { font-size:18px; line-height:1.75; overflow-wrap:anywhere; } .reader-body p,.reader-body h2,.reader-body h3,.reader-body h4,.reader-body blockquote,.reader-body figure { margin:0 0 1.15em; } .reader-body h2,.reader-body h3,.reader-body h4 { line-height:1.25; } .reader-body blockquote { padding-left:18px; border-left:3px solid #e06b56; color:#43566a; } .reader-body img { display:block; max-width:100%; height:auto; margin:22px auto 8px; } .reader-body ul,.reader-body ol { padding-left:1.4em; margin:0 0 1.2em; } .reader-error { padding:24px; border:1px solid #f1c7bb; border-radius:10px; background:#fff6f3; } @media (max-width:640px) { .shell{padding:14px 14px 44px}.masthead{padding-bottom:14px}.private-note{font-size:11px}.story{margin-left:-2px;margin-right:-2px;border-radius:10px}.story:first-child .story-image{max-height:250px}#reader{width:100%;height:100dvh;border-radius:0}.reader-content{padding:24px 20px}.reader-body{font-size:17px} }  </style>
 </head>
 <body>
   <main class="shell">
     <header class="masthead">
-      <div class="brand"><div class="brand-mark" aria-hidden="true">N</div><div><p class="eyebrow">Jouw persoonlijke overzicht</p><h1>Nieuwsbrief</h1></div></div>
+      <div class="brand"><div class="brand-mark" aria-hidden="true">N</div><div><p class="eyebrow">Jouw persoonlijke overzicht</p><h1>Nieuwsvenster</h1></div></div>
       <div class="private-note"><span class="lock" aria-hidden="true"></span>Alleen toegankelijk met jouw account</div>
     </header>
     <section class="intro" aria-label="Overzicht">
-      <p>Belangrijke verhalen uit verschillende redacties, gerangschikt per regio. Tik op een kop voor een korte samenvatting; open de bron voor het volledige artikel en de context.</p>
+      <p>Belangrijke verhalen uit verschillende redacties, gerangschikt per regio. Tik op een kop om het artikel te lezen wanneer de uitgever de tekst publiek toegankelijk aanbiedt.</p>
       <div class="update-box"><div class="update-time" id="updated">Nog niet bijgewerkt<strong>—</strong></div><button class="refresh" id="refresh" type="button">Ververs nieuws</button></div>
     </section>
     <nav class="region-nav" aria-label="Nieuwsregio">
@@ -279,9 +282,10 @@ const PAGE = `<!doctype html>
         <section class="side-card"><h2>Hoe de selectie werkt</h2><p>Meerdere bronnen over een vergelijkbare kop komen samen. Verhalen met meer verschillende bronnen en recentere publicaties staan eerder. Politiek wordt met herkenbare trefwoorden gemarkeerd; dat is geen oordeel over de kwaliteit of het belang.</p></section>
       </aside>
     </div>
-    <details class="method"><summary>Regio, groepering en samenvattingen</summary><p>De regio gaat over het onderwerp van het bericht. De herkomst van de redactie staat er apart bij. We bepalen de regio met herkenbare woorden in de kop en, als de feed die mag tonen, de meegestuurde omschrijving. Een feedrubriek of URL-pad is de terugval als er geen duidelijke plek genoemd wordt. Binnen Europa delen herkenbare plaats- en instellingnamen berichten in bij Nederland, Duitsland, het Verenigd Koninkrijk, de Europese Unie of Andere Europese landen. Als een kop geen van die plekken noemt, kan ze bij de laatste groep terechtkomen. Dit is een eenvoudige woordcontrole en kan soms verkeerd uitpakken. Gelijke artikellinks worden ontdubbeld; verwante koppen van verschillende berichten worden met woordovereenkomst gegroepeerd. Dat kan verhalen missen of gebeurtenissen ten onrechte samenvoegen. Een samenvatting wordt pas gemaakt als je op een kop klikt. De site leest daarvoor de toegankelijke artikeltekst en stuurt die naar Gemini; bij gratis gebruik kan Google inhoud gebruiken om producten te verbeteren. Artikelen achter een betaalmuur of login worden niet geopend. Deze proef toont van Euronews, POLITICO, VRT NWS, NOS en tagesschau alleen de kop, publicatietijd, bron en link. CNN wordt rechtstreeks gelinkt zolang er geen actuele officiële RSS-feed beschikbaar is.</p></details>
+    <details class="method"><summary>Regio, groepering en artikelen</summary><p>De regio gaat over waar het verhaal inhoudelijk over gaat; de vestigingsplaats van de redactie staat apart. Brussel alleen is geen bewijs dat een verhaal over de EU gaat: lokale signalen leiden naar België, duidelijke EU-instellingen of beleid naar Europa. Onduidelijke gevallen volgen de bronrubriek en tonen de gebruikte indelingsgrond. Spotprenten worden herkend aan inhoudstype, categorie of een duidelijke titel zoals “cartoon van de dag”; een gewone nieuwsvermelding over cartoons blijft staan. Verwante koppen worden automatisch gegroepeerd met overeenkomsten tussen titelwoorden. Dat kan verschillende gebeurtenissen soms samenvoegen of een verhaal missen. Tik op een kop voor de artikeltekst wanneer een toegankelijke uitgeverspagina die aanbiedt. De leesweergave toont alleen inhoud die publiek beschikbaar is; login- en betaalmuren worden niet omzeild. Alinea’s, tussenkoppen, lijsten, citaten, afbeeldingen en bijschriften worden waar de bron ze aanbiedt overgenomen. Ontbreekt voldoende artikeltekst, dan zie je een melding met de link naar de uitgever. De afzonderlijke knop “Korte samenvatting” stuurt de toegankelijke artikeltekst naar Gemini.</p></details>
     <p class="footer">De nieuwsfeeds verversen wanneer je deze pagina opent en daarna ongeveer elke 10 minuten zolang de pagina open is. De app ververst niet op de achtergrond wanneer je ze sluit. Artikels en eventuele betaalmuren blijven bij de oorspronkelijke uitgever.</p>
   </main>
+  <dialog id="reader" aria-label="Artikel lezen"><div class="reader-head"><strong>Nieuwsvenster · artikel</strong><button class="reader-close" type="button" aria-label="Sluiten">×</button></div><div id="reader-body" class="reader-content"><p>Artikel wordt geladen…</p></div></dialog>
   <script>
     const regionNames = {belgium: "België", europe: "Europa", usa: "Verenigde Staten", world: "Wereld"};
     const europeSectionNames = {all:"Alle Europa", netherlands:"Nederland", germany:"Duitsland", uk:"Verenigd Koninkrijk", eu:"Europese Unie", other:"Andere Europese landen"};
@@ -295,37 +299,25 @@ const PAGE = `<!doctype html>
     function render() {
       document.querySelectorAll(".region-tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.region === activeRegion)));
       document.getElementById("region-title").textContent = regionNames[activeRegion];
-      const europeNav = document.getElementById("europe-nav");
-      europeNav.hidden = activeRegion !== "europe";
+      const europeNav = document.getElementById("europe-nav"); europeNav.hidden = activeRegion !== "europe";
       if (!latest) return;
       const regionGroups = latest.groups.filter(g => g.region === activeRegion);
       europeNav.querySelectorAll(".europe-tab").forEach(button => {
-        const key = button.dataset.europeSection;
-        const count = key === "all" ? regionGroups.length : regionGroups.filter(g => g.europeSection === key).length;
-        button.textContent = europeSectionNames[key] + " · " + count;
-        button.setAttribute("aria-pressed", String(key === activeEuropeSection));
+        const key=button.dataset.europeSection, count=key==="all"?regionGroups.length:regionGroups.filter(g=>g.europeSection===key).length;
+        button.textContent=europeSectionNames[key]+" · "+count; button.setAttribute("aria-pressed",String(key===activeEuropeSection));
       });
-      const groups = activeRegion === "europe" && activeEuropeSection !== "all"
-        ? regionGroups.filter(g => g.europeSection === activeEuropeSection)
-        : regionGroups;
-      document.getElementById("story-count").textContent = groups.length ? groups.length + " " + (groups.length === 1 ? "verhaal" : "verhalen") : "";
-      const container = document.getElementById("stories");
-      if (!groups.length) {
-        container.innerHTML = '<div class="empty"><strong>Geen berichten gevonden</strong>De beschikbare feeds hebben op dit moment geen berichten in deze rubriek.</div>';
-        return;
-      }
-      container.innerHTML = groups.map(group => {
-        const primary = group.articles[0];
-        const sources = [...new Set(group.articles.map(a => a.source))];
-        const political = group.topics.includes("Politiek");
-        const summaryLines = group.articles.filter(a => a.summary).slice(0, 2);
-        const summaries = summaryLines.map(a => '<div class="summary-wrap"><p class="summary-label">Feedomschrijving · ' + esc(a.source) + '</p><p class="summary">' + esc(a.summary) + '</p></div>').join("");
-        const articles = group.articles.map(a => '<div class="article-row"><div><a class="source-link" href="' + esc(a.link) + '" target="_blank" rel="noopener noreferrer">' + esc(a.source) + ': ' + esc(a.title) + '</a><span class="source-meta">Bron gevestigd in ' + esc(a.origin) + ' · regio uit kop, feedomschrijving, URL of feedrubriek</span></div><time datetime="' + esc(a.published || "") + '">' + esc(dateLabel(a.published)) + '</time></div>').join("");
-        const multi = sources.length > 1 ? '<span class="tag multiple">' + sources.length + ' bronnen</span>' : "";
-        const sectionTag = group.region === "europe" ? '<span class="tag">' + esc(europeSectionNames[group.europeSection] || europeSectionNames.other) + '</span>' : "";
-        const tags = '<span class="tag">' + esc(regionNames[group.region]) + '</span>' + sectionTag + (political ? '<span class="tag politics">Politiek</span>' : "") + multi;
-        const summaryFallback = summaryLines.length ? "" : '<p class="no-summary">Geen toegankelijke bronomschrijving — open een van de oorspronkelijke artikels.</p>';
-        return '<article class="story"><div class="story-top"><div class="story-tags">' + tags + '</div><h3><button class="summary-trigger" type="button" aria-expanded="false" data-summary-url="' + esc(primary.link) + '" data-summary-source="' + esc(primary.source) + '" data-summary-title="' + esc(primary.title) + '" title="Klik voor een korte samenvatting">' + esc(primary.title) + '</button></h3><a class="original-link" href="' + esc(primary.link) + '" target="_blank" rel="noopener noreferrer">Open oorspronkelijk artikel bij ' + esc(primary.source) + ' ↗</a><div class="article-summary" hidden aria-live="polite"></div>' + summaries + summaryFallback + '</div><div class="article-list">' + articles + '</div></article>';
+      const groups=activeRegion==="europe"&&activeEuropeSection!=="all"?regionGroups.filter(g=>g.europeSection===activeEuropeSection):regionGroups;
+      document.getElementById("story-count").textContent=groups.length?groups.length+" "+(groups.length===1?"verhaal":"verhalen"):"";
+      const container=document.getElementById("stories");
+      if(!groups.length){container.innerHTML='<div class="empty"><strong>Geen berichten gevonden</strong>De beschikbare feeds hebben op dit moment geen berichten in deze rubriek.</div>';return;}
+      container.innerHTML=groups.map(group=>{
+        const primary=group.articles[0], sources=[...new Set(group.articles.map(a=>a.source))], political=group.topics.includes("Politiek");
+        const tags='<span class="tag">'+esc(regionNames[group.region])+'</span>'+(group.region==="europe"?'<span class="tag">'+esc(europeSectionNames[group.europeSection]||europeSectionNames.other)+'</span>':"")+(political?'<span class="tag politics">Politiek</span>':"")+(sources.length>1?'<span class="tag multiple">'+sources.length+' bronnen</span>':"");
+        const image=primary.image?'<img class="story-image" src="'+esc(primary.image)+'" alt="'+esc(primary.imageAlt||primary.title)+'" loading="lazy">':"";
+        const sourceRows=group.articles.map(a=>'<li><a href="'+esc(a.link)+'" target="_blank" rel="noopener noreferrer">'+esc(a.source)+': '+esc(a.title)+' ↗</a><span>Bron gevestigd in '+esc(a.origin)+' · '+esc(dateLabel(a.published))+'</span></li>').join("");
+        const feedSummary=primary.summary?'<p class="summary">'+esc(primary.summary)+'</p>':"";
+        const rationale=primary.classificationBasis?'<p class="classification-note">Regio ingedeeld op basis van '+esc(primary.classificationBasis)+'.</p>':"";
+        return '<article class="story">'+image+'<div class="story-top"><div class="story-tags">'+tags+'</div><p class="story-meta">'+esc(primary.source)+' · bron gevestigd in '+esc(primary.origin)+' · '+esc(dateLabel(primary.published))+'</p><h3><button class="reader-trigger" type="button" data-reader-url="'+esc(primary.link)+'" data-reader-title="'+esc(primary.title)+'" data-reader-source="'+esc(primary.source)+'" data-reader-origin="'+esc(primary.origin)+'" data-reader-date="'+esc(primary.published||"")+'">'+esc(primary.title)+'</button></h3><button class="summary-trigger" type="button" data-summary-url="'+esc(primary.link)+'" data-summary-source="'+esc(primary.source)+'" data-summary-title="'+esc(primary.title)+'">Korte samenvatting</button>'+feedSummary+rationale+'</div><details class="article-list"><summary>'+group.articles.length+' oorspronkelijke '+(group.articles.length===1?'bron':'bronnen')+'</summary><ul>'+sourceRows+'</ul></details></article>';
       }).join("");
     }
     function setStatus(text, kind="ok") {
@@ -360,6 +352,24 @@ const PAGE = `<!doctype html>
     }
     document.querySelectorAll(".region-tab").forEach(button => button.addEventListener("click", () => {activeRegion = button.dataset.region; render();}));
     document.querySelectorAll(".europe-tab").forEach(button => button.addEventListener("click", () => {activeEuropeSection = button.dataset.europeSection; render();}));
+    const readerDialog=document.getElementById("reader"), readerBody=document.getElementById("reader-body"), readerCache=new Map();
+    document.querySelector(".reader-close").addEventListener("click",()=>readerDialog.close());
+    readerDialog.addEventListener("click",event=>{if(event.target===readerDialog)readerDialog.close();});
+    document.getElementById("stories").addEventListener("click",async event=>{
+      const trigger=event.target.closest(".reader-trigger");if(!trigger)return;
+      const articleUrl=trigger.dataset.readerUrl;readerDialog.showModal();
+      const cached=readerCache.get(articleUrl);if(cached){readerBody.innerHTML=cached;return;}
+      readerBody.innerHTML='<p>Artikel wordt opgehaald bij '+esc(trigger.dataset.readerSource)+'…</p>';
+      try{
+        const query=new URLSearchParams({url:articleUrl,title:trigger.dataset.readerTitle,published:trigger.dataset.readerDate});
+        const response=await fetch('/api/article?'+query.toString(),{headers:{'Accept':'application/json'},cache:'no-store'});
+        const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Artikel is niet beschikbaar.');
+        const published=data.published?dateLabel(data.published):dateLabel(trigger.dataset.readerDate),author=data.author?' · '+esc(data.author):'';
+        const image=data.image&&!String(data.bodyHtml||"").includes("<img")?'<img class="reader-photo" src="'+esc(data.image)+'" alt="'+esc(data.imageAlt||data.title)+'">'+(data.imageCredit?'<p class="reader-credit">Foto: '+esc(data.imageCredit)+'</p>':''):'';
+        const html='<h2>'+esc(data.title||trigger.dataset.readerTitle)+'</h2><p class="reader-byline">'+esc(trigger.dataset.readerSource)+' · bron gevestigd in '+esc(trigger.dataset.readerOrigin)+' · '+esc(published)+author+'</p><a class="reader-original" href="'+esc(articleUrl)+'" target="_blank" rel="noopener noreferrer">Naar het oorspronkelijke artikel ↗</a>'+image+'<div class="reader-body">'+data.bodyHtml+'</div>';
+        readerCache.set(articleUrl,html);readerBody.innerHTML=html;
+      }catch(error){readerBody.innerHTML='<h2>'+esc(trigger.dataset.readerTitle)+'</h2><div class="reader-error"><p>'+esc(error.message||'De volledige artikeltekst is nu niet toegankelijk.')+'</p><a class="reader-original" href="'+esc(articleUrl)+'" target="_blank" rel="noopener noreferrer">Open het oorspronkelijke artikel bij '+esc(trigger.dataset.readerSource)+' ↗</a></div>';}
+    });
     document.getElementById("stories").addEventListener("click", async event => {
       const button = event.target.closest(".summary-trigger");
       if (!button) return;
@@ -401,18 +411,18 @@ const PAGE = `<!doctype html>
 </html>`;
 
 const MANIFEST = JSON.stringify({
-  name: "Nieuwsbrief — jouw nieuws in context",
-  short_name: "Nieuwsbrief",
+  name: "Nieuwsvenster",
+  short_name: "Nieuwsvenster",
   description: "Een persoonlijk overzicht van nieuws per regio.",
   start_url: "/",
   scope: "/",
   display: "standalone",
-  background_color: "#f6f7f5",
-  theme_color: "#f6f7f5",
+  background_color: "#f4f6f8",
+  theme_color: "#102b46",
   icons: [{src:"/icon.svg", sizes:"any", type:"image/svg+xml", purpose:"any maskable"}],
 });
 
-const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="34" fill="#2f6556"/><path d="M37 29h54v12H50v18h36v12H50v27H37z" fill="#fff"/><circle cx="91" cy="92" r="9" fill="#d5b77d"/></svg>`;
+const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="34" fill="#102b46"/><path d="M37 29h54v12H50v18h36v12H50v27H37z" fill="#fff"/><circle cx="91" cy="92" r="9" fill="#e06b56"/></svg>`;
 
 export default {
   async fetch(request, env = {}) {
@@ -422,6 +432,7 @@ export default {
       return Response.json(await getNews(), {headers:{"cache-control":"no-store"}});
     }
     if (url.pathname === "/api/summary") return summaryResponse(request, env.GEMINI_API_KEY);
+    if (url.pathname === "/api/article") return articleResponse(request);
     if (url.pathname === "/manifest.webmanifest") return new Response(MANIFEST, {headers:{"content-type":"application/manifest+json; charset=utf-8", "cache-control":"public, max-age=3600"}});
     if (url.pathname === "/icon.svg") return new Response(ICON, {headers:{"content-type":"image/svg+xml; charset=utf-8", "cache-control":"public, max-age=86400"}});
     if (url.pathname === "/" || url.pathname === "/index.html") return new Response(PAGE, {headers:{"content-type":"text/html; charset=utf-8", "cache-control":"no-store"}});
@@ -470,15 +481,25 @@ function parseFeed(xml, source) {
     const title = getTag(block, "title");
     const link = getFeedLink(block);
     const published = getTag(block, "pubDate") || getTag(block, "published") || getTag(block, "updated");
-    const description = getTag(block, "description") || getTag(block, "summary");
+    const description = getTag(block, "description") || getTag(block, "summary") || getTag(block, "content:encoded");
     if (!title || !safeHttpUrl(link)) return null;
+    const categories = [...block.matchAll(/<category\b([^>]*)>([\s\S]*?)<\/category\s*>/gi)].map(match => stripMarkup(decodeXml(match[2] || match[1])).trim()).filter(Boolean);
+    const mediaUrl = block.match(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*\burl=["']([^"']+)["'][^>]*>/i)?.[1] || block.match(/<img\b[^>]*\bsrc=["']([^"']+)["']/i)?.[1] || "";
+    const image = safeHttpUrl(mediaUrl);
+    const mediaType = block.match(/<(?:media:content|enclosure)\b[^>]*\btype=["']([^"']+)["']/i)?.[1] || "";
     const text = stripMarkup(decodeXml(description));
+    const cleanTitle = stripMarkup(decodeXml(title)).trim();
+    if (isEditorialCartoon({title:cleanTitle,link,categories,mediaType})) return null;
     const summary = source.feedUse === "description" && text ? publisherExcerpt(text) : "";
     const date = published ? new Date(published) : null;
     const normalizedDate = date && !Number.isNaN(+date) ? date.toISOString() : "";
     return {
-      title: stripMarkup(decodeXml(title)).trim(),
+      title: cleanTitle,
       link: safeHttpUrl(link),
+      image,
+      imageAlt: cleanTitle,
+      categories,
+      mediaType,
       published: normalizedDate,
       summary,
       source: source.name,
@@ -486,6 +507,7 @@ function parseFeed(xml, source) {
       origin: source.origin,
       region: classifyRegion(`${title} ${summary} ${link}`, source.region),
       europeSection: classifyEuropeSection(`${title} ${summary} ${link}`, source.europeSectionFallback || "other"),
+      classificationBasis: /brussels|bruxelles|brussel/i.test(title+" "+summary) ? "Brussel-context + bronrubriek" : "kop, feedomschrijving en bronrubriek",
       topics: classifyTopics(title),
       domain: new URL(safeHttpUrl(link)).hostname.replace(/^www\./, ""),
     };
@@ -548,16 +570,16 @@ function safeHttpUrl(value) {
   catch { return ""; }
 }
 
-function classifyRegion(text, fallback) {
-  const value = stripMarkup(decodeXml(text)).toLowerCase();
-  if (/\b(belgium|belgian|belgië|belgisch|belgische|brussels|bruxelles|flanders|flemish|wallonia|antwerp|ghent|vlaanderen|vlaamse|waals|waalse)\b/.test(value)) return "belgium";
-  if (/\b(united states|verenigde staten|u\.?s\.?|vs\.?|american|amerikaans|washington|white house|congress|senate|trump|biden|california|texas|new york|supreme court)\b/.test(value)) return "usa";
-  const worldPlace = /\b(israel|israeli|gaza|palestine|palestinian|iran|iranian|iraq|iraqi|sudan|sudanese|uae|united arab emirates|saudi arabia|houthi|china|chinese|taiwan|japan|japanese|india|indian|pakistan|afghanistan|afghan|kenya|nairobi|nigeria|ethiopia|africa|asia|australia|australian|new zealand|chile|chilean|colombia|colombian|haiti|haitian|brazil|brazilian|mexico|mexican|canada|canadian|fiji|papua new guinea)\b/.exec(value);
-  const europePlace = /\b(europe|european|eu\b|european union|europese unie|europa|europese|france|french|frankrijk|frans|franse|germany|german|duitsland|duits|duitse|deutschland|deutsch|berlin|saksen-anhalt|poland|polish|polen|poolse|ukraine|ukrainian|oekraïne|oekraïens|russia|russian|rusland|russisch|russische|moscow|moskou|putin|poetin|britain|british|briton|britons|brits|britse|united kingdom|great britain|grossbritannien|großbritannien|\buk\b|england|english|scotland|wales|ireland|irish|netherlands|dutch|nederland|nederlandse|italy|italian|italië|italiaans|italiaanse|spain|spanish|spanje|spaans|spaanse|sweden|swedish|zweden|norway|norwegian|noorwegen|european parliament|european commission)\b/.exec(value);
-  if (worldPlace && (!europePlace || worldPlace.index < europePlace.index)) return "world";
-  if (/\b(europe|european|eu\b|european union|europese unie|europa|europese|france|french|frankrijk|frans|franse|germany|german|duitsland|duits|duitse|saksen-anhalt|poland|polish|polen|poolse|ukraine|ukrainian|oekraïne|oekraïens|russia|russian|rusland|russisch|russische|moscow|moskou|putin|poetin|britain|british|briton|britons|brits|britse|united kingdom|\buk\b|england|english|scotland|wales|ireland|irish|netherlands|dutch|nederland|nederlandse|italy|italian|italië|italiaans|italiaanse|spain|spanish|spanje|spaans|spaanse|sweden|swedish|zweden|norway|norwegian|noorwegen|european parliament|european commission)\b/.test(value)) return "europe";
-  if (/\b(israel|israeli|gaza|palestine|palestinian|iran|iranian|iraq|iraqi|sudan|sudanese|uae|united arab emirates|saudi arabia|houthi|china|chinese|taiwan|japan|japanese|india|indian|pakistan|afghanistan|afghan|kenya|nairobi|nigeria|ethiopia|africa|asia|australia|australian|new zealand|chile|chilean|colombia|colombian|haiti|haitian|brazil|brazilian|mexico|mexican|canada|canadian|fiji|papua new guinea|buitenland|internationaal|global)\b/.test(value)) return "world";
-  return fallback;
+function classifyRegion(text, fallback="world") {
+ const v=stripMarkup(decodeXml(text)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const local=/\b(brussels|bruxelles|brussel)\b/.test(v)&&/\b(mayor|burgemeester|city council|commune|municipal|straat|street|wijk|neighborhood|tram|metro|brussels city|stad brussel)\b/.test(v);
+ const eu=/\b(european union|europese unie|european commission|european parliament|european council|eu policy|eu rules|eu law|eu regulation|eu ministers|eu leaders|europese commissie|europees parlement|europese raad)\b/.test(v);
+ if(local)return "belgium";
+ if(/\b(united states|verenigde staten|u\.?s\.?|usa|american|washington|white house|congress|senate|trump|biden|california|texas|new york|supreme court)\b/.test(v))return "usa";
+ if(/\b(israel|gaza|palestine|iran|iraq|sudan|china|taiwan|japan|india|pakistan|afghanistan|kenya|nigeria|ethiopia|africa|asia|australia|new zealand|chile|colombia|haiti|brazil|mexico|canada|fiji|global|worldwide)\b/.test(v)&&!eu)return "world";
+ if(eu||/\b(europe|european|eu|europa|france|frankrijk|germany|duitsland|berlin|poland|polen|ukraine|russia|rusland|britain|british|united kingdom|england|scotland|wales|ireland|netherlands|nederland|italy|italie|spain|spanje|sweden|zweden|norway|noorwegen)\b/.test(v))return "europe";
+ if(/\b(belgium|belgian|belgie|belgisch|flanders|wallonia|antwerp|ghent|vlaanderen)\b/.test(v))return "belgium";
+ return fallback;
 }
 
 function classifyEuropeSection(text, fallback="other") {
@@ -565,7 +587,7 @@ function classifyEuropeSection(text, fallback="other") {
   if (/\b(netherlands|dutch|nederland|nederlands|nederlandse|holland|hague|den haag|amsterdam)\b/.test(value)) return "netherlands";
   if (/\b(germany|german|deutschland|deutsch|deutsche|duitsland|duits|duitse|berlin|bundestag|bundeskanzler|saxony-anhalt|sachsen-anhalt)\b/.test(value)) return "germany";
   if (/\b(united kingdom|great britain|grossbritannien|großbritannien|britain|british|briton|britons|brits|britse|britische|u\.?k\b|england|english|scotland|scottish|wales|welsh|northern ireland|london|westminster|house of commons|tories)\b/.test(value)) return "uk";
-  if (/\b(european union|europese unie|european commission|european parliament|european council|eu\b|eu-|europese commissie|europees parlement|europese raad|brussels|bruxelles|brussel)\b/.test(value)) return "eu";
+  if (/\b(european union|europese unie|european commission|european parliament|european council|eu\b|eu-|europese commissie|europees parlement|europese raad)\b/.test(value)) return "eu";
   if (/\b(france|french|frankrijk|frans|franse|italy|italian|italie|italiaans|italiaanse|spain|spanish|spanje|spaans|spaanse|portugal|portuguese|portugees|poland|polish|polen|poolse|ukraine|ukrainian|oekraïne|oekraïens|russia|russian|rusland|russisch|russische|norway|norwegian|noorwegen|zweden|sweden|swedish|finland|finnish|finland|denmark|danish|denemarken|ireland|irish|ierland|austria|austrian|oostenrijk|switzerland|swiss|zwitserland|hungary|hungarian|hongarije|romania|romanian|roemenie|czechia|czech|tsjechie|slovakia|slovak|slowakije|slovenia|slovenian|slovenie|croatia|croatian|kroatie|greece|greek|griekenland|cyprus|malta|estonia|latvia|lithuania|albania|serbia|bosnia|moldova|belarus|luxembourg|luxemburg|iceland|turkey|turkish|turkije)\b/.test(value)) return "other";
   return fallback;
 }
@@ -581,6 +603,7 @@ function groupStories(items) {
   const groups = [];
   const seenLinks = new Set();
   const sorted = [...items].filter(article => {
+    if (isEditorialCartoon({title:article.title,link:article.link,categories:article.categories,mediaType:article.mediaType})) return false;
     const key = canonicalLink(article.link);
     if (!key || seenLinks.has(key)) return false;
     seenLinks.add(key);
@@ -745,6 +768,21 @@ async function fetchArticleHtml(articleUrl) {
   throw new SummaryError(502, "De artikelpagina verwijst te vaak door.");
 }
 
+async function articleResponse(request) {
+  if (request.method !== "GET") return Response.json({error:"Gebruik GET voor deze aanvraag."}, {status:405});
+  const url = new URL(request.url);
+  try {
+    const {html, finalUrl} = await fetchArticleHtml(url.searchParams.get("url") || "");
+    const doc = extractArticleDocument(html, finalUrl, {title:url.searchParams.get("title") || "", published:url.searchParams.get("published") || ""});
+    if (!doc) throw new SummaryError(422, "Er is onvoldoende volledige, openbaar toegankelijke artikeltekst gevonden. Open het oorspronkelijke artikel bij de uitgever.");
+    return Response.json(doc, {headers:{"cache-control":"no-store"}});
+  } catch (error) {
+    const status = error instanceof SummaryError ? error.status : 502;
+    const message = error instanceof SummaryError ? error.publicMessage : "Het artikel kan nu niet worden weergegeven.";
+    return Response.json({error:message}, {status,headers:{"cache-control":"no-store"}});
+  }
+}
+
 async function summarizeArticle(articleUrl, apiKey) {
   if (!apiKey) throw new SummaryError(503, "Samenvattingen zijn nog niet ingesteld. Er ontbreekt een geheime Gemini-sleutel in Netlify.");
   const {html, finalUrl} = await fetchArticleHtml(articleUrl);
@@ -788,4 +826,4 @@ async function summaryResponse(request, apiKey) {
   }
 }
 
-export {SOURCES, getNews, parseFeed, classifyRegion, classifyEuropeSection, classifyTopics, groupStories, checkedArticleUrl, extractArticleText, summarizeArticle, summaryResponse};
+export {SOURCES, getNews, parseFeed, classifyRegion, classifyEuropeSection, classifyTopics, groupStories, checkedArticleUrl, extractArticleText, summarizeArticle, articleResponse, summaryResponse};
