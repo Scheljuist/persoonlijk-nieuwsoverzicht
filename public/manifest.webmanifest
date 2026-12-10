@@ -1,12 +1,12 @@
 {
-  "name": "Nieuwsvenster",
-  "short_name": "Nieuwsvenster",
+  "name": "Scheljuist Media Inc",
+  "short_name": "Scheljuist",
   "description": "Een persoonlijk overzicht van nieuws per regio.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f4f6f8",
-  "theme_color": "#102b46",
+  "background_color": "#ffffff",
+  "theme_color": "#0753ed",
   "icons": [
     {
       "src": "/icon.svg",
