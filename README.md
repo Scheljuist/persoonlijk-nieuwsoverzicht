@@ -1,3 +1,4 @@
+Warning: readFile was declared with const; use let for reassignable variables.
 # Mijn nieuws — persoonlijke eerste versie
 
 Dit project maakt een persoonlijke nieuwswebsite voor België, Europa, de Verenigde Staten en Wereld. De code is voorbereid voor Netlify Functions. De nieuwsfeed wordt pas opgehaald wanneer de pagina wordt geopend of ververst; er staat geen automatische taak op de achtergrond.
@@ -7,6 +8,9 @@ Dit project maakt een persoonlijke nieuwswebsite voor België, Europa, de Vereni
 - **De Standaard** — de officiële RSS-feed `https://www.standaard.be/rss/`. De feed wordt als nieuwslezerbron gebruikt; de site toont alleen kop, publicatietijd, bron en artikel-link.
 - **NPR** — RSS-feed voor persoonlijk, niet-commercieel gebruik, met bronvermelding en link terug naar NPR. Er wordt geen AI gebruikt op NPR-inhoud.
 - **The Guardian** — RSS-feeds voor Europa, VS en Wereld; de uitgever noemt persoonlijk, niet-commercieel RSS-gebruik.
+- **NOS** — de officiële NOS RSS-feeds voor Politiek en Buitenland. Alleen de ongewijzigde koppen, publicatietijden, bronvermelding en links worden getoond. NOS staat gebruik van zijn officiële feeds toe voor persoonlijk, niet-commercieel gebruik, mits de kop letterlijk blijft en duidelijk aan NOS wordt toegeschreven; er worden geen feedomschrijvingen overgenomen.
+- **tagesschau.de** — de officiële RSS-feed voor Ausland (buitenland). Alleen ongewijzigde koppen, publicatietijden, bronvermelding en links worden getoond. De feedvoorwaarden beperken het gebruik tot privé, niet-commercieel gebruik en verbieden publicatie; dit project blijft daarom een privéwebsite voor persoonlijk gebruik.
+- **Euronews, POLITICO Europe, POLITICO US en CNN** — rechtstreeks te openen bronlinks, geen automatisch geïmporteerde artikelen. Euronews- en POLITICO-voorwaarden beperken kopiëren/opslag of gebruik van inhoud op andere websites; CNN biedt op de gecontroleerde officiële website geen actuele RSS-feed aan. We scrapen deze sites niet.
 - **VRT NWS** — alleen een rechtstreekse link naar VRT NWS. De huidige VRT-voorwaarden zeggen dat bij integratie van de RSS-feed alleen de link zelf mag worden overgenomen en dat geen VRT-feedinhoud mag worden gebruikt. Daarom worden VRT-koppen niet ingelezen of getoond.
 
 De site toont geen artikelteksten, afbeeldingen of betaalmuurinhoud. Alleen NPR en The Guardian leveren een korte RSS-omschrijving in deze proef; die blijft als uitgeversfeedtekst herkenbaar en wordt begrensd tot maximaal 280 tekens. Ze wordt niet door AI herschreven of samengevat. De Standaard wordt alleen met kop, datum, bron en link getoond.
@@ -37,4 +41,11 @@ De lokale tests controleren de RSS-parser, regioherkenning, groepering en PWA-be
 - [De Standaard: hoe RSS werkt](https://www.standaard.be/nieuws/hoe-werkt-rss/42829032.html)
 - [NPR Terms of Use](https://www.npr.org/about-npr/179876898/terms-of-use)
 - [The Guardian RSS-feeds](https://www.theguardian.com/help/feeds)
+- [NOS RSS-feeds](https://nos.nl/feeds)
+- [NOS Algemene voorwaarden, inclusief RSS-voorwaarden](https://over.nos.nl/wp-content/uploads/2025/10/NOS-Algemene-Voorwaarden-2025.pdf)
+- [tagesschau RSS-feeds en gebruiksvoorwaarden](https://www.tagesschau.de/infoservices/rssfeeds)
+- [Euronews RSS-feeds](https://www.euronews.com/widgets)
+- [Euronews voorwaarden](https://www.euronews.com/terms-and-conditions)
+- [POLITICO Europe voorwaarden](https://www.politico.eu/terms-conditions/)
+- [CNN voorwaarden](https://www.cnn.com/terms)
 - [Netlify project visibility](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/)
