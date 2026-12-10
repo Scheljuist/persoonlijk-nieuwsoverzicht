@@ -442,7 +442,7 @@ function distinctSources(group) { return new Set(group.articles.map(article => a
 function politScore(group) { return group.topics.includes("Politiek") ? 1 : 0; }
 function timeValue(value) { const result = Date.parse(value || ""); return Number.isNaN(result) ? 0 : result; }
 function canonicalLink(value) {
-  try { const url = new URL(value); url.hash = ""; url.search = ""; return url.href.replace(/\/$/, ""); }
+  try { const url = new URL(value); url.hostname = url.hostname.replace(/^www\./i, ""); url.hash = ""; url.search = ""; return url.href.replace(/\/$/, ""); }
   catch { return ""; }
 }
 
