@@ -44,6 +44,8 @@ test("region uses story geography before the publisher feed fallback", () => {
   assert.equal(classifyRegion("In de VS veroorzaakt AI-assistent Muse hinder", "world"), "usa");
   assert.equal(classifyRegion("FBI-directeur bracht in het geheim bezoek aan Moskou", "world"), "europe");
   assert.equal(classifyRegion("Duitse deelstaat Saksen-Anhalt", "world"), "europe");
+  assert.equal(classifyRegion("Weaponisation of hunger in Sudan war is an affront to humanity, says UK minister", "world"), "world");
+  assert.equal(classifyRegion("Duitsland krijgt nieuwe donorwet", "world"), "europe");
   assert.equal(classifyRegion("Nieuws uit het buitenland", "belgium"), "world");
   assert.equal(classifyRegion("Aid convoy reaches remote town", "world"), "world");
 });
@@ -51,7 +53,9 @@ test("region uses story geography before the publisher feed fallback", () => {
 test("European stories are split by country and EU topic", () => {
   assert.equal(classifyEuropeSection("Dutch cabinet announces a policy", "other"), "netherlands");
   assert.equal(classifyEuropeSection("German Bundestag votes on a new law", "other"), "germany");
+  assert.equal(classifyEuropeSection("Duitsland krijgt nieuwe donorwet", "other"), "germany");
   assert.equal(classifyEuropeSection("UK government announces a policy", "other"), "uk");
+  assert.equal(classifyEuropeSection("Großbritannien plant ein Social-Verbot", "other"), "uk");
   assert.equal(classifyEuropeSection("European Commission proposes new policy", "other"), "eu");
   assert.equal(classifyEuropeSection("Swiss government announces a policy", "other"), "other");
   assert.equal(classifyEuropeSection("A Europe story without a named place", "other"), "other");
