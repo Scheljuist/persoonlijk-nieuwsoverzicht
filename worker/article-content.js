@@ -22,20 +22,46 @@ function attrsOf(tag) {
   return attrs;
 }
 
-function articleRoot(html) {
-  const bodyItemprop = html.match(/<(article|div|section)\b(?=[^>]*\bitemprop\s*=\s*["'][^"']*articleBody[^"']*["'])[^>]*>([\s\S]*?)<\/\1\s*>/i);
-  if (bodyItemprop) return bodyItemprop[2];
-  const article = html.match(/<article\b[^>]*>([\s\S]*?)<\/article\s*>/i);
-  if (article) return article[1];
-  const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main\s*>/i);
-  return main ? main[1] : "";
+function balancedElementInner(html, openingIndex, tagName) {
+  const openEnd = html.indexOf(">", openingIndex);
+  if (openEnd < 0) return "";
+  const tokenPattern = new RegExp("</?" + tagName + "\\b[^>]*>", "gi");
+  tokenPattern.lastIndex = openEnd + 1;
+  let depth = 1;
+  let match;
+  while ((match = tokenPattern.exec(html))) {
+    if (/^<\//.test(match[0])) depth--;
+    else if (!/\/\s*>$/.test(match[0])) depth++;
+    if (depth === 0) return html.slice(openEnd + 1, match.index);
+  }
+  return "";
 }
 
+function articleRoot(html) {
+  const bodyItemprop = html.match(/<(article|div|section)\b(?=[^>]*\bitemprop\s*=\s*["'][^"']*articleBody[^"']*["'])[^>]*>/i);
+  if (bodyItemprop) return balancedElementInner(html, bodyItemprop.index, bodyItemprop[1]) || "";
+
+  const article = html.match(/<article\b[^>]*>/i);
+  if (article) return balancedElementInner(html, article.index, "article") || "";
+
+  const candidates = [];
+  const opening = /<(div|section|main)\b([^>]*)>/gi;
+  for (const match of html.matchAll(opening)) {
+    const marker = match[2] + " " + match[0].toLowerCase();
+    if (!/(?:article|story)[-_ ]?(?:content|body|text)|(?:content|body|text)[-_ ]?(?:article|story)|c-article-content/.test(marker)) continue;
+    const inner = balancedElementInner(html, match.index, match[1]);
+    if (inner.length > 200) candidates.push(inner);
+  }
+  if (candidates.length) return candidates.sort((a,b) => b.length-a.length)[0];
+
+  const main = html.match(/<main\b[^>]*>/i);
+  return main ? balancedElementInner(html, main.index, "main") : "";
+}
 function skipLikelyFurniture(html) {
   return html
     .replace(/<!-- [\s\S]*? -->/g, " ")
     .replace(/<(script|style|svg|nav|footer|aside|button|form|noscript|iframe|video|audio|canvas|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ")
-    .replace(/<(div|section|figure)\b(?=[^>]*(?:class|id)\s*=\s*["'][^"']*(?:advert|ad-slot|related|recommended|subscribe|newsletter|paywall|cookie|social-share)[^"']*["'])[^>]*>[\s\S]*?<\/\1\s*>/gi, " ");
+    .replace(/<(div|section|figure)\b(?=[^>]*(?:class|id)\s*=\s*["'][^"']*(?:advert|ad-slot|related|recommended|most-read|trending|teaser|subscribe|newsletter|paywall|cookie|social-share|author-bio|breadcrumbs|more-stories)[^"']*["'])[^>]*>[\s\S]*?<\/\1\s*>/gi, " ");
 }
 
 function safeUrl(value, baseUrl) {
@@ -157,8 +183,12 @@ export function extractArticleDocument(html, articleUrl, fallback={}) {
   const objects = jsonLdObjects(html).flatMap(object => flattenObjects(object));
   const articleObject = objects.find(object => /article|news/i.test(textValue(object["@type"]))) || {};
   const rawRoot = articleRoot(html);
-  if (!rawRoot) return null;
-  const bodyMarkup = sanitizeArticleMarkup(rawRoot, articleUrl);
+  const structuredBody = typeof articleObject.articleBody === "string" ? articleObject.articleBody.trim() : "";
+  const structuredMarkup = structuredBody
+    ? structuredBody.split(/\n\s*\n/).map(paragraph => paragraph.trim()).filter(Boolean).map(paragraph => "<p>" + esc(paragraph) + "</p>").join("")
+    : "";
+  if (!rawRoot && !structuredMarkup) return null;
+  const bodyMarkup = rawRoot ? sanitizeArticleMarkup(rawRoot, articleUrl) : structuredMarkup;
   const bodyText = textFromSafeMarkup(bodyMarkup);
   if (bodyText.length < 250) return null;
   const imageFromMarkup = bodyMarkup.match(/<img\b[^>]*\bsrc="([^"]+)"[^>]*>/i)?.[1] || "";
