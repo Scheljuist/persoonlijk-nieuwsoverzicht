@@ -1,0 +1,438 @@
+const SOURCES = [
+  {
+    id: "standaard-be",
+    name: "De Standaard",
+    origin: "België",
+    region: "belgium",
+    url: "https://www.standaard.be/rss/",
+    feedUse: "title-only",
+  },
+  {
+    id: "npr-us",
+    name: "NPR News",
+    origin: "Verenigde Staten",
+    region: "usa",
+    url: "https://feeds.npr.org/1001/rss.xml",
+    feedUse: "description",
+  },
+  {
+    id: "guardian-europe",
+    name: "The Guardian · Europe",
+    origin: "Verenigd Koninkrijk",
+    region: "europe",
+    url: "https://www.theguardian.com/world/europe-news/rss",
+    feedUse: "description",
+  },
+  {
+    id: "guardian-us",
+    name: "The Guardian · US",
+    origin: "Verenigd Koninkrijk",
+    region: "usa",
+    url: "https://www.theguardian.com/us-news/rss",
+    feedUse: "description",
+  },
+  {
+    id: "guardian-world",
+    name: "The Guardian · World",
+    origin: "Verenigd Koninkrijk",
+    region: "world",
+    url: "https://www.theguardian.com/world/rss",
+    feedUse: "description",
+  },
+];
+
+const PAGE = `<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f7f5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Nieuwsbrief">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <title>Nieuwsbrief — jouw nieuws in context</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f6f7f5;
+      --white: #fff;
+      --ink: #17212b;
+      --muted: #64707b;
+      --line: #e2e7e5;
+      --green: #2f6556;
+      --green-light: #e8f0ed;
+      --amber: #9c5e17;
+      --amber-light: #fff4e3;
+      font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--paper); scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
+    button, a { font: inherit; }
+    button { color: inherit; }
+    .shell { max-width: 1180px; margin: 0 auto; padding: 28px 28px 72px; }
+    .masthead { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 3px 0 24px; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; gap: 13px; align-items: center; }
+    .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; color: white; background: var(--green); border-radius: 14px; font-family: Georgia, serif; font-weight: 700; font-size: 20px; }
+    .eyebrow { margin: 0 0 3px; color: var(--green); font-size: 12px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: clamp(25px, 4vw, 36px); letter-spacing: -.025em; line-height: 1.12; }
+    .private-note { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .lock { width: 8px; height: 8px; border-radius: 50%; background: #4a806f; box-shadow: 0 0 0 3px #e4efea; }
+    .intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 24px 0 19px; }
+    .intro p { max-width: 650px; margin: 0; color: #4d5962; font-size: 15px; }
+    .update-box { display: flex; align-items: center; gap: 12px; }
+    .update-time { min-width: 130px; text-align: right; color: var(--muted); font-size: 12px; }
+    .update-time strong { display: block; color: var(--ink); font-size: 13px; font-weight: 650; }
+    .refresh { border: 1px solid #cdd8d3; border-radius: 10px; background: var(--white); padding: 9px 13px; cursor: pointer; font-size: 14px; font-weight: 650; }
+    .refresh:hover { border-color: var(--green); color: var(--green); }
+    .refresh:disabled { opacity: .58; cursor: wait; }
+    .region-nav { display: flex; gap: 8px; overflow-x: auto; padding: 3px 0 18px; scrollbar-width: none; }
+    .region-nav::-webkit-scrollbar { display: none; }
+    .region-tab { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 999px; background: transparent; padding: 9px 16px; cursor: pointer; color: #53606a; font-size: 14px; font-weight: 650; }
+    .region-tab[aria-selected="true"] { color: white; border-color: var(--green); background: var(--green); }
+    .state-line { min-height: 35px; display: flex; align-items: center; gap: 8px; margin: 0 0 13px; color: var(--muted); font-size: 13px; }
+    .state-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #4c846f; }
+    .state-line.warning .state-dot { background: #c47b25; }
+    .state-line.error .state-dot { background: #a83b31; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 274px; align-items: start; gap: 24px; }
+    .section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 13px; }
+    .section-heading h2 { margin: 0; font: 600 23px/1.2 Georgia, "Times New Roman", serif; }
+    .count { color: var(--muted); font-size: 13px; }
+    .stories { display: grid; gap: 12px; }
+    .story { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--white); }
+    .story-top { padding: 18px 20px 14px; }
+    .story-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 10px; }
+    .tag { display: inline-flex; align-items: center; border-radius: 999px; background: #f0f3f2; padding: 3px 9px; color: #46534e; font-size: 12px; font-weight: 650; }
+    .tag.politics { background: var(--green-light); color: #285447; }
+    .tag.multiple { background: var(--amber-light); color: #875014; }
+    .story h3 { margin: 0; font-size: 18px; line-height: 1.33; font-weight: 700; letter-spacing: -.012em; }
+    .story h3 a { color: var(--ink); text-decoration: none; }
+    .story h3 a:hover { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+    .summary-wrap { margin-top: 11px; }
+    .summary-label { margin: 0 0 3px; color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .summary { margin: 0; color: #49555e; font-size: 14px; line-height: 1.5; }
+    .summary-source { display: inline-block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .no-summary { margin: 10px 0 0; color: #75808a; font-size: 13px; }
+    .article-list { border-top: 1px solid var(--line); padding: 4px 20px; }
+    .article-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: 10px 0; }
+    .article-row + .article-row { border-top: 1px solid #edf0ef; }
+    .source-link { color: #2f5c50; font-size: 14px; font-weight: 700; text-decoration: none; }
+    .source-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .source-meta { display: block; margin-top: 1px; color: var(--muted); font-size: 12px; font-weight: 450; }
+    time { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .empty { border: 1px dashed #cfd8d4; border-radius: 16px; padding: 36px 22px; background: #fbfcfb; color: var(--muted); text-align: center; }
+    .empty strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: 16px; }
+    .side-card { margin-bottom: 14px; border: 1px solid var(--line); border-radius: 15px; background: var(--white); padding: 17px; }
+    .side-card h2 { margin: 0 0 9px; font-size: 15px; letter-spacing: -.01em; }
+    .side-card p { margin: 0; color: #59656e; font-size: 13px; line-height: 1.55; }
+    .source-health { margin: 0; padding: 0; list-style: none; }
+    .source-health li { display: grid; grid-template-columns: 8px 1fr auto; align-items: baseline; gap: 8px; padding: 6px 0; color: #4e5a63; font-size: 12px; }
+    .health-dot { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: #4b806c; }
+    .health-dot.off { background: #c0792a; }
+    .health-state { color: var(--muted); }
+    .method { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; color: var(--muted); font-size: 12px; }
+    .method summary { cursor: pointer; color: #3c5149; font-size: 13px; font-weight: 700; }
+    .method p { max-width: 850px; margin: 9px 0 0; line-height: 1.55; }
+    .footer { margin-top: 24px; color: #7a858d; font-size: 11px; line-height: 1.5; }
+    @media (max-width: 800px) {
+      .shell { padding: 18px 17px calc(38px + env(safe-area-inset-bottom)); }
+      .masthead { padding-bottom: 19px; }
+      .private-note { font-size: 0; }
+      .private-note .lock { margin-top: 6px; }
+      .intro { display: block; padding: 19px 0 15px; }
+      .intro p { font-size: 14px; }
+      .update-box { justify-content: space-between; margin-top: 15px; }
+      .update-time { text-align: left; }
+      .layout { grid-template-columns: 1fr; gap: 21px; }
+      .side { display: grid; grid-template-columns: 1fr; }
+      .region-nav { margin-right: -17px; padding-right: 17px; }
+      .story-top { padding: 16px 16px 12px; }
+      .story h3 { font-size: 17px; }
+      .article-list { padding: 4px 16px; }
+      .article-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+      time { font-size: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="brand"><div class="brand-mark" aria-hidden="true">N</div><div><p class="eyebrow">Jouw persoonlijke overzicht</p><h1>Nieuwsbrief</h1></div></div>
+      <div class="private-note"><span class="lock" aria-hidden="true"></span>Alleen toegankelijk met jouw account</div>
+    </header>
+    <section class="intro" aria-label="Overzicht">
+      <p>Belangrijke verhalen uit verschillende redacties, gerangschikt per regio. Open de bron voor het volledige artikel en de context van de journalist.</p>
+      <div class="update-box"><div class="update-time" id="updated">Nog niet bijgewerkt<strong>—</strong></div><button class="refresh" id="refresh" type="button">Ververs nieuws</button></div>
+    </section>
+    <nav class="region-nav" aria-label="Nieuwsregio">
+      <button class="region-tab" data-region="belgium" aria-selected="true">België</button>
+      <button class="region-tab" data-region="europe" aria-selected="false">Europa</button>
+      <button class="region-tab" data-region="usa" aria-selected="false">Verenigde Staten</button>
+      <button class="region-tab" data-region="world" aria-selected="false">Wereld</button>
+    </nav>
+    <p class="state-line" id="status" role="status" aria-live="polite"><span class="state-dot"></span><span>Nieuws wordt opgehaald…</span></p>
+    <div class="layout">
+      <section aria-labelledby="region-title">
+        <div class="section-heading"><h2 id="region-title">België</h2><span class="count" id="story-count"></span></div>
+        <div class="stories" id="stories"><div class="empty"><strong>Even geduld</strong>De eerste nieuwsfeeds worden opgehaald.</div></div>
+      </section>
+      <aside class="side">
+        <section class="side-card"><h2>Bronnenstatus</h2><ul class="source-health" id="sources"><li>De feedstatus verschijnt na de eerste update.</li></ul><p style="margin-top:10px"><a href="https://www.vrt.be/vrtnws/nl/" target="_blank" rel="noopener noreferrer">VRT NWS: https://www.vrt.be/vrtnws/nl/</a></p></section>
+        <section class="side-card"><h2>Hoe de selectie werkt</h2><p>Meerdere bronnen over een vergelijkbare kop komen samen. Verhalen met meer verschillende bronnen en recentere publicaties staan eerder. Politiek wordt met herkenbare trefwoorden gemarkeerd; dat is geen oordeel over de kwaliteit of het belang.</p></section>
+      </aside>
+    </div>
+    <details class="method"><summary>Regio, groepering en samenvattingen</summary><p>De regio gaat over het onderwerp van het bericht. De bronherkomst staat er apart bij. Als een kop een duidelijke land- of regiobenaming bevat, gebruiken we die; anders gebruiken we de rubriek van de nieuwsfeed. Dat kan soms verkeerd uitpakken. Koppen worden met eenvoudige woordovereenkomst gegroepeerd: dit kan verhalen missen of twee gelijkende maar verschillende gebeurtenissen samenvoegen. Samenvattingen worden niet door AI gemaakt. Alleen door de uitgever meegestuurde omschrijvingen uit feeds die deze site voor persoonlijk, niet-commercieel gebruik mag tonen, worden met bronvermelding weergegeven. Anders tonen we alleen koppen en links.</p></details>
+    <p class="footer">De nieuwsfeeds verversen wanneer je deze pagina opent en daarna ongeveer elke 10 minuten zolang de pagina open is. De app ververst niet op de achtergrond wanneer je ze sluit. Artikels en eventuele betaalmuren blijven bij de oorspronkelijke uitgever.</p>
+  </main>
+  <script>
+    const regionNames = {belgium: "België", europe: "Europa", usa: "Verenigde Staten", world: "Wereld"};
+    let activeRegion = "belgium";
+    let latest = null;
+    let updating = false;
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const dateLabel = (iso) => { if (!iso) return "Tijdstip onbekend"; const d = new Date(iso); return Number.isNaN(+d) ? "Tijdstip onbekend" : new Intl.DateTimeFormat("nl-BE", {dateStyle:"medium", timeStyle:"short"}).format(d); };
+    function render() {
+      document.querySelectorAll(".region-tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.region === activeRegion)));
+      document.getElementById("region-title").textContent = regionNames[activeRegion];
+      if (!latest) return;
+      const groups = latest.groups.filter(g => g.region === activeRegion);
+      document.getElementById("story-count").textContent = groups.length ? groups.length + " " + (groups.length === 1 ? "verhaal" : "verhalen") : "";
+      const container = document.getElementById("stories");
+      if (!groups.length) {
+        container.innerHTML = '<div class="empty"><strong>Geen berichten gevonden</strong>De beschikbare feeds hebben op dit moment geen berichten in deze rubriek.</div>';
+        return;
+      }
+      container.innerHTML = groups.map(group => {
+        const primary = group.articles[0];
+        const sources = [...new Set(group.articles.map(a => a.source))];
+        const political = group.topics.includes("Politiek");
+        const summaryLines = group.articles.filter(a => a.summary).slice(0, 2);
+        const summaries = summaryLines.map(a => '<div class="summary-wrap"><p class="summary-label">Feedomschrijving · ' + esc(a.source) + '</p><p class="summary">' + esc(a.summary) + '</p></div>').join("");
+        const articles = group.articles.map(a => '<div class="article-row"><div><a class="source-link" href="' + esc(a.link) + '" target="_blank" rel="noopener noreferrer">' + esc(a.source) + ': ' + esc(a.title) + '</a><span class="source-meta">Bron gevestigd in ' + esc(a.origin) + ' · regio op basis van onderwerp/feedrubriek</span></div><time datetime="' + esc(a.published || "") + '">' + esc(dateLabel(a.published)) + '</time></div>').join("");
+        const multi = sources.length > 1 ? '<span class="tag multiple">' + sources.length + ' bronnen</span>' : "";
+        const tags = '<span class="tag">' + esc(regionNames[group.region]) + '</span>' + (political ? '<span class="tag politics">Politiek</span>' : "") + multi;
+        const summaryFallback = summaryLines.length ? "" : '<p class="no-summary">Geen toegankelijke bronomschrijving — open een van de oorspronkelijke artikels.</p>';
+        return '<article class="story"><div class="story-top"><div class="story-tags">' + tags + '</div><h3><a href="' + esc(primary.link) + '" target="_blank" rel="noopener noreferrer">' + esc(primary.title) + '</a></h3>' + summaries + summaryFallback + '</div><div class="article-list">' + articles + '</div></article>';
+      }).join("");
+    }
+    function setStatus(text, kind="ok") {
+      const el = document.getElementById("status"); el.className = "state-line" + (kind === "ok" ? "" : " " + kind);
+      el.innerHTML = '<span class="state-dot"></span><span>' + esc(text) + '</span>';
+    }
+    function updateSourceHealth(sources) {
+      document.getElementById("sources").innerHTML = sources.map(s => '<li><span class="health-dot' + (s.ok ? "" : " off") + '"></span><span>' + esc(s.name) + '</span><span class="health-state">' + (s.ok ? s.items + " berichten" : "tijdelijk niet beschikbaar") + '</span></li>').join("");
+    }
+    async function refreshNews() {
+      if (updating) return;
+      updating = true; const button = document.getElementById("refresh"); button.disabled = true; button.textContent = "Bezig…";
+      setStatus("Nieuwsfeeds worden bijgewerkt…");
+      try {
+        const response = await fetch("/api/news", {headers:{"Accept":"application/json"}, cache:"no-store"});
+        if (!response.ok) throw new Error("De nieuwsdienst antwoordde niet.");
+        latest = await response.json();
+        render(); updateSourceHealth(latest.sources);
+        const failed = latest.sources.filter(s => !s.ok);
+        if (latest.updatedAt) {
+          const checked = new Date(latest.updatedAt);
+          document.getElementById("updated").innerHTML = 'Laatst bijgewerkt<strong>' + esc(new Intl.DateTimeFormat("nl-BE", {timeStyle:"short"}).format(checked)) + '</strong>';
+        } else if (!document.getElementById("updated").querySelector("strong")?.textContent || document.getElementById("updated").querySelector("strong")?.textContent === "—") {
+          document.getElementById("updated").innerHTML = "Nog geen geslaagde update<strong>—</strong>";
+        }
+        if (failed.length) setStatus((latest.sources.length - failed.length) + " van " + latest.sources.length + " bronnen bijgewerkt. " + failed.length + " " + (failed.length === 1 ? "bron werkt" : "bronnen werken") + " tijdelijk niet.", "warning");
+        else setStatus(latest.groups.length + " gegroepeerde verhalen uit " + latest.sources.length + " beschikbare feeds.", "ok");
+      } catch (error) {
+        setStatus("De nieuwsfeeds zijn nu niet bereikbaar. Controleer je internetverbinding en probeer opnieuw.", "error");
+        if (latest) updateSourceHealth(latest.sources);
+      } finally { updating = false; button.disabled = false; button.textContent = "Ververs nieuws"; }
+    }
+    document.querySelectorAll(".region-tab").forEach(button => button.addEventListener("click", () => {activeRegion = button.dataset.region; render();}));
+    document.getElementById("refresh").addEventListener("click", refreshNews);
+    refreshNews();
+    window.setInterval(() => { if (document.visibilityState === "visible") refreshNews(); }, 10 * 60 * 1000);
+  </script>
+</body>
+</html>`;
+
+const MANIFEST = JSON.stringify({
+  name: "Nieuwsbrief — jouw nieuws in context",
+  short_name: "Nieuwsbrief",
+  description: "Een persoonlijk overzicht van nieuws per regio.",
+  start_url: "/",
+  scope: "/",
+  display: "standalone",
+  background_color: "#f6f7f5",
+  theme_color: "#f6f7f5",
+  icons: [{src:"/icon.svg", sizes:"any", type:"image/svg+xml", purpose:"any maskable"}],
+});
+
+const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="34" fill="#2f6556"/><path d="M37 29h54v12H50v18h36v12H50v27H37z" fill="#fff"/><circle cx="91" cy="92" r="9" fill="#d5b77d"/></svg>`;
+
+export default {
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/news") {
+      if (request.method !== "GET") return new Response("Method not allowed", {status:405});
+      return Response.json(await getNews(), {headers:{"cache-control":"no-store"}});
+    }
+    if (url.pathname === "/manifest.webmanifest") return new Response(MANIFEST, {headers:{"content-type":"application/manifest+json; charset=utf-8", "cache-control":"public, max-age=3600"}});
+    if (url.pathname === "/icon.svg") return new Response(ICON, {headers:{"content-type":"image/svg+xml; charset=utf-8", "cache-control":"public, max-age=86400"}});
+    if (url.pathname === "/" || url.pathname === "/index.html") return new Response(PAGE, {headers:{"content-type":"text/html; charset=utf-8", "cache-control":"no-store"}});
+    return new Response("Niet gevonden", {status:404, headers:{"content-type":"text/plain; charset=utf-8"}});
+  },
+};
+
+async function getNews() {
+  const results = await Promise.all(SOURCES.map(async source => {
+    try {
+      const response = await fetch(source.url, {
+        headers: {"accept":"application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.5"},
+        signal: AbortSignal.timeout(7000),
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const xml = await response.text();
+      const items = parseFeed(xml, source);
+      if (!items.length) throw new Error("De feed bevat geen herkenbare RSS-artikels.");
+      return {source, items, status:{id:source.id, name:source.name, ok:true, items:items.length}};
+    } catch (error) {
+      return {source, items:[], status:{id:source.id, name:source.name, ok:false, items:0, reason:safeReason(error)}};
+    }
+  }));
+  const items = results.flatMap(result => result.items);
+  return {
+    updatedAt: results.some(result => result.status.ok) ? new Date().toISOString() : null,
+    sources: results.map(result => result.status),
+    groups: groupStories(items),
+  };
+}
+
+function safeReason(error) {
+  const message = String(error?.message ?? "");
+  if (/HTTP \d+/.test(message)) return message;
+  if (/timeout|abort/i.test(message)) return "Time-out bij het ophalen.";
+  return "Feed niet bereikbaar of onverwacht formaat.";
+}
+
+function parseFeed(xml, source) {
+  if (typeof xml !== "string" || !/<(?:rss|feed)\b/i.test(xml)) return [];
+  const blocks = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)].map(match => match[1]);
+  return blocks.map(block => {
+    const title = getTag(block, "title");
+    const link = getTag(block, "link");
+    const published = getTag(block, "pubDate") || getTag(block, "published") || getTag(block, "updated");
+    const description = getTag(block, "description") || getTag(block, "summary");
+    if (!title || !safeHttpUrl(link)) return null;
+    const text = stripMarkup(decodeXml(description));
+    const summary = source.feedUse === "description" && text ? publisherExcerpt(text) : "";
+    const date = published ? new Date(published) : null;
+    const normalizedDate = date && !Number.isNaN(+date) ? date.toISOString() : "";
+    return {
+      title: stripMarkup(decodeXml(title)).trim(),
+      link: safeHttpUrl(link),
+      published: normalizedDate,
+      summary,
+      source: source.name,
+      sourceId: source.id,
+      origin: source.origin,
+      region: classifyRegion(title, source.region),
+      topics: classifyTopics(title),
+      domain: new URL(safeHttpUrl(link)).hostname.replace(/^www\./, ""),
+    };
+  }).filter(Boolean).filter(item => item.title).slice(0, 30);
+}
+
+function getTag(xml, name) {
+  const match = xml.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${name}\\s*>`, "i"));
+  return match ? match[1].replace(/^<!\[CDATA\[([\s\S]*?)\]\]>$/i, "$1").trim() : "";
+}
+
+function decodeXml(text) {
+  return String(text ?? "").replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (whole, entity) => {
+    const named = {amp:"&", lt:"<", gt:">", quot:'"', apos:"'"};
+    if (entity[0] !== "#") return named[entity.toLowerCase()] ?? whole;
+    const number = entity[1].toLowerCase() === "x" ? parseInt(entity.slice(2), 16) : Number(entity.slice(1));
+    return Number.isFinite(number) ? String.fromCodePoint(Math.min(number, 0x10ffff)) : whole;
+  });
+}
+
+function stripMarkup(text) {
+  return String(text ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function shortFeedExcerpt(text) {
+  const sentences = String(text).match(/[^.!?]+[.!?]+|[^.!?]+$/g) ?? [];
+  let excerpt = "";
+  for (const sentence of sentences) {
+    const next = (excerpt + " " + sentence.trim()).trim();
+    if (next.length > 360) break;
+    excerpt = next;
+  }
+  return excerpt;
+}
+
+function publisherExcerpt(text) {
+  const clean = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  if (clean.length <= 280) return clean;
+  const limit = clean.slice(0, 280);
+  const sentenceEnd = Math.max(limit.lastIndexOf(". "), limit.lastIndexOf("? "), limit.lastIndexOf("! "));
+  if (sentenceEnd >= 140) return limit.slice(0, sentenceEnd + 1);
+  return limit.replace(/\s+\S*$/, "") + "…";
+}
+
+function safeHttpUrl(value) {
+  try { const url = new URL(decodeXml(value)); return ["http:", "https:"].includes(url.protocol) ? url.href : ""; }
+  catch { return ""; }
+}
+
+function classifyRegion(text, fallback) {
+  const value = stripMarkup(decodeXml(text)).toLowerCase();
+  if (/\b(belgium|belgian|belgië|belgisch|belgische|brussels|bruxelles|flanders|flemish|wallonia|antwerp|ghent|vlaanderen|vlaamse|waals|waalse)\b/.test(value)) return "belgium";
+  if (/\b(united states|u\.?s\.?|american|america|washington|white house|congress|senate|trump|biden|california|texas|new york|supreme court)\b/.test(value)) return "usa";
+  if (/\b(europe|european|eu\b|european union|europese unie|europa|europese|france|french|germany|german|poland|polish|ukraine|ukrainian|russia|russian|italy|italian|spain|spanish|netherlands|dutch|ireland|irish|european parliament|european commission)\b/.test(value)) return "europe";
+  return fallback;
+}
+
+function classifyTopics(text) {
+  const value = stripMarkup(decodeXml(text)).toLowerCase();
+  const topics = [];
+  if (/\b(politics?|political|government|election|parliament|minister|president|verkiez|regering|parlement|politiek|kabinet|stemmen|congress|senate|white house)\b/.test(value)) topics.push("Politiek");
+  return topics;
+}
+
+function groupStories(items) {
+  const groups = [];
+  const sorted = [...items].sort((a,b) => timeValue(b.published) - timeValue(a.published));
+  for (const article of sorted) {
+    const words = titleWords(article.title);
+    let target = groups.find(group => group.region === article.region && !group.articles.some(a => a.link === article.link) && isRelated(words, group.words));
+    if (!target) {
+      target = {region:article.region, articles:[], words, topics:[]}; groups.push(target);
+    }
+    target.articles.push(article);
+    target.topics = [...new Set([...target.topics, ...article.topics])];
+  }
+  for (const group of groups) group.articles.sort((a,b) => timeValue(b.published)-timeValue(a.published));
+  groups.sort((a,b) => distinctSources(b)-distinctSources(a) || politScore(b)-politScore(a) || timeValue(b.articles[0]?.published)-timeValue(a.articles[0]?.published));
+  return groups;
+}
+
+function titleWords(text) {
+  const stop = new Set("the and for with from that this have has after before over under says said into about what when where how why a an at by in of on to as is are was were be been will its their his her its our out up down into they them it he she we you i not or but if more most least new live update updates latest politics news world europe us u.s. usa american belgium belgian belgische belgië europa europeans".split(" "));
+  return new Set(String(text).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(word => word.length > 3 && !stop.has(word)));
+}
+
+function isRelated(words, existing) {
+  let shared = 0;
+  for (const word of words) if (existing.has(word)) shared++;
+  const union = words.size + existing.size - shared;
+  return shared >= 2 && union > 0 && shared / union >= 0.3;
+}
+
+function distinctSources(group) { return new Set(group.articles.map(article => article.domain)).size; }
+function politScore(group) { return group.topics.includes("Politiek") ? 1 : 0; }
+function timeValue(value) { const result = Date.parse(value || ""); return Number.isNaN(result) ? 0 : result; }
+
+export {SOURCES, getNews, parseFeed, classifyRegion, classifyTopics, groupStories};
