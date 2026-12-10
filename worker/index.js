@@ -93,7 +93,7 @@ const SOURCES = [
     name: "POLITICO US",
     origin: "Verenigde Staten",
     region: "usa",
-    url: "https://www.politico.com/rss/politicopicks.xml",
+    url: "https://rss.politico.com/politics-news.xml",
     feedUse: "title-only",
   },
   {
@@ -101,7 +101,7 @@ const SOURCES = [
     name: "VRT NWS",
     origin: "België",
     region: "belgium",
-    url: "https://www.vrt.be/vrtnieuws/nl.rss.articles.xml",
+    url: "https://www.vrt.be/vrtnws/nl.rss.articles.xml",
     feedUse: "title-only",
   },
 ];
