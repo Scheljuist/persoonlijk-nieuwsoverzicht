@@ -1,4 +1,3 @@
-Warning: readFile was declared with const; use let for reassignable variables.
 const SOURCES = [
   {
     id: "standaard-be",
