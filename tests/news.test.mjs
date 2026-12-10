@@ -36,7 +36,7 @@ test("NOS and tagesschau feeds are configured to display headlines only", () => 
 
 test("new publisher feeds display only headlines, dates and links", () => {
   const expected = new Map([
-    ["euronews-europe", "Euronews · Europa"],
+    ["euronews-europe", "Euronews · EU-nieuws"],
     ["euronews-world", "Euronews · Wereld"],
     ["politico-europe", "POLITICO Europe"],
     ["politico-us", "POLITICO US"],
