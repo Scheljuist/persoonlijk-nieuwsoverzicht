@@ -184,7 +184,7 @@ const PAGE = `<!doctype html>
         <section class="side-card"><h2>Hoe de selectie werkt</h2><p>Meerdere bronnen over een vergelijkbare kop komen samen. Verhalen met meer verschillende bronnen en recentere publicaties staan eerder. Politiek wordt met herkenbare trefwoorden gemarkeerd; dat is geen oordeel over de kwaliteit of het belang.</p></section>
       </aside>
     </div>
-    <details class="method"><summary>Regio, groepering en samenvattingen</summary><p>De regio gaat over het onderwerp van het bericht. De bronherkomst staat er apart bij. Als een kop een duidelijke land- of regiobenaming bevat, gebruiken we die; anders gebruiken we de rubriek van de nieuwsfeed. Dat kan soms verkeerd uitpakken. Koppen worden met eenvoudige woordovereenkomst gegroepeerd: dit kan verhalen missen of twee gelijkende maar verschillende gebeurtenissen samenvoegen. Samenvattingen worden niet door AI gemaakt. Alleen door de uitgever meegestuurde omschrijvingen uit feeds die deze site voor persoonlijk, niet-commercieel gebruik mag tonen, worden met bronvermelding weergegeven. Anders tonen we alleen koppen en links.</p></details>
+    <details class="method"><summary>Regio, groepering en samenvattingen</summary><p>De regio gaat over het onderwerp van het bericht. De herkomst van de redactie staat er apart bij. We bepalen de regio met herkenbare woorden in de kop en, als de feed die mag tonen, de meegestuurde omschrijving. Een feedrubriek is de terugval als er geen duidelijke plek genoemd wordt. Dit is een eenvoudige woordcontrole en kan soms verkeerd uitpakken. Gelijke artikellinks worden ontdubbeld; verwante koppen van verschillende berichten worden met woordovereenkomst gegroepeerd. Dat kan verhalen missen of gebeurtenissen ten onrechte samenvoegen. Samenvattingen worden niet door AI gemaakt. Alleen door de uitgever meegestuurde omschrijvingen uit feeds die deze site voor persoonlijk, niet-commercieel gebruik mag tonen, worden met bronvermelding weergegeven. Anders tonen we alleen koppen en links.</p></details>
     <p class="footer">De nieuwsfeeds verversen wanneer je deze pagina opent en daarna ongeveer elke 10 minuten zolang de pagina open is. De app ververst niet op de achtergrond wanneer je ze sluit. Artikels en eventuele betaalmuren blijven bij de oorspronkelijke uitgever.</p>
   </main>
   <script>
@@ -211,7 +211,7 @@ const PAGE = `<!doctype html>
         const political = group.topics.includes("Politiek");
         const summaryLines = group.articles.filter(a => a.summary).slice(0, 2);
         const summaries = summaryLines.map(a => '<div class="summary-wrap"><p class="summary-label">Feedomschrijving · ' + esc(a.source) + '</p><p class="summary">' + esc(a.summary) + '</p></div>').join("");
-        const articles = group.articles.map(a => '<div class="article-row"><div><a class="source-link" href="' + esc(a.link) + '" target="_blank" rel="noopener noreferrer">' + esc(a.source) + ': ' + esc(a.title) + '</a><span class="source-meta">Bron gevestigd in ' + esc(a.origin) + ' · regio op basis van onderwerp/feedrubriek</span></div><time datetime="' + esc(a.published || "") + '">' + esc(dateLabel(a.published)) + '</time></div>').join("");
+        const articles = group.articles.map(a => '<div class="article-row"><div><a class="source-link" href="' + esc(a.link) + '" target="_blank" rel="noopener noreferrer">' + esc(a.source) + ': ' + esc(a.title) + '</a><span class="source-meta">Bron gevestigd in ' + esc(a.origin) + ' · regio uit kop, feedomschrijving of feedrubriek</span></div><time datetime="' + esc(a.published || "") + '">' + esc(dateLabel(a.published)) + '</time></div>').join("");
         const multi = sources.length > 1 ? '<span class="tag multiple">' + sources.length + ' bronnen</span>' : "";
         const tags = '<span class="tag">' + esc(regionNames[group.region]) + '</span>' + (political ? '<span class="tag politics">Politiek</span>' : "") + multi;
         const summaryFallback = summaryLines.length ? "" : '<p class="no-summary">Geen toegankelijke bronomschrijving — open een van de oorspronkelijke artikels.</p>';
@@ -336,7 +336,7 @@ function parseFeed(xml, source) {
       source: source.name,
       sourceId: source.id,
       origin: source.origin,
-      region: classifyRegion(title, source.region),
+      region: classifyRegion(`${title} ${summary} ${link}`, source.region),
       topics: classifyTopics(title),
       domain: new URL(safeHttpUrl(link)).hostname.replace(/^www\./, ""),
     };
@@ -390,8 +390,9 @@ function safeHttpUrl(value) {
 function classifyRegion(text, fallback) {
   const value = stripMarkup(decodeXml(text)).toLowerCase();
   if (/\b(belgium|belgian|belgië|belgisch|belgische|brussels|bruxelles|flanders|flemish|wallonia|antwerp|ghent|vlaanderen|vlaamse|waals|waalse)\b/.test(value)) return "belgium";
-  if (/\b(united states|u\.?s\.?|american|america|washington|white house|congress|senate|trump|biden|california|texas|new york|supreme court)\b/.test(value)) return "usa";
-  if (/\b(europe|european|eu\b|european union|europese unie|europa|europese|france|french|germany|german|poland|polish|ukraine|ukrainian|russia|russian|italy|italian|spain|spanish|netherlands|dutch|ireland|irish|european parliament|european commission)\b/.test(value)) return "europe";
+  if (/\b(united states|u\.?s\.?|american|washington|white house|congress|senate|trump|biden|california|texas|new york|supreme court)\b/.test(value)) return "usa";
+  if (/\b(europe|european|eu\b|european union|europese unie|europa|europese|france|french|germany|german|poland|polish|ukraine|ukrainian|oekraïne|russia|russian|rusland|putin|poetin|britain|british|briton|britons|united kingdom|\buk\b|england|english|scotland|wales|ireland|irish|netherlands|dutch|italy|italian|spain|spanish|sweden|swedish|norway|norwegian|european parliament|european commission)\b/.test(value)) return "europe";
+  if (/\b(israel|israeli|gaza|palestine|palestinian|iran|iranian|iraq|iraqi|sudan|sudanese|uae|united arab emirates|saudi arabia|houthi|china|chinese|taiwan|japan|japanese|india|indian|pakistan|afghanistan|afghan|kenya|nairobi|nigeria|ethiopia|africa|asia|australia|australian|new zealand|chile|chilean|colombia|colombian|haiti|haitian|brazil|brazilian|mexico|mexican|canada|canadian|fiji|papua new guinea|buitenland|internationaal|global)\b/.test(value)) return "world";
   return fallback;
 }
 
@@ -404,7 +405,13 @@ function classifyTopics(text) {
 
 function groupStories(items) {
   const groups = [];
-  const sorted = [...items].sort((a,b) => timeValue(b.published) - timeValue(a.published));
+  const seenLinks = new Set();
+  const sorted = [...items].filter(article => {
+    const key = canonicalLink(article.link);
+    if (!key || seenLinks.has(key)) return false;
+    seenLinks.add(key);
+    return true;
+  }).sort((a,b) => timeValue(b.published) - timeValue(a.published));
   for (const article of sorted) {
     const words = titleWords(article.title);
     let target = groups.find(group => group.region === article.region && !group.articles.some(a => a.link === article.link) && isRelated(words, group.words));
@@ -434,5 +441,9 @@ function isRelated(words, existing) {
 function distinctSources(group) { return new Set(group.articles.map(article => article.domain)).size; }
 function politScore(group) { return group.topics.includes("Politiek") ? 1 : 0; }
 function timeValue(value) { const result = Date.parse(value || ""); return Number.isNaN(result) ? 0 : result; }
+function canonicalLink(value) {
+  try { const url = new URL(value); url.hash = ""; url.search = ""; return url.href.replace(/\/$/, ""); }
+  catch { return ""; }
+}
 
 export {SOURCES, getNews, parseFeed, classifyRegion, classifyTopics, groupStories};
