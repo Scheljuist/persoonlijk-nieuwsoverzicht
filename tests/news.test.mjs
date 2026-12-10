@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import worker, {classifyRegion, classifyTopics, groupStories, parseFeed} from "../worker/index.js";
+
+const source = {id:"feed-a", name:"Redactie A", origin:"België", region:"world", url:"https://example.test/rss", feedUse:"description"};
+
+test("RSS items expose safe title, link, date, and allowed feed description", () => {
+  const xml = `<?xml version="1.0"?><rss><channel><item><title><![CDATA[EU leaders agree on budget &amp; climate]]></title><link>https://news.example/story</link><pubDate>Wed, 10 Dec 2026 10:00:00 GMT</pubDate><description><![CDATA[The European Commission presented a new plan.]]></description></item></channel></rss>`;
+  const [article] = parseFeed(xml, source);
+  assert.equal(article.title, "EU leaders agree on budget & climate");
+  assert.equal(article.link, "https://news.example/story");
+  assert.equal(article.summary, "The European Commission presented a new plan.");
+  assert.equal(article.region, "europe");
+  assert.equal(article.published, "2026-12-10T10:00:00.000Z");
+});
+
+test("RSS parser drops unsafe links and suppresses descriptions for title-only feeds", () => {
+  const xml = `<rss><item><title>Politics item</title><link>javascript:alert(1)</link><description>Do not display</description></item></rss>`;
+  assert.deepEqual(parseFeed(xml, source), []);
+  const safe = `<rss><item><title>Politics item</title><link>https://example.test/p</link><description>Do not display</description></item></rss>`;
+  assert.equal(parseFeed(safe, {...source, feedUse:"title-only"})[0].summary, "");
+});
+
+test("region uses story geography before the publisher feed fallback", () => {
+  assert.equal(classifyRegion("Belgian cabinet faces confidence vote", "world"), "belgium");
+  assert.equal(classifyRegion("U.S. Senate begins vote", "world"), "usa");
+  assert.equal(classifyRegion("European Commission proposes new policy", "world"), "europe");
+  assert.equal(classifyRegion("Aid convoy reaches remote town", "world"), "world");
+});
+
+test("political marker and cross-source story grouping are deterministic", () => {
+  const article = (title, domain, region="europe") => ({title, domain, region, source:domain, origin:"Verenigd Koninkrijk", link:`https://${domain}/story`, published:"2026-12-10T10:00:00.000Z", topics:classifyTopics(title), summary:""});
+  const groups = groupStories([
+    article("European Commission announces new climate rules", "news-one.test"),
+    article("EU Commission outlines new climate rules", "news-two.test"),
+    article("New smartphone launched by technology firm", "news-three.test"),
+    article("European Commission election debate", "news-four.test", "usa"),
+  ]);
+  const linked = groups.find(group => group.articles.some(item => item.title.includes("climate")));
+  assert.equal(linked.articles.length, 2);
+  assert.equal(linked.region, "europe");
+  assert.equal(linked.topics.includes("Politiek"), false);
+  assert.equal(groups.some(group => group.articles.length > 1 && group.articles.some(item => item.region === "usa")), false);
+});
+
+test("worker serves the PWA shell, manifest, and a clear not-found response", async () => {
+  const home = await worker.fetch(new Request("https://local.test/"));
+  assert.equal(home.status, 200);
+  assert.match(await home.text(), /Nieuwsbrief/);
+  const manifest = await worker.fetch(new Request("https://local.test/manifest.webmanifest"));
+  assert.equal(manifest.status, 200);
+  assert.equal((await manifest.json()).display, "standalone");
+  const missing = await worker.fetch(new Request("https://local.test/missing"));
+  assert.equal(missing.status, 404);
+});
