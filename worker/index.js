@@ -40,6 +40,30 @@ const SOURCES = [
     url: "https://www.theguardian.com/world/rss",
     feedUse: "description",
   },
+  {
+    id: "nos-politics",
+    name: "NOS · Politiek",
+    origin: "Nederland",
+    region: "europe",
+    url: "https://feeds.nos.nl/nosnieuwspolitiek",
+    feedUse: "title-only",
+  },
+  {
+    id: "nos-abroad",
+    name: "NOS · Buitenland",
+    origin: "Nederland",
+    region: "world",
+    url: "https://feeds.nos.nl/nosnieuwsbuitenland",
+    feedUse: "title-only",
+  },
+  {
+    id: "tagesschau-abroad",
+    name: "tagesschau.de · Ausland",
+    origin: "Duitsland",
+    region: "world",
+    url: "https://www.tagesschau.de/ausland/index~rss2.xml",
+    feedUse: "title-only",
+  },
 ];
 
 const PAGE = `<!doctype html>
@@ -130,6 +154,10 @@ const PAGE = `<!doctype html>
     .side-card p { margin: 0; color: #59656e; font-size: 13px; line-height: 1.55; }
     .source-health { margin: 0; padding: 0; list-style: none; }
     .source-health li { display: grid; grid-template-columns: 8px 1fr auto; align-items: baseline; gap: 8px; padding: 6px 0; color: #4e5a63; font-size: 12px; }
+    .source-links { margin: 0; padding: 0; list-style: none; }
+    .source-links li + li { margin-top: 7px; }
+    .source-links a { color: #2f5c50; font-size: 13px; font-weight: 650; text-decoration: none; }
+    .source-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
     .health-dot { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: #4b806c; }
     .health-dot.off { background: #c0792a; }
     .health-state { color: var(--muted); }
@@ -181,11 +209,12 @@ const PAGE = `<!doctype html>
         <div class="stories" id="stories"><div class="empty"><strong>Even geduld</strong>De eerste nieuwsfeeds worden opgehaald.</div></div>
       </section>
       <aside class="side">
-        <section class="side-card"><h2>Bronnenstatus</h2><ul class="source-health" id="sources"><li>De feedstatus verschijnt na de eerste update.</li></ul><p style="margin-top:10px"><a href="https://www.vrt.be/vrtnws/nl/" target="_blank" rel="noopener noreferrer">VRT NWS: https://www.vrt.be/vrtnws/nl/</a></p></section>
+        <section class="side-card"><h2>Bronnenstatus</h2><ul class="source-health" id="sources"><li>De feedstatus verschijnt na de eerste update.</li></ul></section>
+        <section class="side-card"><h2>Andere nieuwsbronnen</h2><p>Deze bronnen openen rechtstreeks bij de uitgever. Hun berichten worden niet automatisch overgenomen.</p><ul class="source-links" style="margin-top:10px"><li><a href="https://www.euronews.com/" target="_blank" rel="noopener noreferrer">Euronews · Europa en wereld</a></li><li><a href="https://www.politico.eu/" target="_blank" rel="noopener noreferrer">POLITICO Europe</a></li><li><a href="https://www.politico.com/" target="_blank" rel="noopener noreferrer">POLITICO US</a></li><li><a href="https://edition.cnn.com/" target="_blank" rel="noopener noreferrer">CNN</a></li><li><a href="https://www.vrt.be/vrtnws/nl/" target="_blank" rel="noopener noreferrer">VRT NWS</a></li></ul><p style="margin-top:9px">Voor Euronews en POLITICO beperken de voorwaarden hergebruik op een andere website. Voor CNN is geen actuele officiële nieuwsfeed gevonden.</p></section>
         <section class="side-card"><h2>Hoe de selectie werkt</h2><p>Meerdere bronnen over een vergelijkbare kop komen samen. Verhalen met meer verschillende bronnen en recentere publicaties staan eerder. Politiek wordt met herkenbare trefwoorden gemarkeerd; dat is geen oordeel over de kwaliteit of het belang.</p></section>
       </aside>
     </div>
-    <details class="method"><summary>Regio, groepering en samenvattingen</summary><p>De regio gaat over het onderwerp van het bericht. De herkomst van de redactie staat er apart bij. We bepalen de regio met herkenbare woorden in de kop en, als de feed die mag tonen, de meegestuurde omschrijving. Een feedrubriek is de terugval als er geen duidelijke plek genoemd wordt. Dit is een eenvoudige woordcontrole en kan soms verkeerd uitpakken. Gelijke artikellinks worden ontdubbeld; verwante koppen van verschillende berichten worden met woordovereenkomst gegroepeerd. Dat kan verhalen missen of gebeurtenissen ten onrechte samenvoegen. Samenvattingen worden niet door AI gemaakt. Alleen door de uitgever meegestuurde omschrijvingen uit feeds die deze site voor persoonlijk, niet-commercieel gebruik mag tonen, worden met bronvermelding weergegeven. Anders tonen we alleen koppen en links.</p></details>
+    <details class="method"><summary>Regio, groepering en samenvattingen</summary><p>De regio gaat over het onderwerp van het bericht. De herkomst van de redactie staat er apart bij. We bepalen de regio met herkenbare woorden in de kop en, als de feed die mag tonen, de meegestuurde omschrijving. Een feedrubriek of URL-pad is de terugval als er geen duidelijke plek genoemd wordt. Dit is een eenvoudige woordcontrole en kan soms verkeerd uitpakken. Gelijke artikellinks worden ontdubbeld; verwante koppen van verschillende berichten worden met woordovereenkomst gegroepeerd. Dat kan verhalen missen of gebeurtenissen ten onrechte samenvoegen. Samenvattingen worden niet door AI gemaakt. Alleen door de uitgever meegestuurde omschrijvingen uit feeds die deze site voor persoonlijk, niet-commercieel gebruik mag tonen, worden met bronvermelding weergegeven. Voor NOS en tagesschau tonen we alleen de ongewijzigde koppen en links. Andere bronnen staan als rechtstreekse link vermeld.</p></details>
     <p class="footer">De nieuwsfeeds verversen wanneer je deze pagina opent en daarna ongeveer elke 10 minuten zolang de pagina open is. De app ververst niet op de achtergrond wanneer je ze sluit. Artikels en eventuele betaalmuren blijven bij de oorspronkelijke uitgever.</p>
   </main>
   <script>
@@ -212,7 +241,7 @@ const PAGE = `<!doctype html>
         const political = group.topics.includes("Politiek");
         const summaryLines = group.articles.filter(a => a.summary).slice(0, 2);
         const summaries = summaryLines.map(a => '<div class="summary-wrap"><p class="summary-label">Feedomschrijving · ' + esc(a.source) + '</p><p class="summary">' + esc(a.summary) + '</p></div>').join("");
-        const articles = group.articles.map(a => '<div class="article-row"><div><a class="source-link" href="' + esc(a.link) + '" target="_blank" rel="noopener noreferrer">' + esc(a.source) + ': ' + esc(a.title) + '</a><span class="source-meta">Bron gevestigd in ' + esc(a.origin) + ' · regio uit kop, feedomschrijving of feedrubriek</span></div><time datetime="' + esc(a.published || "") + '">' + esc(dateLabel(a.published)) + '</time></div>').join("");
+        const articles = group.articles.map(a => '<div class="article-row"><div><a class="source-link" href="' + esc(a.link) + '" target="_blank" rel="noopener noreferrer">' + esc(a.source) + ': ' + esc(a.title) + '</a><span class="source-meta">Bron gevestigd in ' + esc(a.origin) + ' · regio uit kop, feedomschrijving, URL of feedrubriek</span></div><time datetime="' + esc(a.published || "") + '">' + esc(dateLabel(a.published)) + '</time></div>').join("");
         const multi = sources.length > 1 ? '<span class="tag multiple">' + sources.length + ' bronnen</span>' : "";
         const tags = '<span class="tag">' + esc(regionNames[group.region]) + '</span>' + (political ? '<span class="tag politics">Politiek</span>' : "") + multi;
         const summaryFallback = summaryLines.length ? "" : '<p class="no-summary">Geen toegankelijke bronomschrijving — open een van de oorspronkelijke artikels.</p>';
