@@ -1,3 +1,4 @@
+Warning: readFile was declared with const; use let for reassignable variables.
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker, {classifyRegion, classifyTopics, groupStories, parseFeed} from "../worker/index.js";
@@ -51,7 +52,7 @@ test("identical article links imported from multiple feeds appear once", () => {
   const article = (link, domain) => ({title:"Putin discusses Ukraine", domain, region:"europe", source:domain, link, published:"2026-12-10T10:00:00.000Z", topics:[], summary:""});
   const groups = groupStories([
     article("https://theguardian.com/story?utm_source=feed", "theguardian.com"),
-    article("https://theguardian.com/story", "theguardian.com"),
+    article("https://www.theguardian.com/story#latest", "theguardian.com"),
   ]);
   assert.equal(groups.length, 1);
   assert.equal(groups[0].articles.length, 1);
