@@ -112,13 +112,13 @@ const PAGE = `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#102b46">
+  <meta name="theme-color" content="#0b4bea">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Nieuwsvenster">
+  <meta name="apple-mobile-web-app-title" content="Scheljuist">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
-  <title>Nieuwsvenster — nieuws in context</title>
+  <title>Scheljuist Media Inc — persoonlijk nieuws</title>
   <style>
     :root {
       color-scheme: light;
@@ -348,12 +348,17 @@ const PAGE = `<!doctype html>
       .refresh { padding:9px 10px; }
       .region-tab { padding:8px 13px; font-size:13px; }
     }
+    .brand { align-items:center; }
+    .brand-logo { display:block; width:min(360px,100%); height:auto; max-height:88px; object-fit:contain; object-position:left center; }
+    .visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    @media (max-width:800px) { .brand-logo { width:min(330px,72vw); max-height:78px; } }
+    @media (max-width:420px) { .brand-logo { width:min(286px,70vw); max-height:68px; } }
   </style>
 </head>
 <body>
   <main class="shell">
     <header class="masthead">
-      <div class="brand"><div class="brand-mark" aria-hidden="true">N</div><div><p class="eyebrow">Jouw persoonlijke overzicht</p><h1>Nieuwsvenster</h1></div></div>
+      <div class="brand"><img class="brand-logo" src="/brand.svg" alt="Scheljuist Media Inc"><h1 class="visually-hidden">Scheljuist Media Inc</h1></div>
       <div class="private-note"><span class="lock" aria-hidden="true"></span>Alleen toegankelijk met jouw account</div>
     </header>
     <section class="intro" aria-label="Overzicht">
