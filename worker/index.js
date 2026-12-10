@@ -373,6 +373,11 @@ const PAGE = `<!doctype html>
       .refresh { padding:9px 10px; }
       .region-tab { padding:8px 13px; font-size:13px; }
     }
+    :root { --news-font:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; }
+    body,h1,.section-heading h2,.story h3,.reader-content h2,.reader-body,.reader-body h2,.reader-body h3,.reader-body h4 { font-family:var(--news-font); }
+    .masthead { border-bottom-color:#0b1f5b; }
+    .intro { padding-top:14px; padding-bottom:12px; }
+    @media (max-width:800px) { .intro { padding-top:8px; padding-bottom:12px; } .update-box { margin-top:0; } }
     .brand { align-items:center; }
     .brand-logo { display:block; width:min(360px,100%); height:auto; max-height:88px; object-fit:contain; object-position:left center; }
     .visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
@@ -387,7 +392,7 @@ const PAGE = `<!doctype html>
       <div class="private-note"><span class="lock" aria-hidden="true"></span>Alleen toegankelijk met jouw account</div>
     </header>
     <section class="intro" aria-label="Overzicht">
-      <p>Belangrijke verhalen uit verschillende redacties, gerangschikt per regio. Tik op een kop om het artikel te lezen wanneer de uitgever de tekst publiek toegankelijk aanbiedt.</p>
+      
       <div class="update-box"><div class="update-time" id="updated">Nog niet bijgewerkt<strong>—</strong></div><button class="refresh" id="refresh" type="button">Ververs nieuws</button></div>
     </section>
     <nav class="region-nav" aria-label="Nieuwsregio">
@@ -411,13 +416,12 @@ const PAGE = `<!doctype html>
         <div class="stories" id="stories"><div class="empty"><strong>Even geduld</strong>De eerste nieuwsfeeds worden opgehaald.</div></div>
       </section>
       <aside class="side">
-        <section class="side-card"><h2>Samenvattingen</h2><p>Op jouw verzoek haalt de site de toegankelijke artikeltekst op en stuurt die naar Google Gemini. Bij gratis gebruik kan Google de inhoud gebruiken om producten te verbeteren. Betaal- en inlogmuren worden niet omzeild.</p></section>
         <section class="side-card"><h2>Bronnenstatus</h2><ul class="source-health" id="sources"><li>De feedstatus verschijnt na de eerste update.</li></ul></section>
         <section class="side-card"><h2>Uitgeverswebsites</h2><p>Open een uitgever om het volledige artikel en de context te lezen.</p><ul class="source-links" style="margin-top:10px"><li><a href="https://www.euronews.com/" target="_blank" rel="noopener noreferrer">Euronews</a></li><li><a href="https://www.politico.eu/" target="_blank" rel="noopener noreferrer">POLITICO Europe</a></li><li><a href="https://www.politico.com/" target="_blank" rel="noopener noreferrer">POLITICO US</a></li><li><a href="https://edition.cnn.com/" target="_blank" rel="noopener noreferrer">CNN · momenteel alleen als link</a></li><li><a href="https://www.vrt.be/vrtnws/nl/" target="_blank" rel="noopener noreferrer">VRT NWS</a></li></ul><p style="margin-top:9px">De koppen, publicatietijden en links van Euronews, POLITICO en VRT komen uit de RSS-feeds. CNN heeft momenteel geen actuele officiële RSS-feed die nieuwsberichten aanlevert.</p></section>
         <section class="side-card"><h2>Hoe de selectie werkt</h2><p>Meerdere bronnen over een vergelijkbare kop komen samen. Verhalen met meer verschillende bronnen en recentere publicaties staan eerder. Politiek wordt met herkenbare trefwoorden gemarkeerd; dat is geen oordeel over de kwaliteit of het belang.</p></section>
       </aside>
     </div>
-    <details class="method"><summary>Regio, groepering en artikelen</summary><p>De regio gaat over waar het verhaal inhoudelijk over gaat; de vestigingsplaats van de redactie staat apart. Brussel alleen is geen bewijs dat een verhaal over de EU gaat: lokale signalen leiden naar België, duidelijke EU-instellingen of beleid naar Europa. Onduidelijke gevallen volgen de bronrubriek en tonen de gebruikte indelingsgrond. Spotprenten worden herkend aan inhoudstype, categorie of een duidelijke titel zoals “cartoon van de dag”; een gewone nieuwsvermelding over cartoons blijft staan. Verwante koppen worden automatisch gegroepeerd met overeenkomsten tussen titelwoorden. Dat kan verschillende gebeurtenissen soms samenvoegen of een verhaal missen. Tik op een kop voor de artikeltekst wanneer een toegankelijke uitgeverspagina die aanbiedt. De leesweergave toont alleen inhoud die publiek beschikbaar is; login- en betaalmuren worden niet omzeild. Alinea’s, tussenkoppen, lijsten, citaten, afbeeldingen en bijschriften worden waar de bron ze aanbiedt overgenomen. Ontbreekt voldoende artikeltekst, dan zie je een melding met de link naar de uitgever. De afzonderlijke knop “Korte samenvatting” stuurt de toegankelijke artikeltekst naar Gemini.</p></details>
+    <details class="method"><summary>Regio, groepering en artikelen</summary><p>De regio gaat over waar het verhaal inhoudelijk over gaat; de vestigingsplaats van de redactie staat apart. Brussel alleen is geen bewijs dat een verhaal over de EU gaat: lokale signalen leiden naar België, duidelijke EU-instellingen of beleid naar Europa. Onduidelijke gevallen volgen de bronrubriek en tonen de gebruikte indelingsgrond. Spotprenten worden herkend aan inhoudstype, categorie of een duidelijke titel zoals “cartoon van de dag”; een gewone nieuwsvermelding over cartoons blijft staan. Verwante koppen worden automatisch gegroepeerd met overeenkomsten tussen titelwoorden. Dat kan verschillende gebeurtenissen soms samenvoegen of een verhaal missen. Tik op een kop voor de artikeltekst wanneer een toegankelijke uitgeverspagina die aanbiedt. De leesweergave toont alleen inhoud die publiek beschikbaar is; login- en betaalmuren worden niet omzeild. Alinea’s, tussenkoppen, lijsten, citaten, afbeeldingen en bijschriften worden waar de bron ze aanbiedt overgenomen. Ontbreekt voldoende artikeltekst, dan zie je een melding met de link naar de uitgever.</p></details>
     <p class="footer">De nieuwsfeeds verversen wanneer je deze pagina opent en daarna ongeveer elke 10 minuten zolang de pagina open is. De app ververst niet op de achtergrond wanneer je ze sluit. Artikels en eventuele betaalmuren blijven bij de oorspronkelijke uitgever.</p>
   </main>
   <dialog id="reader" aria-label="Artikel lezen"><div class="reader-head"><strong>Nieuwsvenster · artikel</strong><button class="reader-close" type="button" aria-label="Sluiten">×</button></div><div id="reader-body" class="reader-content"><p>Artikel wordt geladen…</p></div></dialog>
@@ -428,7 +432,6 @@ const PAGE = `<!doctype html>
     let activeEuropeSection = "all";
     let latest = null;
     let updating = false;
-    const summaryCache = new Map();
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const dateLabel = (iso) => { if (!iso) return "Tijdstip onbekend"; const d = new Date(iso); return Number.isNaN(+d) ? "Tijdstip onbekend" : new Intl.DateTimeFormat("nl-BE", {dateStyle:"medium", timeStyle:"short"}).format(d); };
     function render() {
@@ -450,9 +453,8 @@ const PAGE = `<!doctype html>
         const tags='<span class="tag">'+esc(regionNames[group.region])+'</span>'+(group.region==="europe"?'<span class="tag">'+esc(europeSectionNames[group.europeSection]||europeSectionNames.other)+'</span>':"")+(political?'<span class="tag politics">Politiek</span>':"")+(sources.length>1?'<span class="tag multiple">'+sources.length+' bronnen</span>':"");
         const image=primary.image?'<img class="story-image" src="'+esc(primary.image)+'" alt="'+esc(primary.imageAlt||primary.title)+'" loading="lazy">':"";
         const sourceRows=group.articles.map(a=>'<li><a href="'+esc(a.link)+'" target="_blank" rel="noopener noreferrer">'+esc(a.source)+': '+esc(a.title)+' ↗</a><span>Bron gevestigd in '+esc(a.origin)+' · '+esc(dateLabel(a.published))+'</span></li>').join("");
-        const feedSummary=primary.summary?'<p class="summary">'+esc(primary.summary)+'</p>':"";
         const rationale=primary.classificationBasis?'<p class="classification-note">Regio ingedeeld op basis van '+esc(primary.classificationBasis)+'.</p>':"";
-        return '<article class="story">'+image+'<div class="story-top"><div class="story-tags">'+tags+'</div><p class="story-meta">'+esc(primary.source)+' · bron gevestigd in '+esc(primary.origin)+' · '+esc(dateLabel(primary.published))+'</p><h3><button class="reader-trigger" type="button" data-reader-url="'+esc(primary.link)+'" data-reader-title="'+esc(primary.title)+'" data-reader-source="'+esc(primary.source)+'" data-reader-origin="'+esc(primary.origin)+'" data-reader-date="'+esc(primary.published||"")+'">'+esc(primary.title)+'</button></h3><button class="summary-trigger" type="button" data-summary-url="'+esc(primary.link)+'" data-summary-source="'+esc(primary.source)+'" data-summary-title="'+esc(primary.title)+'">Korte samenvatting</button>'+feedSummary+rationale+'</div><details class="article-list"><summary>'+group.articles.length+' oorspronkelijke '+(group.articles.length===1?'bron':'bronnen')+'</summary><ul>'+sourceRows+'</ul></details></article>';
+        return '<article class="story">'+image+'<div class="story-top"><div class="story-tags">'+tags+'</div><p class="story-meta">'+esc(primary.source)+' · bron gevestigd in '+esc(primary.origin)+' · '+esc(dateLabel(primary.published))+'</p><h3><button class="reader-trigger" type="button" data-reader-url="'+esc(primary.link)+'" data-reader-title="'+esc(primary.title)+'" data-reader-source="'+esc(primary.source)+'" data-reader-origin="'+esc(primary.origin)+'" data-reader-date="'+esc(primary.published||"")+'">'+esc(primary.title)+'</button></h3>rationale+'</div><details class="article-list"><summary>'+group.articles.length+' oorspronkelijke '+(group.articles.length===1?'bron':'bronnen')+'</summary><ul>'+sourceRows+'</ul></details></article>';
       }).join("");
     }
     function setStatus(text, kind="ok") {
@@ -504,39 +506,6 @@ const PAGE = `<!doctype html>
         const html='<h2>'+esc(data.title||trigger.dataset.readerTitle)+'</h2><p class="reader-byline">'+esc(trigger.dataset.readerSource)+' · bron gevestigd in '+esc(trigger.dataset.readerOrigin)+' · '+esc(published)+author+'</p><a class="reader-original" href="'+esc(articleUrl)+'" target="_blank" rel="noopener noreferrer">Naar het oorspronkelijke artikel ↗</a>'+image+'<div class="reader-body">'+data.bodyHtml+'</div>';
         readerCache.set(articleUrl,html);readerBody.innerHTML=html;
       }catch(error){readerBody.innerHTML='<h2>'+esc(trigger.dataset.readerTitle)+'</h2><div class="reader-error"><p>'+esc(error.message||'De volledige artikeltekst is nu niet toegankelijk.')+'</p><a class="reader-original" href="'+esc(articleUrl)+'" target="_blank" rel="noopener noreferrer">Open het oorspronkelijke artikel bij '+esc(trigger.dataset.readerSource)+' ↗</a></div>';}
-    });
-    document.getElementById("stories").addEventListener("click", async event => {
-      const button = event.target.closest(".summary-trigger");
-      if (!button) return;
-      const panel = button.closest(".story").querySelector(".article-summary");
-      if (!panel.hidden) {
-        panel.hidden = true;
-        button.setAttribute("aria-expanded", "false");
-        return;
-      }
-      panel.hidden = false;
-      button.setAttribute("aria-expanded", "true");
-      const articleUrl = button.dataset.summaryUrl;
-      const cached = summaryCache.get(articleUrl);
-      if (cached) {
-        panel.innerHTML = '<p class="summary-label">Automatische samenvatting · ' + esc(button.dataset.summarySource) + '</p><p class="summary-copy">' + esc(cached) + '</p><p class="summary-origin">Gebaseerd op de toegankelijke artikeltekst. <a href="' + esc(articleUrl) + '" target="_blank" rel="noopener noreferrer">Controleer het oorspronkelijke artikel ↗</a></p>';
-        return;
-      }
-      button.disabled = true;
-      panel.innerHTML = '<p class="summary-copy">Artikeltekst ophalen en samenvatting maken…</p>';
-      try {
-        const response = await fetch("/api/summary?url=" + encodeURIComponent(articleUrl), {headers:{"Accept":"application/json"}, cache:"no-store"});
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || "De samenvatting is nu niet beschikbaar.");
-        const summary = String(data.summary || "").trim();
-        if (!summary) throw new Error("Gemini gaf geen samenvatting terug.");
-        summaryCache.set(articleUrl, summary);
-        panel.innerHTML = '<p class="summary-label">Automatische samenvatting · ' + esc(button.dataset.summarySource) + '</p><p class="summary-copy">' + esc(summary) + '</p><p class="summary-origin">Gebaseerd op de toegankelijke artikeltekst. <a href="' + esc(articleUrl) + '" target="_blank" rel="noopener noreferrer">Controleer het oorspronkelijke artikel ↗</a></p>';
-      } catch (error) {
-        panel.innerHTML = '<p class="summary-error">' + esc(error.message || "De samenvatting is nu niet beschikbaar.") + '</p><p class="summary-origin"><a href="' + esc(articleUrl) + '" target="_blank" rel="noopener noreferrer">Open het oorspronkelijke artikel ↗</a></p>';
-      } finally {
-        button.disabled = false;
-      }
     });
     document.getElementById("refresh").addEventListener("click", refreshNews);
     refreshNews();
@@ -624,7 +593,7 @@ function parseFeed(xml, source) {
     const mediaType = block.match(/<(?:media:content|enclosure)\b[^>]*\btype=["']([^"']+)["']/i)?.[1] || "";
     const text = stripMarkup(decodeXml(description));
     const cleanTitle = stripMarkup(decodeXml(title)).trim();
-    if (isEditorialCartoon({title:cleanTitle,link,categories,mediaType})) return null;
+    if (isEditorialCartoon({title:cleanTitle,link,categories,mediaType}) || isSportsArticle({title:cleanTitle,categories,link,mediaType})) return null;
     const summary = source.feedUse === "description" && text ? publisherExcerpt(text) : "";
     const date = published ? new Date(published) : null;
     const normalizedDate = date && !Number.isNaN(+date) ? date.toISOString() : "";
@@ -734,11 +703,23 @@ function classifyTopics(text) {
   return topics;
 }
 
+function isSportsArticle({title="", categories=[], link="", mediaType=""}={}) {
+  const categoryText = [...(Array.isArray(categories) ? categories : []), mediaType].join(" ").toLowerCase();
+  const normalizedTitle = stripMarkup(decodeXml(title)).toLowerCase();
+  const sportCategory = /\b(sport|sports|football|soccer|voetbal|basketbal|basketball|tennis|rugby|cricket|golf|wielrennen|cycling|motorsport|formula\s*1|f1|olympics?|atletiek|athletics|hockey|baseball|boxing|mma)\b/i.test(categoryText);
+  let path = "";
+  try { path = new URL(link).pathname.toLowerCase(); } catch {}
+  const sportPath = /\/(sport|sports|voetbal|football|soccer|basketbal|tennis|wielrennen|cycling|f1|motorsport)(?:\/|$)/i.test(path);
+  const sportTitle = /\b(football|soccer|voetbal|basketbal|basketball|tennis|rugby|cricket|golf|wielrennen|wielrenner|ciclismo|formula\s*1|f1|motogp|olympische spelen|olympics?|atletiek|athletics|hockey|baseball|boksen|boxing|mma|champions league|europa league|conference league|premier league|jupiler pro league|eredivisie|bundesliga|la liga|serie a|wimbledon|grand slam|tour de france|ronde van vlaanderen|play-offs|transfermarkt|doelpunt|scoort|matchverslag|wedstrijdverslag)\b/i.test(normalizedTitle);
+  return sportCategory || sportPath || sportTitle;
+}
+
 function groupStories(items) {
   const groups = [];
   const seenLinks = new Set();
   const sorted = [...items].filter(article => {
     if (isEditorialCartoon({title:article.title,link:article.link,categories:article.categories,mediaType:article.mediaType})) return false;
+    if (isSportsArticle(article)) return false;
     const key = canonicalLink(article.link);
     if (!key || seenLinks.has(key)) return false;
     seenLinks.add(key);
@@ -961,4 +942,4 @@ async function summaryResponse(request, apiKey) {
   }
 }
 
-export {SOURCES, getNews, parseFeed, classifyRegion, classifyEuropeSection, classifyTopics, groupStories, checkedArticleUrl, extractArticleText, summarizeArticle, articleResponse, summaryResponse};
+export {SOURCES, getNews, parseFeed, classifyRegion, classifyEuropeSection, classifyTopics, groupStories, isSportsArticle, checkedArticleUrl, extractArticleText, summarizeArticle, articleResponse, summaryResponse};
