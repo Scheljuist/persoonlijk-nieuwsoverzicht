@@ -413,7 +413,10 @@ function safeReason(error) {
 
 function parseFeed(xml, source) {
   if (typeof xml !== "string" || !/<(?:rss|feed)\b/i.test(xml)) return [];
-  const blocks = [\n    ...[...xml.matchAll(/<item\\b[^>]*>([\\s\\S]*?)<\\/item\\s*>/gi)],\n    ...[...xml.matchAll(/<entry\\b[^>]*>([\\s\\S]*?)<\\/entry\\s*>/gi)],\n  ].sort((a,b) => a.index - b.index).map(match => match[1]);
+  const blocks = [
+    ...[...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item\s*>/gi)],
+    ...[...xml.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry\s*>/gi)],
+  ].sort((a,b) => a.index - b.index).map(match => match[1]);
   return blocks.map(block => {
     const title = getTag(block, "title");
     const link = getFeedLink(block);
@@ -443,10 +446,10 @@ function parseFeed(xml, source) {
 function getFeedLink(block) {
   const textLink = getTag(block, "link");
   if (textLink) return textLink;
-  const links = [...block.matchAll(/<link\\b([^>]*)\\/?\\s*>/gi)].map(match => {
+  const links = [...block.matchAll(/<link\b([^>]*)\/?\s*>/gi)].map(match => {
     const attrs = match[1];
-    const href = attrs.match(/\\bhref\\s*=\\s*["']([^"']+)["']/i)?.[1] || "";
-    const rel = attrs.match(/\\brel\\s*=\\s*["']([^"']+)["']/i)?.[1] || "alternate";
+    const href = attrs.match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1] || "";
+    const rel = attrs.match(/\brel\s*=\s*["']([^"']+)["']/i)?.[1] || "alternate";
     return {href, rel};
   });
   return links.find(link => link.rel.toLowerCase() !== "self" && link.href)?.href || links[0]?.href || "";
