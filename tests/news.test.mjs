@@ -25,6 +25,10 @@ test("region uses story geography before the publisher feed fallback", () => {
   assert.equal(classifyRegion("Belgian cabinet faces confidence vote", "world"), "belgium");
   assert.equal(classifyRegion("U.S. Senate begins vote", "world"), "usa");
   assert.equal(classifyRegion("European Commission proposes new policy", "world"), "europe");
+  assert.equal(classifyRegion("Israel's parliament votes on a new government; NPR reports", "usa"), "world");
+  assert.equal(classifyRegion("Putin discusses Ukraine in a televised conference", "world"), "europe");
+  assert.equal(classifyRegion("UK government announces a new policy", "world"), "europe");
+  assert.equal(classifyRegion("Nieuws uit het buitenland", "belgium"), "world");
   assert.equal(classifyRegion("Aid convoy reaches remote town", "world"), "world");
 });
 
@@ -41,6 +45,16 @@ test("political marker and cross-source story grouping are deterministic", () =>
   assert.equal(linked.region, "europe");
   assert.equal(linked.topics.includes("Politiek"), false);
   assert.equal(groups.some(group => group.articles.length > 1 && group.articles.some(item => item.region === "usa")), false);
+});
+
+test("identical article links imported from multiple feeds appear once", () => {
+  const article = (link, domain) => ({title:"Putin discusses Ukraine", domain, region:"europe", source:domain, link, published:"2026-12-10T10:00:00.000Z", topics:[], summary:""});
+  const groups = groupStories([
+    article("https://theguardian.com/story?utm_source=feed", "theguardian.com"),
+    article("https://theguardian.com/story", "theguardian.com"),
+  ]);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].articles.length, 1);
 });
 
 test("worker serves the PWA shell, manifest, and a clear not-found response", async () => {
