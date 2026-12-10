@@ -1,7 +1,7 @@
 Warning: readFile was declared with const; use let for reassignable variables.
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker, {classifyRegion, classifyTopics, groupStories, parseFeed} from "../worker/index.js";
+import worker, {SOURCES, classifyRegion, classifyTopics, groupStories, parseFeed} from "../worker/index.js";
 
 const source = {id:"feed-a", name:"Redactie A", origin:"België", region:"world", url:"https://example.test/rss", feedUse:"description"};
 
@@ -20,6 +20,18 @@ test("RSS parser drops unsafe links and suppresses descriptions for title-only f
   assert.deepEqual(parseFeed(xml, source), []);
   const safe = `<rss><item><title>Politics item</title><link>https://example.test/p</link><description>Do not display</description></item></rss>`;
   assert.equal(parseFeed(safe, {...source, feedUse:"title-only"})[0].summary, "");
+});
+
+test("NOS and tagesschau feeds are configured to display headlines only", () => {
+  for (const id of ["nos-politics", "nos-abroad", "tagesschau-abroad"]) {
+    const configured = SOURCES.find(item => item.id === id);
+    assert.ok(configured, `${id} feed is configured`);
+    assert.equal(configured.feedUse, "title-only");
+  }
+  const xml = `<rss><item><title>Politics item</title><link>https://example.test/p</link><description>Do not display</description></item></rss>`;
+  for (const id of ["nos-politics", "nos-abroad", "tagesschau-abroad"]) {
+    assert.equal(parseFeed(xml, SOURCES.find(item => item.id === id))[0].summary, "");
+  }
 });
 
 test("region uses story geography before the publisher feed fallback", () => {
@@ -65,6 +77,10 @@ test("worker serves the PWA shell, manifest, and a clear not-found response", as
   const home = await worker.fetch(new Request("https://local.test/"));
   assert.equal(home.status, 200);
   assert.match(await home.text(), /Nieuwsbrief/);
+  assert.match(await home.text(), /Euronews/);
+  assert.match(await home.text(), /POLITICO Europe/);
+  assert.match(await home.text(), /POLITICO US/);
+  assert.match(await home.text(), /CNN/);
   const manifest = await worker.fetch(new Request("https://local.test/manifest.webmanifest"));
   assert.equal(manifest.status, 200);
   assert.equal((await manifest.json()).display, "standalone");
