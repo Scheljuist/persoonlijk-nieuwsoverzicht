@@ -706,14 +706,15 @@ function classifyTopics(text) {
 function isSportsArticle({title="", categories=[], link="", mediaType=""}={}) {
   const categoryText = [...(Array.isArray(categories) ? categories : []), mediaType].join(" ").toLowerCase();
   const normalizedTitle = stripMarkup(decodeXml(title)).toLowerCase();
-  const sportCategory = /\b(sport|sports|football|soccer|voetbal|basketbal|basketball|tennis|rugby|cricket|golf|wielrennen|cycling|motorsport|formula\s*1|f1|olympics?|atletiek|athletics|hockey|baseball|boxing|mma)\b/i.test(categoryText);
+  const sportCategory = /\b(sport|sports|football|soccer|basketbal|basketball|tennis|rugby|cricket|golf|wielrennen|cycling|motorsport|formula\s*1|f1|olympics?|atletiek|athletics|hockey|baseball|boxing|mma)\b/i.test(categoryText);
   let path = "";
   try { path = new URL(link).pathname.toLowerCase(); } catch {}
   const sportPath = /\/(sport|sports|voetbal|football|soccer|basketbal|tennis|wielrennen|cycling|f1|motorsport)(?:\/|$)/i.test(path);
-  const sportTitle = /\b(football|soccer|voetbal|basketbal|basketball|tennis|rugby|cricket|golf|wielrennen|wielrenner|ciclismo|formula\s*1|f1|motogp|olympische spelen|olympics?|atletiek|athletics|hockey|baseball|boksen|boxing|mma|champions league|europa league|conference league|premier league|jupiler pro league|eredivisie|bundesliga|la liga|serie a|wimbledon|grand slam|tour de france|ronde van vlaanderen|play-offs|transfermarkt|doelpunt|scoort|matchverslag|wedstrijdverslag)\b/i.test(normalizedTitle);
-  return sportCategory || sportPath || sportTitle;
+  const sportTitle = /\b(football|soccer|voetbal|basketbal|basketball|tennis|rugby|cricket|golf|wielrennen|wielrenner|ciclismo|formula\s*1|f1|motogp|olympische spelen|olympics?|atletiek|athletics|hockey|baseball|boksen|boxing|mma|champions league|europa league|conference league|premier league|jupiler pro league|eredivisie|bundesliga|la liga|serie a|wimbledon|grand slam|tour de france|ronde van vlaanderen|play-offs|transfermarkt|doelpunt|scoort|matchverslag|wedstrijdverslag|wedstrijd|match|nederlaag|geblesseerd|blessure|rode duivel)\b/i.test(normalizedTitle);
+  const footballEntity = /\b(anderlecht|club brugge|genk|union|union sg|stvv|sint-truiden|oh leuven|ohl|besiktas|trossard|timmy simons)\b/i.test(normalizedTitle);
+  const footballContext = /\b(coach|trainer|ploeg|score|nederlaag|winst|wint|verliest|afgang|doelpunt|goal|geblesseerd|blessure|transfer|wedstrijd|match|competitie|kampioen)\b/i.test(normalizedTitle);
+  return sportCategory || sportPath || sportTitle || (footballEntity && footballContext);
 }
-
 function groupStories(items) {
   const groups = [];
   const seenLinks = new Set();
