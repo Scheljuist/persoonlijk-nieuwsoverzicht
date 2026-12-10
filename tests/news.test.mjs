@@ -1,4 +1,3 @@
-Warning: readFile was declared with const; use let for reassignable variables.
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker, {SOURCES, classifyRegion, classifyTopics, groupStories, parseFeed} from "../worker/index.js";
