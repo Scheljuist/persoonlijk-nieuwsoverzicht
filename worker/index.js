@@ -1,3 +1,4 @@
+Warning: readFile was declared with const; use let for reassignable variables.
 const SOURCES = [
   {
     id: "standaard-be",
@@ -390,8 +391,8 @@ function safeHttpUrl(value) {
 function classifyRegion(text, fallback) {
   const value = stripMarkup(decodeXml(text)).toLowerCase();
   if (/\b(belgium|belgian|belgië|belgisch|belgische|brussels|bruxelles|flanders|flemish|wallonia|antwerp|ghent|vlaanderen|vlaamse|waals|waalse)\b/.test(value)) return "belgium";
-  if (/\b(united states|u\.?s\.?|american|washington|white house|congress|senate|trump|biden|california|texas|new york|supreme court)\b/.test(value)) return "usa";
-  if (/\b(europe|european|eu\b|european union|europese unie|europa|europese|france|french|germany|german|poland|polish|ukraine|ukrainian|oekraïne|russia|russian|rusland|putin|poetin|britain|british|briton|britons|united kingdom|\buk\b|england|english|scotland|wales|ireland|irish|netherlands|dutch|italy|italian|spain|spanish|sweden|swedish|norway|norwegian|european parliament|european commission)\b/.test(value)) return "europe";
+  if (/\b(united states|verenigde staten|u\.?s\.?|vs\.?|american|amerikaans|washington|white house|congress|senate|trump|biden|california|texas|new york|supreme court)\b/.test(value)) return "usa";
+  if (/\b(europe|european|eu\b|european union|europese unie|europa|europese|france|french|frankrijk|frans|franse|germany|german|duitsland|duits|duitse|saksen-anhalt|poland|polish|polen|poolse|ukraine|ukrainian|oekraïne|oekraïens|russia|russian|rusland|russisch|russische|moscow|moskou|putin|poetin|britain|british|briton|britons|brits|britse|united kingdom|\buk\b|england|english|scotland|wales|ireland|irish|netherlands|dutch|nederland|nederlandse|italy|italian|italië|italiaans|italiaanse|spain|spanish|spanje|spaans|spaanse|sweden|swedish|zweden|norway|norwegian|noorwegen|european parliament|european commission)\b/.test(value)) return "europe";
   if (/\b(israel|israeli|gaza|palestine|palestinian|iran|iranian|iraq|iraqi|sudan|sudanese|uae|united arab emirates|saudi arabia|houthi|china|chinese|taiwan|japan|japanese|india|indian|pakistan|afghanistan|afghan|kenya|nairobi|nigeria|ethiopia|africa|asia|australia|australian|new zealand|chile|chilean|colombia|colombian|haiti|haitian|brazil|brazilian|mexico|mexican|canada|canadian|fiji|papua new guinea|buitenland|internationaal|global)\b/.test(value)) return "world";
   return fallback;
 }
