@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 190" role="img" aria-labelledby="title">
+  <title id="title">Scheljuist Media Inc</title>
+  <g transform="translate(6 5)">
+    <path fill="#0753ed" d="M56 35c10-8 39-18 83-24l-21 39c-23 8-47 19-69 32l34 19 29-17 20 12-29 17-22 8-42-23C21 88 17 70 27 55c7-10 17-16 29-20z"/>
+    <path fill="#21b5e9" d="m31 133 42-24 34-19 31 16 24-24 25 14c13 8 13 24-2 32l-18 9-130 38 12-34 74-23-29-15-41 22z"/>
+    <path fill="#f36460" d="m127 20 43-6-14 25-42 7z"/>
+  </g>
+  <text x="220" y="82" fill="#102b55" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="66" font-weight="760" letter-spacing="-2">Scheljuist</text>
+  <text x="221" y="145" fill="#0753ed" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="49" font-weight="550" letter-spacing="1">Media Inc</text>
+</svg>
