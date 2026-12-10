@@ -15,6 +15,15 @@ test("RSS items expose safe title, link, date, and allowed feed description", ()
   assert.equal(article.published, "2026-12-10T10:00:00.000Z");
 });
 
+test("Atom entries with link attributes are parsed", () => {
+  const atom = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><title>EU leaders meet in Brussels</title><link rel="self" href="https://news.example/api/item"/><link rel="alternate" href="https://news.example/story"/><published>2026-12-10T10:00:00Z</published><summary>Do not display</summary></entry></feed>`;
+  const [article] = parseFeed(atom, {...source, feedUse:"title-only"});
+  assert.equal(article.title, "EU leaders meet in Brussels");
+  assert.equal(article.link, "https://news.example/story");
+  assert.equal(article.published, "2026-12-10T10:00:00.000Z");
+  assert.equal(article.summary, "");
+});
+
 test("RSS parser drops unsafe links and suppresses descriptions for title-only feeds", () => {
   const xml = `<rss><item><title>Politics item</title><link>javascript:alert(1)</link><description>Do not display</description></item></rss>`;
   assert.deepEqual(parseFeed(xml, source), []);
