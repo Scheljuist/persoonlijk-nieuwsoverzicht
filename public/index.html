@@ -328,7 +328,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
     function render() {
       document.querySelectorAll(".region-tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.region === activeRegion)));
       document.getElementById("region-title").textContent = regionNames[activeRegion];
-      const europeNav = document.getElementById("europe-nav"); europeNav.hidden = activeRegion !== "europe";
+      const europeNav = document.getElementById("europe-nav"); const showEuropeNav = activeRegion === "europe"; europeNav.hidden = !showEuropeNav; europeNav.setAttribute("aria-hidden", String(!showEuropeNav)); europeNav.style.setProperty("display", showEuropeNav ? "flex" : "none", "important");
       if (!latest) return;
       const regionGroups = latest.groups.filter(g => g.region === activeRegion);
       europeNav.querySelectorAll(".europe-tab").forEach(button => {
