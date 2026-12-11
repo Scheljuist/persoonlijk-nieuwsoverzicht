@@ -74,6 +74,7 @@ test("region uses story geography before the publisher feed fallback", () => {
   assert.equal(classifyRegion("European Commission proposes new policy", "world"), "europe");
   assert.equal(classifyRegion("EU leaders meet in Brussels to debate migration rules", "world"), "europe");
   assert.equal(classifyRegion("European Union announces funding for Brussels transport", "world"), "europe");
+  assert.equal(classifyRegion("European Commission sets EU policy for Brussels street markets", "world"), "europe");
   assert.equal(classifyRegion("Brussels city council approves a new tram line", "world"), "belgium");
   assert.equal(classifyRegion("Brussels city council debates EU funding for the tram", "world"), "belgium");
   assert.equal(classifyRegion("Israel's parliament votes on a new government; NPR reports", "usa"), "middleEast");
