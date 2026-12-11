@@ -904,11 +904,11 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
     document.getElementById("admin-login").addEventListener("submit",async event=>{
       event.preventDefault();
       if(!SUPABASE_PUBLISHABLE_KEY){setAdminStatus("Supabase-project is gemaakt, maar de publieke projectsleutel moet nog aan de site worden gekoppeld.",true);return;}
-      const form=new FormData(event.currentTarget);
+      const loginForm=event.currentTarget;\n      const form=new FormData(loginForm);
       setAdminStatus("Aanmelden…");
       try {
         regionSession=await supabaseRequest("/auth/v1/token?grant_type=password",{method:"POST",auth:false,body:JSON.stringify({email:form.get("email"),password:form.get("password")})});
-        event.currentTarget.reset();
+        loginForm.reset();
         document.getElementById("admin-login").hidden=true;
         document.getElementById("admin-tools").hidden=false;
         await loadRegionCorrections();
