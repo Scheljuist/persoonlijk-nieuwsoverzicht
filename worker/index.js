@@ -895,6 +895,22 @@ function safeReason(error) {
   return "Feed niet bereikbaar of onverwacht formaat.";
 }
 
+function classifyRegionsSafely(input, classifier=classifyRegions) {
+  try {
+    const result = classifier(input);
+    if (!result || !Array.isArray(result.regions)) throw new Error("Ongeldig classificatieresultaat");
+    return {
+      regions: result.regions.filter(region => typeof region === "string"),
+      europeSection: result.europeSection || "other",
+      northAmericaSection: result.northAmericaSection || "other",
+      uncertain: Boolean(result.uncertain),
+      classificationBasis: String(result.classificationBasis || ""),
+    };
+  } catch {
+    return {regions:[], europeSection:"other", northAmericaSection:"other", uncertain:true, classificationBasis:"Classificatie mislukt; artikel blijft zichtbaar"};
+  }
+}
+
 function parseFeed(xml, source) {
   if (typeof xml !== "string" || !/<(?:rss|feed|rdf:RDF)\b/i.test(xml)) return [];
   const blocks = [
@@ -915,13 +931,7 @@ function parseFeed(xml, source) {
     const cleanTitle = stripMarkup(decodeXml(title)).trim();
     if (isEditorialCartoon({title:cleanTitle,link,categories,mediaType}) || isSportsArticle({title:cleanTitle,categories,link,mediaType})) return null;
     const summary = source.feedUse === "description" && text ? publisherExcerpt(text) : "";
-    let classification;
-    try {
-      classification = classifyRegions({title:cleanTitle, intro:summary, body:"", categories});
-      if (!classification || !Array.isArray(classification.regions)) throw new Error("Ongeldig classificatieresultaat");
-    } catch (error) {
-      classification = {regions:[], europeSection:"other", northAmericaSection:"other", uncertain:true, classificationBasis:"Classificatie mislukt; artikel blijft zichtbaar"};
-    }
+    const classification = classifyRegionsSafely({title:cleanTitle, intro:summary, body:"", categories});
     const date = published ? new Date(published) : null;
     const normalizedDate = date && !Number.isNaN(+date) ? date.toISOString() : "";
     return {
@@ -1286,4 +1296,4 @@ async function summaryResponse(request, apiKey) {
   }
 }
 
-export {SOURCES, getNews, parseFeed, classifyRegions, classifyEuropeSection, classifyTopics, groupStories, groupsForRegion, isSportsArticle, checkedArticleUrl, extractArticleText, summarizeArticle, articleResponse, summaryResponse};
+export {SOURCES, getNews, parseFeed, classifyRegions, classifyRegionsSafely, classifyEuropeSection, classifyTopics, groupStories, groupsForRegion, isSportsArticle, checkedArticleUrl, extractArticleText, summarizeArticle, articleResponse, summaryResponse};
