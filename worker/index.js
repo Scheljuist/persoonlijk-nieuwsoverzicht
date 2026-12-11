@@ -373,35 +373,58 @@ const PAGE = `<!doctype html>
       .refresh { padding:9px 10px; }
       .region-tab { padding:8px 13px; font-size:13px; }
     }
-    :root { --news-font:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; }
-    body,h1,.section-heading h2,.story h3,.reader-content h2,.reader-body,.reader-body h2,.reader-body h3,.reader-body h4 { font-family:var(--news-font); }
-    .masthead { border-bottom-color:#0b1f5b; }
-    .intro { padding-top:14px; padding-bottom:12px; }
-    @media (max-width:800px) { .intro { padding-top:8px; padding-bottom:12px; } .update-box { margin-top:0; } }
     .brand { align-items:center; }
     .brand-logo { display:block; width:min(360px,100%); height:auto; max-height:88px; object-fit:contain; object-position:left center; }
     .visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
     @media (max-width:800px) { .brand-logo { width:min(330px,72vw); max-height:78px; } }
     @media (max-width:420px) { .brand-logo { width:min(286px,70vw); max-height:68px; } }
+      /* Approved Scheljuist responsive editorial design */
+
+:root{--paper:#f2f5f9;--white:#fff;--ink:#102b46;--muted:#607184;--line:#d8e1eb;--green:#0757e8;--green-light:#e9f1ff;--amber:#e06b56;--amber-light:#fff0eb;color-scheme:light}
+html,body{background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.shell{max-width:none;padding:0 0 42px}.masthead{min-height:84px;padding:10px max(20px,calc((100vw - 1400px)/2));display:flex;align-items:center;gap:28px;color:white;background:#071f43;border:0}
+.brand{flex:0 0 auto}.brand-logo{width:min(255px,28vw);max-height:70px}.top-nav{display:flex;align-self:stretch;align-items:center;gap:26px}
+.top-nav a{height:100%;display:flex;align-items:center;color:#e7efff;text-decoration:none;font-size:15px}.top-nav a[aria-current=page]{color:#fff;border-bottom:3px solid #35a9ff}
+.header-actions{display:flex;align-items:center;gap:18px;margin-left:auto}.private-note{color:#d5e0f0;font-size:12px}.lock{background:#44c28f;box-shadow:0 0 0 3px #153d5b}
+.update-box{display:flex;align-items:center;gap:12px}.update-time{min-width:120px;color:#b8c8dc;text-align:left;font-size:12px}.update-time strong{color:#fff;font-size:13px}
+.refresh{border:1px solid #315179;border-radius:11px;background:#173760;color:white;padding:7px 12px;font-size:22px;line-height:1}.refresh:hover{color:white;border-color:#5a8bd2;background:#204a7c}
+.intro{display:none}.region-nav,.europe-nav,.state-line,.layout,.method,.footer{width:min(1400px,100%);margin-left:auto;margin-right:auto;padding-left:24px;padding-right:24px}
+.region-nav{padding-top:18px;padding-bottom:13px;gap:10px}.region-tab{padding:10px 19px;border-color:#cbd7e5;color:#344e6a;background:#fff}.region-tab[aria-selected=true]{color:white;background:#0757e8;border-color:#0757e8}
+.europe-nav{display:flex;margin-top:-3px;margin-bottom:12px;padding-top:0;gap:8px}.europe-nav[hidden]{display:none!important}.europe-tab{padding:8px 13px;background:white;color:#324c68}.europe-tab[aria-pressed=true]{border-color:#abc6ee;color:#0847b8;background:#e9f1ff}
+.state-line{min-height:32px;margin-bottom:12px;color:#64778c}.state-dot{background:#32a476}.state-line.warning .state-dot{background:#d9912b}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:26px}.section-heading{margin-bottom:14px;border-bottom:1px solid var(--line);padding-bottom:9px}.section-heading h2{font:700 29px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.03em}
+.stories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.story{border:1px solid #dfe6ee;border-radius:14px;box-shadow:0 2px 8px #102b460b}
+.story:first-child{grid-column:span 2;display:grid;grid-template-columns:1.04fr .96fr;border-top:0}.story:first-child .story-image{grid-column:1;grid-row:1;height:100%;min-height:320px;max-height:none;aspect-ratio:auto;object-fit:cover}
+.story:first-child .story-top{grid-column:2;grid-row:1;align-self:center;padding:24px}.story:first-child .story-top h3{font-size:clamp(23px,2.4vw,34px);line-height:1.16}.story:first-child .article-list{grid-column:1/-1}
+.story-image{display:block;width:100%;max-height:220px;aspect-ratio:16/9;object-fit:cover;background:#e9edf0}.story-top{padding:16px 17px 13px}.story h3{font-size:18px;line-height:1.3;letter-spacing:-.02em}
+.story h3 .reader-trigger{color:#102b46}.story h3 .reader-trigger:hover{color:#0757e8}.tag{background:#edf2f8;color:#38536e}.tag.politics{background:#e9f1ff;color:#0645b5}.tag.multiple{background:#fff0eb;color:#a74233}
+.story-meta,.classification-note{color:#607184}.article-list{background:#fbfcfe}.article-list summary{color:#1b4777;font-weight:700}.source-link,.source-links a{color:#0757e8}
+.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.side-card{margin:0;border-color:#dfe6ee;border-radius:14px;box-shadow:0 2px 8px #102b4608}.side-card h2{color:#102b46}
+.method{margin-top:24px;border-color:#d8e1eb}.method summary{color:#164e91}.footer{margin-top:14px;color:#718197}
+#reader{border-radius:16px}.reader-head{background:#071f43;color:white}.reader-head strong{color:white}.reader-original{color:#0757e8}.reader-body h2,.reader-body h3,.reader-body h4{color:#102b46;font-family:inherit}.reader-body blockquote{border-left-color:#0757e8}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3ca9ff;outline-offset:3px}
+@media(max-width:900px){.masthead{min-height:76px;padding:9px 18px;gap:16px}.brand-logo{width:min(215px,32vw)}.stories{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.story:first-child{grid-column:1/-1}.region-nav,.europe-nav,.state-line,.layout,.method,.footer{padding-left:18px;padding-right:18px}}
+@media(max-width:640px){.shell{padding:0 0 calc(30px + env(safe-area-inset-bottom))}.masthead{min-height:68px;padding:8px 13px;gap:7px;flex-wrap:wrap}.brand-logo{width:min(180px,41vw);max-height:53px}.top-nav{order:3;width:100%;height:34px;gap:23px}.top-nav a{font-size:13px}.header-actions{gap:7px}.private-note{display:none}.update-box{gap:6px}.update-time{min-width:0;font-size:10px}.update-time strong{font-size:12px}.refresh{padding:7px 9px;font-size:19px}
+.region-nav,.europe-nav,.state-line,.layout,.method,.footer{padding-left:13px;padding-right:13px}.region-nav{padding-top:13px;gap:6px}.region-tab{padding:8px 11px;font-size:12px}.europe-nav{margin-bottom:9px;gap:5px}.europe-tab{padding:7px 9px;font-size:11px}.state-line{min-height:29px;font-size:11px}.section-heading h2{font-size:24px}
+.stories{grid-template-columns:minmax(0,1fr);gap:12px}.story:first-child{grid-column:auto;display:block}.story:first-child .story-image{height:auto;min-height:0;max-height:270px;aspect-ratio:16/9}.story:first-child .story-top{padding:14px 15px 12px}.story:first-child .story-top h3{font-size:23px}.story-image{max-height:220px}.story-top{padding:13px 14px 11px}.story h3{font-size:18px}.article-list{padding:4px 14px}.side{grid-template-columns:1fr;gap:9px}
+#reader{width:100%;height:100dvh;border-radius:0}.reader-content{padding:23px 19px 40px}.reader-content h2{font-size:31px}.reader-body{font-size:18px;line-height:1.72}}
+
   </style>
 </head>
 <body>
   <main class="shell">
     <header class="masthead">
       <div class="brand"><img class="brand-logo" src="/brand.svg" alt="Scheljuist Media Inc"><h1 class="visually-hidden">Scheljuist Media Inc</h1></div>
-      <div class="private-note"><span class="lock" aria-hidden="true"></span>Alleen toegankelijk met jouw account</div>
+      <nav class="top-nav" aria-label="Hoofdnavigatie"><a href="#news-section" aria-current="page">Nieuws</a><a href="#sources">Bronnen</a></nav>
+      <div class="header-actions"><div class="update-box"><button class="refresh" id="refresh" type="button" aria-label="Ververs nieuws">⟳</button><div class="update-time" id="updated">Nog niet bijgewerkt<strong>—</strong></div></div><div class="private-note"><span class="lock" aria-hidden="true"></span>Privé</div></div>
     </header>
-    <section class="intro" aria-label="Overzicht">
-      
-      <div class="update-box"><div class="update-time" id="updated">Nog niet bijgewerkt<strong>—</strong></div><button class="refresh" id="refresh" type="button">Ververs nieuws</button></div>
-    </section>
     <nav class="region-nav" aria-label="Nieuwsregio">
       <button class="region-tab" data-region="belgium" aria-selected="true">België</button>
       <button class="region-tab" data-region="europe" aria-selected="false">Europa</button>
       <button class="region-tab" data-region="usa" aria-selected="false">Verenigde Staten</button>
       <button class="region-tab" data-region="world" aria-selected="false">Wereld</button>
     </nav>
-    <nav class="europe-nav" id="europe-nav" aria-label="Onderverdeling van Europees nieuws" hidden>
+    <nav class="europe-nav" id="europe-nav" aria-label="Onderverdeling van Europees nieuws" hidden style="display:none!important">
       <button class="europe-tab" data-europe-section="all" aria-pressed="true">Alle Europa</button>
       <button class="europe-tab" data-europe-section="netherlands" aria-pressed="false">Nederland</button>
       <button class="europe-tab" data-europe-section="germany" aria-pressed="false">Duitsland</button>
@@ -411,20 +434,21 @@ const PAGE = `<!doctype html>
     </nav>
     <p class="state-line" id="status" role="status" aria-live="polite"><span class="state-dot"></span><span>Nieuws wordt opgehaald…</span></p>
     <div class="layout">
-      <section aria-labelledby="region-title">
+      <section id="news-section" aria-labelledby="region-title">
         <div class="section-heading"><h2 id="region-title">België</h2><span class="count" id="story-count"></span></div>
         <div class="stories" id="stories"><div class="empty"><strong>Even geduld</strong>De eerste nieuwsfeeds worden opgehaald.</div></div>
       </section>
       <aside class="side">
-        <section class="side-card"><h2>Bronnenstatus</h2><ul class="source-health" id="sources"><li>De feedstatus verschijnt na de eerste update.</li></ul></section>
+        
+        <section class="side-card" id="sources"><h2>Bronnenstatus</h2><ul class="source-health" id="sources"><li>De feedstatus verschijnt na de eerste update.</li></ul></section>
         <section class="side-card"><h2>Uitgeverswebsites</h2><p>Open een uitgever om het volledige artikel en de context te lezen.</p><ul class="source-links" style="margin-top:10px"><li><a href="https://www.euronews.com/" target="_blank" rel="noopener noreferrer">Euronews</a></li><li><a href="https://www.politico.eu/" target="_blank" rel="noopener noreferrer">POLITICO Europe</a></li><li><a href="https://www.politico.com/" target="_blank" rel="noopener noreferrer">POLITICO US</a></li><li><a href="https://edition.cnn.com/" target="_blank" rel="noopener noreferrer">CNN · momenteel alleen als link</a></li><li><a href="https://www.vrt.be/vrtnws/nl/" target="_blank" rel="noopener noreferrer">VRT NWS</a></li></ul><p style="margin-top:9px">De koppen, publicatietijden en links van Euronews, POLITICO en VRT komen uit de RSS-feeds. CNN heeft momenteel geen actuele officiële RSS-feed die nieuwsberichten aanlevert.</p></section>
         <section class="side-card"><h2>Hoe de selectie werkt</h2><p>Meerdere bronnen over een vergelijkbare kop komen samen. Verhalen met meer verschillende bronnen en recentere publicaties staan eerder. Politiek wordt met herkenbare trefwoorden gemarkeerd; dat is geen oordeel over de kwaliteit of het belang.</p></section>
       </aside>
     </div>
-    <details class="method"><summary>Regio, groepering en artikelen</summary><p>De regio gaat over waar het verhaal inhoudelijk over gaat; de vestigingsplaats van de redactie staat apart. Brussel alleen is geen bewijs dat een verhaal over de EU gaat: lokale signalen leiden naar België, duidelijke EU-instellingen of beleid naar Europa. Onduidelijke gevallen volgen de bronrubriek en tonen de gebruikte indelingsgrond. Spotprenten worden herkend aan inhoudstype, categorie of een duidelijke titel zoals “cartoon van de dag”; een gewone nieuwsvermelding over cartoons blijft staan. Verwante koppen worden automatisch gegroepeerd met overeenkomsten tussen titelwoorden. Dat kan verschillende gebeurtenissen soms samenvoegen of een verhaal missen. Tik op een kop voor de artikeltekst wanneer een toegankelijke uitgeverspagina die aanbiedt. De leesweergave toont alleen inhoud die publiek beschikbaar is; login- en betaalmuren worden niet omzeild. Alinea’s, tussenkoppen, lijsten, citaten, afbeeldingen en bijschriften worden waar de bron ze aanbiedt overgenomen. Ontbreekt voldoende artikeltekst, dan zie je een melding met de link naar de uitgever.</p></details>
+    <details class="method"><summary>Regio, groepering en artikelen</summary><p>De regio gaat over waar het verhaal inhoudelijk over gaat; de vestigingsplaats van de redactie staat apart. Brussel alleen is geen bewijs dat een verhaal over de EU gaat: lokale signalen leiden naar België, duidelijke EU-instellingen of beleid naar Europa. Onduidelijke gevallen volgen de bronrubriek en tonen de gebruikte indelingsgrond. Spotprenten worden herkend aan inhoudstype, categorie of een duidelijke titel zoals “cartoon van de dag”; een gewone nieuwsvermelding over cartoons blijft staan. Verwante koppen worden automatisch gegroepeerd met overeenkomsten tussen titelwoorden. Dat kan verschillende gebeurtenissen soms samenvoegen of een verhaal missen. Tik op een kop voor de artikeltekst wanneer een toegankelijke uitgeverspagina die aanbiedt. De leesweergave toont alleen inhoud die publiek beschikbaar is; login- en betaalmuren worden niet omzeild. Alinea’s, tussenkoppen, lijsten, citaten, afbeeldingen en bijschriften worden waar de bron ze aanbiedt overgenomen. Ontbreekt voldoende artikeltekst, dan zie je een melding met de link naar de uitgever. Er wordt geen samenvatting getoond; de volledige leesweergave wordt alleen gebruikt wanneer de uitgever voldoende artikeltekst publiek aanbiedt.</p></details>
     <p class="footer">De nieuwsfeeds verversen wanneer je deze pagina opent en daarna ongeveer elke 10 minuten zolang de pagina open is. De app ververst niet op de achtergrond wanneer je ze sluit. Artikels en eventuele betaalmuren blijven bij de oorspronkelijke uitgever.</p>
   </main>
-  <dialog id="reader" aria-label="Artikel lezen"><div class="reader-head"><strong>Nieuwsvenster · artikel</strong><button class="reader-close" type="button" aria-label="Sluiten">×</button></div><div id="reader-body" class="reader-content"><p>Artikel wordt geladen…</p></div></dialog>
+  <dialog id="reader" aria-label="Artikel lezen"><div class="reader-head"><strong>Scheljuist Media Inc · artikel</strong><button class="reader-close" type="button" aria-label="Sluiten">×</button></div><div id="reader-body" class="reader-content"><p>Artikel wordt geladen…</p></div></dialog>
   <script>
     const regionNames = {belgium: "België", europe: "Europa", usa: "Verenigde Staten", world: "Wereld"};
     const europeSectionNames = {all:"Alle Europa", netherlands:"Nederland", germany:"Duitsland", uk:"Verenigd Koninkrijk", eu:"Europese Unie", other:"Andere Europese landen"};
@@ -437,7 +461,7 @@ const PAGE = `<!doctype html>
     function render() {
       document.querySelectorAll(".region-tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.region === activeRegion)));
       document.getElementById("region-title").textContent = regionNames[activeRegion];
-      const europeNav = document.getElementById("europe-nav"); europeNav.hidden = activeRegion !== "europe";
+      const europeNav = document.getElementById("europe-nav"); const showEuropeNav = activeRegion === "europe"; europeNav.hidden = !showEuropeNav; europeNav.setAttribute("aria-hidden", String(!showEuropeNav)); europeNav.style.setProperty("display", showEuropeNav ? "flex" : "none", "important");
       if (!latest) return;
       const regionGroups = latest.groups.filter(g => g.region === activeRegion);
       europeNav.querySelectorAll(".europe-tab").forEach(button => {
@@ -453,6 +477,7 @@ const PAGE = `<!doctype html>
         const tags='<span class="tag">'+esc(regionNames[group.region])+'</span>'+(group.region==="europe"?'<span class="tag">'+esc(europeSectionNames[group.europeSection]||europeSectionNames.other)+'</span>':"")+(political?'<span class="tag politics">Politiek</span>':"")+(sources.length>1?'<span class="tag multiple">'+sources.length+' bronnen</span>':"");
         const image=primary.image?'<img class="story-image" src="'+esc(primary.image)+'" alt="'+esc(primary.imageAlt||primary.title)+'" loading="lazy">':"";
         const sourceRows=group.articles.map(a=>'<li><a href="'+esc(a.link)+'" target="_blank" rel="noopener noreferrer">'+esc(a.source)+': '+esc(a.title)+' ↗</a><span>Bron gevestigd in '+esc(a.origin)+' · '+esc(dateLabel(a.published))+'</span></li>').join("");
+        const feedSummary=primary.summary?'<p class="summary">'+esc(primary.summary)+'</p>':"";
         const rationale=primary.classificationBasis?'<p class="classification-note">Regio ingedeeld op basis van '+esc(primary.classificationBasis)+'.</p>':"";
         return '<article class="story">'+image+'<div class="story-top"><div class="story-tags">'+tags+'</div><p class="story-meta">'+esc(primary.source)+' · bron gevestigd in '+esc(primary.origin)+' · '+esc(dateLabel(primary.published))+'</p><h3><button class="reader-trigger" type="button" data-reader-url="'+esc(primary.link)+'" data-reader-title="'+esc(primary.title)+'" data-reader-source="'+esc(primary.source)+'" data-reader-origin="'+esc(primary.origin)+'" data-reader-date="'+esc(primary.published||"")+'">'+esc(primary.title)+'</button></h3>'+rationale+'</div><details class="article-list"><summary>'+group.articles.length+' oorspronkelijke '+(group.articles.length===1?'bron':'bronnen')+'</summary><ul>'+sourceRows+'</ul></details></article>';
       }).join("");
