@@ -81,8 +81,8 @@ test("content based classification covers actual article examples and uncertaint
   ];
   for (const example of cases) assert.deepEqual(classifyRegions(example).regions,example.want,example.title);
   assert.equal(classifyRegions(cases[0]).uncertain,true);
-  assert.equal(classifyRegions(cases[1]).uncertain,false);
-  assert.equal(classifyRegions(cases[5]).uncertain,true);
+  assert.equal(classifyRegions(cases[2]).uncertain,false);
+  assert.equal(classifyRegions(cases[6]).uncertain,true);
 });
 
 test("feed provenance is separate and weak headlines are not forced to the publisher region", () => {
