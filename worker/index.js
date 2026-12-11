@@ -806,7 +806,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
     // Supabase public client settings. Publishable keys are intended for browser use;
     // database access is still restricted by the SQL Row Level Security policies.
     const SUPABASE_URL = "https://lifcgtqevmblfnnwzveg.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ew5uhXpIlhWI2RU5Tv9xNw_GpZWVJiN";
     let regionSession = null;
     let regionCorrections = new Map();
     const allowedRegions = Object.keys(regionNames).filter(key => !["all","unclassified"].includes(key));
