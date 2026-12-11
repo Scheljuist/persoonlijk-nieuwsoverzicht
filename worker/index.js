@@ -1,16 +1,6 @@
 import {extractArticleDocument, isEditorialCartoon} from "./article-content.js";
 const SOURCES = [
   {
-    id: "cbc-canada",
-    name: "CBC News",
-    origin: "Canada",
-    region: "northAmerica",
-    northAmericaSectionFallback: "canada",
-    url: "https://www.cbc.ca/webfeed/rss/rss-canada",
-    feedUse: "title-only",
-    images: false,
-  },
-  {
     id: "globalnews-canada",
     name: "Global News · Canada",
     origin: "Canada",
@@ -68,39 +58,22 @@ const SOURCES = [
     images: false,
   },
   {
-    id: "rtve-spain",
-    name: "RTVE · España",
+    id: "elpais-spain",
+    name: "EL PAÍS · España",
     origin: "Spanje",
     region: "europe",
     europeSectionFallback: "spain",
-    url: "https://www.rtve.es/rss/temas_espana.xml",
+    url: "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada",
     feedUse: "title-only",
     images: false,
   },
   {
-    id: "rtve-northamerica",
-    name: "RTVE · Norteamérica",
+    id: "elpais-mexico",
+    name: "EL PAÍS · México",
     origin: "Spanje",
     region: "northAmerica",
-    url: "https://www.rtve.es/rss/temas_norteamerica.xml",
-    feedUse: "title-only",
-    images: false,
-  },
-  {
-    id: "rtve-asia",
-    name: "RTVE · Asia",
-    origin: "Spanje",
-    region: "asia",
-    url: "https://www.rtve.es/rss/temas_asia.xml",
-    feedUse: "title-only",
-    images: false,
-  },
-  {
-    id: "rtve-latinamerica",
-    name: "RTVE · Latinoamérica",
-    origin: "Spanje",
-    region: "southAmerica",
-    url: "https://www.rtve.es/rss/temas_latinoamerica.xml",
+    northAmericaSectionFallback: "mexico",
+    url: "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/mexico/portada",
     feedUse: "title-only",
     images: false,
   },
@@ -821,9 +794,9 @@ function parseFeed(xml, source) {
       source: source.name,
       sourceId: source.id,
       origin: source.origin,
-      region: classifyRegion(`${title} ${summary} ${link}`, source.region),
-      europeSection: classifyEuropeSection(`${title} ${summary} ${link}`, source.europeSectionFallback || "other"),
-      northAmericaSection: classifyNorthAmericaSection(`${title} ${summary} ${link}`, source.northAmericaSectionFallback || "other"),
+      region: classifyRegion(`${title} ${summary}`, source.region),
+      europeSection: classifyEuropeSection(`${title} ${summary}`, source.europeSectionFallback || "other"),
+      northAmericaSection: classifyNorthAmericaSection(`${title} ${summary}`, source.northAmericaSectionFallback || "other"),
       classificationBasis: /brussels|bruxelles|brussel/i.test(title+" "+summary) ? "Brussel-context + bronrubriek" : "kop, feedomschrijving en bronrubriek",
       topics: classifyTopics(title),
       domain: new URL(safeHttpUrl(link)).hostname.replace(/^www\./, ""),
@@ -893,8 +866,8 @@ function classifyRegion(text, fallback="world") {
  const eu=/\b(european union|europese unie|european commission|european parliament|european council|eu policy|eu rules|eu law|eu regulation|eu ministers|eu leaders|europese commissie|europees parlement|europese raad)\b/.test(v);
  if(local)return "belgium";
  if(eu)return "europe";
- if(/\b(israel|gaza|palestine|west bank|iran|iraq|syria|lebanon|jordan|yemen|saudi arabia|qatar|bahrain|kuwait|oman|united arab emirates|uae|middle east|mideast|persian gulf)\b/.test(v))return "middleEast";
- if(/\b(canada|canadian|mexico|mexican|united states|verenigde staten|u\.?s\.?|usa|american|washington|white house|congress|senate|trump|biden|california|texas|new york|supreme court|north america)\b/.test(v))return "northAmerica";
+ if(/\b(israel|israeli|israele|gaza|palestine|palestinian|west bank|iran|iranian|iraq|iraqi|syria|syrian|lebanon|lebanese|jordan|yemen|saudi arabia|qatar|bahrain|kuwait|oman|united arab emirates|uae|middle east|mideast|persian gulf)\b/.test(v))return "middleEast";
+ if(/\b(canada|canadian|mexico|mexican|united states|verenigde staten|u\.?s\.?|usa|white house|congress|senate|california|texas|new york|supreme court|north america)\b/.test(v))return "northAmerica";
  if(/\b(chile|colombia|peru|peruvian|brazil|brazilian|argentina|argentine|uruguay|paraguay|bolivia|ecuador|venezuela|guyana|suriname|south america|latin america)\b/.test(v))return "southAmerica";
  if(/\b(china|taiwan|japan|india|pakistan|afghanistan|south korea|north korea|korea|asia|asian|thailand|vietnam|indonesia|philippines|singapore|malaysia|bangladesh|sri lanka|myanmar|nepal|mongolia|cambodia)\b/.test(v))return "asia";
  if(/\b(europe|european|europa|france|frankrijk|germany|duitsland|berlin|poland|polen|ukraine|russia|rusland|britain|british|united kingdom|england|scotland|wales|ireland|netherlands|nederland|italy|italie|spain|spanje|sweden|zweden|norway|noorwegen)\b/.test(v))return "europe";
