@@ -866,8 +866,8 @@ function classifyRegion(text, fallback="world") {
  const eu=/\b(european union|europese unie|european commission|european parliament|european council|eu policy|eu rules|eu law|eu regulation|eu ministers|eu leaders|europese commissie|europees parlement|europese raad)\b/.test(v);
  if(local)return "belgium";
  if(eu)return "europe";
- if(/\b(israel|israeli|israele|gaza|palestine|palestinian|west bank|iran|iranian|iraq|iraqi|syria|syrian|lebanon|lebanese|jordan|yemen|saudi arabia|qatar|bahrain|kuwait|oman|united arab emirates|uae|middle east|mideast|persian gulf)\b/.test(v))return "middleEast";
- if(/\b(canada|canadian|mexico|mexican|united states|verenigde staten|u\.?s\.?|usa|white house|congress|senate|california|texas|new york|supreme court|north america)\b/.test(v))return "northAmerica";
+ if(/\b(israel\w*|israele\w*|gaza|palestin\w*|west bank|iran\w*|iraq\w*|syria\w*|lebanon\w*|jordan|yemen|saudi arabia|qatar|bahrain|kuwait|oman|united arab emirates|uae|emirati|emirates|middle east|mideast|persian gulf)\b/.test(v))return "middleEast";
+ if(/\b(canada|canadian|canadien\w*|mexico|mexican|mexicana|mexicano\w*|united states|estados unidos|etats unis|verenigde staten|u\.?s\.?|usa|white house|congress|senate|california|texas|new york|supreme court|north america)\b/.test(v))return "northAmerica";
  if(/\b(chile|colombia|peru|peruvian|brazil|brazilian|argentina|argentine|uruguay|paraguay|bolivia|ecuador|venezuela|guyana|suriname|south america|latin america)\b/.test(v))return "southAmerica";
  if(/\b(china|taiwan|japan|india|pakistan|afghanistan|south korea|north korea|korea|asia|asian|thailand|vietnam|indonesia|philippines|singapore|malaysia|bangladesh|sri lanka|myanmar|nepal|mongolia|cambodia)\b/.test(v))return "asia";
  if(/\b(europe|european|europa|france|frankrijk|germany|duitsland|berlin|poland|polen|ukraine|russia|rusland|britain|british|united kingdom|england|scotland|wales|ireland|netherlands|nederland|italy|italie|spain|spanje|sweden|zweden|norway|noorwegen)\b/.test(v))return "europe";
@@ -892,14 +892,14 @@ function classifyNorthAmericaSection(text, fallback="other") {
   const value = stripMarkup(decodeXml(text)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   if (/\b(canada|canadian|ottawa|toronto|montreal|vancouver)\b/.test(value)) return "canada";
   if (/\b(mexico|mexican|mexico city|ciudad de mexico)\b/.test(value)) return "mexico";
-  if (/\b(united states|verenigde staten|u\.?s\.?|usa|american|washington|white house|congress|senate|trump|biden|california|texas|new york|supreme court)\b/.test(value)) return "usa";
+  if (/\b(united states|estados unidos|etats unis|verenigde staten|u\.?s\.?|usa|white house|congress|senate|california|texas|new york|supreme court)\b/.test(value)) return "usa";
   return fallback;
 }
 
 function classifyTopics(text) {
   const value = stripMarkup(decodeXml(text)).toLowerCase();
   const topics = [];
-  if (/\b(politics?|political|government|election|parliament|minister|president|verkiez|regering|parlement|politiek|kabinet|stemmen|congress|senate|white house)\b/.test(value)) topics.push("Politiek");
+  if (/\b(politics?|political|politica|politique|politiche|government|gobierno|governo|gouvernement|election|eleccion(?:es)?|elezione|elezioni|election|parliament|parlamento|parlement|minister|ministro|president|presidente|verkiez|regering|kabinet|stemmen|congress|senate|white house)\b/.test(value)) topics.push("Politiek");
   return topics;
 }
 
