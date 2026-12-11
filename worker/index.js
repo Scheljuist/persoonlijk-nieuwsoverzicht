@@ -690,6 +690,13 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
     let updating = false;
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const dateLabel = (iso) => { if (!iso) return "Tijdstip onbekend"; const d = new Date(iso); return Number.isNaN(+d) ? "Tijdstip onbekend" : new Intl.DateTimeFormat("nl-BE", {dateStyle:"medium", timeStyle:"short"}).format(d); };
+    function isDpgArticle(link) {
+      try {
+        const host = new URL(link).hostname.toLowerCase();
+        return ["hln.be","nieuwsblad.be","demorgen.be","standaard.be"]
+          .some(domain => host === domain || host.endsWith("." + domain));
+      } catch { return false; }
+    }
     function render() {
       document.querySelectorAll(".region-tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.region === activeRegion)));
       document.getElementById("region-title").textContent = regionNames[activeRegion];
@@ -721,7 +728,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
         const sourceRows=group.articles.map(a=>'<li><a href="'+esc(a.link)+'" target="_blank" rel="noopener noreferrer">'+esc(a.source)+': '+esc(a.title)+' ↗</a><span>Bron gevestigd in '+esc(a.origin)+' · '+esc(dateLabel(a.published))+'</span></li>').join("");
         const feedSummary=primary.summary?'<p class="summary">'+esc(primary.summary)+'</p>':"";
         const rationale=primary.classificationBasis?'<p class="classification-note">Regio ingedeeld op basis van '+esc(primary.classificationBasis)+'.</p>':"";
-        return '<article class="story">'+image+'<div class="story-top"><div class="story-tags">'+tags+'</div><p class="story-meta">'+esc(primary.source)+' · bron gevestigd in '+esc(primary.origin)+' · '+esc(dateLabel(primary.published))+'</p><h3><button class="reader-trigger" type="button" data-reader-url="'+esc(primary.link)+'" data-reader-title="'+esc(primary.title)+'" data-reader-source="'+esc(primary.source)+'" data-reader-origin="'+esc(primary.origin)+'" data-reader-date="'+esc(primary.published||"")+'">'+esc(primary.title)+'</button></h3>'+rationale+'</div><details class="article-list"><summary>'+group.articles.length+' oorspronkelijke '+(group.articles.length===1?'bron':'bronnen')+'</summary><ul>'+sourceRows+'</ul></details></article>';
+        const headline=isDpgArticle(primary.link)
+          ? '<a class="reader-trigger" data-reader-mode="publisher" href="'+esc(primary.link)+'" target="_blank" rel="noopener noreferrer">'+esc(primary.title)+' <span aria-label="Open bij uitgever">↗</span></a>'
+          : '<button class="reader-trigger" type="button" data-reader-url="'+esc(primary.link)+'" data-reader-title="'+esc(primary.title)+'" data-reader-source="'+esc(primary.source)+'" data-reader-origin="'+esc(primary.origin)+'" data-reader-date="'+esc(primary.published||"")+'">'+esc(primary.title)+'</button>';
+        return '<article class="story">'+image+'<div class="story-top"><div class="story-tags">'+tags+'</div><p class="story-meta">'+esc(primary.source)+' · bron gevestigd in '+esc(primary.origin)+' · '+esc(dateLabel(primary.published))+'</p><h3>'+headline+'</h3>'+rationale+'</div><details class="article-list"><summary>'+group.articles.length+' oorspronkelijke '+(group.articles.length===1?'bron':'bronnen')+'</summary><ul>'+sourceRows+'</ul></details></article>';
       }).join("");
     }
     function setStatus(text, kind="ok") {
@@ -761,7 +771,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
     document.querySelector(".reader-close").addEventListener("click",()=>readerDialog.close());
     readerDialog.addEventListener("click",event=>{if(event.target===readerDialog)readerDialog.close();});
     document.getElementById("stories").addEventListener("click",async event=>{
-      const trigger=event.target.closest(".reader-trigger");if(!trigger)return;
+      const trigger=event.target.closest(".reader-trigger");if(!trigger||trigger.dataset.readerMode==="publisher")return;
       const articleUrl=trigger.dataset.readerUrl;readerDialog.showModal();
       const cached=readerCache.get(articleUrl);if(cached){readerBody.innerHTML=cached;return;}
       readerBody.innerHTML='<p>Artikel wordt opgehaald bij '+esc(trigger.dataset.readerSource)+'…</p>';
