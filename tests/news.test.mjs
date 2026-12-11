@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker, {SOURCES, checkedArticleUrl, classifyRegion, classifyEuropeSection, classifyTopics, extractArticleText, groupStories, parseFeed} from "../worker/index.js";
+import {extractArticleDocument} from "../worker/article-content.js";
 
 const source = {id:"feed-a", name:"Redactie A", origin:"België", region:"world", url:"https://example.test/rss", feedUse:"description"};
 
@@ -130,6 +131,20 @@ test("identical article links imported from multiple feeds appear once", () => {
 });
 
 
+test("article extraction prefers the publisher article body over an earlier teaser and preserves structure", () => {
+  const paragraph = "The government has published details of a policy after several weeks of negotiations. ";
+  const fullText = paragraph.repeat(6);
+  const html = `<html><article class="related-story"><p>Short recommendation.</p></article>
+    <div class="article__content"><figure><img src="https://demorgen.be/photo.jpg" width="900" alt="Parliament">
+      <figcaption>Photo News · Photographer Name</figcaption></figure>
+      <p>${fullText}</p><h2>Next steps</h2><blockquote><p>We will continue the talks.</p></blockquote></div></html>`;
+  const article = extractArticleDocument(html,"https://www.demorgen.be/story",{title:"Test story"});
+  assert.match(article.bodyText,/government has published details/);
+  assert.doesNotMatch(article.bodyText,/Short recommendation/);
+  assert.match(article.bodyHtml,/<h2>Next steps<\/h2>/);
+  assert.match(article.bodyHtml,/Photo News/);
+  assert.match(article.bodyHtml,/https:\/\/demorgen\.be\/photo\.jpg/);
+});
 test("article text extraction uses article paragraphs and ignores page furniture", () => {
   const first = "The government announced a new policy after months of negotiations. ".repeat(7);
   const second = "Officials said the proposal will now go to parliament for debate. ".repeat(7);
