@@ -38,8 +38,8 @@ function balancedElementInner(html, openingIndex, tagName) {
 }
 
 const PUBLISHER_BODY_MARKERS = {
-  // DPG pages use variations of article__content/article__body and story-content.
-  "dpg.be": /(?:article|story|news|post)[_-]?(?:body|content|text|paragraphs)|(?:body|content|text)[_-]?(?:article|story|news|post)|articlebody|c-article-content/i,
+  // DPG publishers use article__content/article__body and article-body variants.
+  "dpg.be": /article__?(?:body|content|text|paragraphs)|article-body|article-content|articlebody|story__?(?:body|content|text)|story-content|longread__?content|c-article-content/i,
   "default": /(?:article|story|news|post)[_-]?(?:body|content|text|paragraphs)|(?:body|content|text)[_-]?(?:article|story|news|post)|articlebody|c-article-content/i,
 };
 
