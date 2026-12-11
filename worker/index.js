@@ -212,6 +212,87 @@ const SOURCES = [
     feedUse: "title-only",
   },
   {
+    id: "africanews-africa",
+    name: "Africanews",
+    origin: "Frankrijk",
+    region: "africa",
+    url: "https://www.africanews.com/feed/rss",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "allafrica-africa",
+    name: "AllAfrica · Africa",
+    origin: "Meerdere Afrikaanse landen",
+    region: "africa",
+    url: "https://allafrica.com/tools/headlines/rdf/africa/headlines.rdf",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "bbc-africa",
+    name: "BBC News · Africa",
+    origin: "Verenigd Koninkrijk",
+    region: "africa",
+    url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "news24-africa",
+    name: "News24 · Africa",
+    origin: "Zuid-Afrika",
+    region: "africa",
+    url: "https://www.news24.com/news24RSSFeed/0%2C%2C11%2C00.xml",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "lemonde-africa",
+    name: "Le Monde · Africa",
+    origin: "Frankrijk",
+    region: "africa",
+    url: "https://www.lemonde.fr/en/le-monde-africa/rss_full.xml",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "sbs-australia",
+    name: "SBS News · Australia",
+    origin: "Australië",
+    region: "oceania",
+    url: "https://www.sbs.com.au/news/topic/australia/feed",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "guardian-australia",
+    name: "The Guardian · Australia",
+    origin: "Australië",
+    region: "oceania",
+    url: "https://www.theguardian.com/australia-news/rss",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "conversation-australia",
+    name: "The Conversation · Australia",
+    origin: "Australië",
+    region: "oceania",
+    url: "https://theconversation.com/au/articles.atom",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "conversation-new-zealand",
+    name: "The Conversation · New Zealand",
+    origin: "Nieuw-Zeeland",
+    region: "oceania",
+    url: "https://theconversation.com/nz/articles.atom",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
     id: "vrt-nws",
     name: "VRT NWS",
     origin: "België",
@@ -560,6 +641,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
       <button class="region-tab" data-region="asia" aria-selected="false">Azië</button>
       <button class="region-tab" data-region="southAmerica" aria-selected="false">Zuid-Amerika</button>
       <button class="region-tab" data-region="middleEast" aria-selected="false">Midden-Oosten</button>
+      <button class="region-tab" data-region="africa" aria-selected="false">Afrika</button>
+      <button class="region-tab" data-region="oceania" aria-selected="false">Oceanië</button>
       <button class="region-tab" data-region="world" aria-selected="false">Wereld</button>
     </nav>
     <nav class="europe-nav" id="europe-nav" aria-label="Onderverdeling van Europees nieuws" hidden style="display:none!important">
@@ -597,7 +680,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
   </main>
   <dialog id="reader" aria-label="Artikel lezen"><div class="reader-head"><strong>Scheljuist Media Inc · artikel</strong><button class="reader-close" type="button" aria-label="Sluiten">×</button></div><div id="reader-body" class="reader-content"><p>Artikel wordt geladen…</p></div></dialog>
   <script>
-    const regionNames = {belgium: "België", europe: "Europa", northAmerica: "Noord-Amerika", asia: "Azië", southAmerica: "Zuid-Amerika", middleEast: "Midden-Oosten", world: "Wereld"};
+    const regionNames = {belgium: "België", europe: "Europa", northAmerica: "Noord-Amerika", asia: "Azië", southAmerica: "Zuid-Amerika", middleEast: "Midden-Oosten", africa: "Afrika", oceania: "Oceanië", world: "Wereld"};
     const europeSectionNames = {all:"Alle Europa", netherlands:"Nederland", germany:"Duitsland", uk:"Verenigd Koninkrijk", france:"Frankrijk", spain:"Spanje", italy:"Italië", eu:"Europese Unie", other:"Andere Europese landen"};
     const northAmericaSectionNames = {all:"Alle Noord-Amerika", canada:"Canada", usa:"Verenigde Staten", mexico:"Mexico"};
     let activeRegion = "belgium";
@@ -761,7 +844,7 @@ function safeReason(error) {
 }
 
 function parseFeed(xml, source) {
-  if (typeof xml !== "string" || !/<(?:rss|feed)\b/i.test(xml)) return [];
+  if (typeof xml !== "string" || !/<(?:rss|feed|rdf:RDF)\b/i.test(xml)) return [];
   const blocks = [
     ...[...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item\s*>/gi)],
     ...[...xml.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry\s*>/gi)],
@@ -870,6 +953,8 @@ function classifyRegion(text, fallback="world") {
  if(/\b(canada|canadian|canadien\w*|mexico|mexican|mexicana|mexicano\w*|united states|estados unidos|etats unis|verenigde staten|u\.?s\.?|usa|white house|congress|senate|california|texas|new york|supreme court|north america)\b/.test(v))return "northAmerica";
  if(/\b(chile|colombia|peru|peruvian|brazil|brazilian|argentina|argentine|uruguay|paraguay|bolivia|ecuador|venezuela|guyana|suriname|south america|latin america)\b/.test(v))return "southAmerica";
  if(/\b(china|taiwan|japan|india|pakistan|afghanistan|south korea|north korea|korea|asia|asian|thailand|vietnam|indonesia|philippines|singapore|malaysia|bangladesh|sri lanka|myanmar|nepal|mongolia|cambodia)\b/.test(v))return "asia";
+ if(/\b(africa|african|afrique|africain|africains|south africa|south african|kenya|kenyan|nigeria|nigerian|ghana|uganda|tanzania|ethiopia|ethiopian|senegal|rwanda|somalia|sudan|congo|zimbabwe|zambia|namibia|botswana|mozambique|angola|cameroon|ivory coast|cote d ivoire|mali|niger|burkina faso|libya|algeria|morocco|tunisia|african union)\b/.test(v))return "africa";
+ if(/\b(oceania|oceanie|australia|australian|new zealand|aotearoa|pacific islands|pacific islander|pacific region|fiji|fijian|samoa|samoan|tonga|tongan|vanuatu|solomon islands|papua new guinea|kiribati|tuvalu|micronesia|palau|marshall islands|nauru|new caledonia|french polynesia)\b/.test(v))return "oceania";
  if(/\b(europe|european|europa|france|frankrijk|germany|duitsland|berlin|poland|polen|ukraine|russia|rusland|britain|british|united kingdom|england|scotland|wales|ireland|netherlands|nederland|italy|italie|spain|spanje|sweden|zweden|norway|noorwegen)\b/.test(v))return "europe";
  if(/\b(belgium|belgian|belgie|belgisch|flanders|wallonia|antwerp|ghent|vlaanderen)\b/.test(v))return "belgium";
  return fallback;
