@@ -691,13 +691,6 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
     let updating = false;
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const dateLabel = (iso) => { if (!iso) return "Tijdstip onbekend"; const d = new Date(iso); return Number.isNaN(+d) ? "Tijdstip onbekend" : new Intl.DateTimeFormat("nl-BE", {dateStyle:"medium", timeStyle:"short"}).format(d); };
-    function isDpgArticle(link) {
-      try {
-        const host = new URL(link).hostname.toLowerCase();
-        return ["hln.be","nieuwsblad.be","demorgen.be","standaard.be"]
-          .some(domain => host === domain || host.endsWith("." + domain));
-      } catch { return false; }
-    }
     function render() {
       document.querySelectorAll(".region-tab").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.region === activeRegion)));
       document.getElementById("region-title").textContent = regionNames[activeRegion];
@@ -889,7 +882,7 @@ function parseFeed(xml, source) {
       region: classifyRegion(`${title} ${summary}`, source.region),
       europeSection: classifyEuropeSection(`${title} ${summary}`, source.europeSectionFallback || "other"),
       northAmericaSection: classifyNorthAmericaSection(`${title} ${summary}`, source.northAmericaSectionFallback || "other"),
-      classificationBasis: /brussels|bruxelles|brussel/i.test(title+" "+summary) ? "Brussel-context + bronrubriek" : "kop, feedomschrijving en bronrubriek",
+      classificationBasis: /brussels|bruxelles|brussel/i.test(title+" "+summary) ? (source.feedUse === "description" && summary ? "Brussel-context, feedomschrijving en bronrubriek" : "Brussel-context + kop en bronrubriek") : (source.feedUse === "description" && summary ? "kop, feedomschrijving en bronrubriek" : "kop en bronrubriek"),
       topics: classifyTopics(title),
       domain: new URL(safeHttpUrl(link)).hostname.replace(/^www\./, ""),
     };
