@@ -37,25 +37,40 @@ function balancedElementInner(html, openingIndex, tagName) {
   return "";
 }
 
-function articleRoot(html) {
-  const bodyItemprop = html.match(/<(article|div|section)\b(?=[^>]*\bitemprop\s*=\s*["'][^"']*articleBody[^"']*["'])[^>]*>/i);
-  if (bodyItemprop) return balancedElementInner(html, bodyItemprop.index, bodyItemprop[1]) || "";
+const PUBLISHER_BODY_MARKERS = {
+  // DPG pages use variations of article__content/article__body and story-content.
+  "dpg.be": /(?:article|story|news|post)[_-]?(?:body|content|text|paragraphs)|(?:body|content|text)[_-]?(?:article|story|news|post)|articlebody|c-article-content/i,
+  "default": /(?:article|story|news|post)[_-]?(?:body|content|text|paragraphs)|(?:body|content|text)[_-]?(?:article|story|news|post)|articlebody|c-article-content/i,
+};
 
-  const article = html.match(/<article\b[^>]*>/i);
-  if (article) return balancedElementInner(html, article.index, "article") || "";
-
+function elementCandidates(html, tags, marker) {
   const candidates = [];
-  const opening = /<(div|section|main)\b([^>]*)>/gi;
+  const opening = new RegExp("<(" + tags + ")\\b([^>]*)>", "gi");
   for (const match of html.matchAll(opening)) {
-    const marker = match[2] + " " + match[0].toLowerCase();
-    if (!/(?:article|story)[-_ ]?(?:content|body|text)|(?:content|body|text)[-_ ]?(?:article|story)|c-article-content/.test(marker)) continue;
+    if (!marker.test(match[2] || "")) continue;
     const inner = balancedElementInner(html, match.index, match[1]);
     if (inner.length > 200) candidates.push(inner);
   }
-  if (candidates.length) return candidates.sort((a,b) => b.length-a.length)[0];
+  return candidates.sort((a,b) => b.length-a.length);
+}
 
-  const main = html.match(/<main\b[^>]*>/i);
-  return main ? balancedElementInner(html, main.index, "main") : "";
+function articleRoot(html, hostname="") {
+  const bodyItemprops = elementCandidates(html, "article|div|section", /\bitemprop\s*=\s*["'][^"']*articleBody/i);
+  if (bodyItemprops.length) return bodyItemprops[0];
+
+  const host = String(hostname).toLowerCase().replace(/^www\./, "");
+  const dpgHost = ["hln.be","nieuwsblad.be","demorgen.be","standaard.be"].includes(host);
+  const marker = dpgHost ? PUBLISHER_BODY_MARKERS["dpg.be"] : PUBLISHER_BODY_MARKERS.default;
+  const sourceRoots = elementCandidates(html, "article|div|section|main", marker);
+  if (sourceRoots.length) return sourceRoots[0];
+
+  // Some pages place recommendation cards before the main article element.
+  // Choose the richest semantic article candidate instead of the first <article>.
+  const articleRoots = elementCandidates(html, "article", /(?:^|$)/);
+  if (articleRoots.length) return articleRoots[0];
+
+  const mainRoots = elementCandidates(html, "main", /(?:^|$)/);
+  return mainRoots[0] || "";
 }
 function skipLikelyFurniture(html) {
   return html
@@ -182,7 +197,9 @@ export function extractArticleDocument(html, articleUrl, fallback={}) {
   if (typeof html !== "string" || !html.trim()) return null;
   const objects = jsonLdObjects(html).flatMap(object => flattenObjects(object));
   const articleObject = objects.find(object => /article|news/i.test(textValue(object["@type"]))) || {};
-  const rawRoot = articleRoot(html);
+  let host = "";
+  try { host = new URL(articleUrl).hostname; } catch {}
+  const rawRoot = articleRoot(html, host);
   const structuredBody = typeof articleObject.articleBody === "string" ? articleObject.articleBody.trim() : "";
   const structuredMarkup = structuredBody
     ? structuredBody.split(/\n\s*\n/).map(paragraph => paragraph.trim()).filter(Boolean).map(paragraph => "<p>" + esc(paragraph) + "</p>").join("")
