@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker, {SOURCES, checkedArticleUrl, classifyRegion, classifyEuropeSection, classifyTopics, extractArticleText, groupStories, parseFeed} from "../worker/index.js";
+import worker, {SOURCES, checkedArticleUrl, classifyRegions, classifyRegionsSafely, classifyEuropeSection, classifyTopics, extractArticleText, groupStories, groupsForRegion, parseFeed} from "../worker/index.js";
 import {extractArticleDocument} from "../worker/article-content.js";
 
 const source = {id:"feed-a", name:"Redactie A", origin:"België", region:"world", url:"https://example.test/rss", feedUse:"description"};
@@ -11,7 +11,7 @@ test("RSS items expose safe title, link, date, and allowed feed description", ()
   assert.equal(article.title, "EU leaders agree on budget & climate");
   assert.equal(article.link, "https://news.example/story");
   assert.equal(article.summary, "The European Commission presented a new plan.");
-  assert.equal(article.region, "europe");
+  assert.ok(article.regions.includes("europe"));
   assert.equal(article.europeSection, "eu");
   assert.equal(article.published, "2026-12-10T10:00:00.000Z");
 });
@@ -68,20 +68,39 @@ test("new publisher feeds display only headlines, dates and links", () => {
   assert.equal(SOURCES.some(item => item.id === "cnn"), false);
 });
 
-test("region uses story geography before the publisher feed fallback", () => {
-  assert.equal(classifyRegion("Belgian cabinet faces confidence vote", "world"), "belgium");
-  assert.equal(classifyRegion("U.S. Senate begins vote", "world"), "northAmerica");
-  assert.equal(classifyRegion("European Commission proposes new policy", "world"), "europe");
-  assert.equal(classifyRegion("Israel's parliament votes on a new government; NPR reports", "usa"), "middleEast");
-  assert.equal(classifyRegion("Putin discusses Ukraine in a televised conference", "world"), "europe");
-  assert.equal(classifyRegion("UK government announces a new policy", "world"), "europe");
-  assert.equal(classifyRegion("In de VS veroorzaakt AI-assistent Muse hinder", "world"), "northAmerica");
-  assert.equal(classifyRegion("FBI-directeur bracht in het geheim bezoek aan Moskou", "world"), "europe");
-  assert.equal(classifyRegion("Duitse deelstaat Saksen-Anhalt", "world"), "europe");
-  assert.equal(classifyRegion("Weaponisation of hunger in Sudan war is an affront to humanity, says UK minister", "world"), "africa");
-  assert.equal(classifyRegion("Duitsland krijgt nieuwe donorwet", "world"), "europe");
-  assert.equal(classifyRegion("Nieuws uit het buitenland", "belgium"), "world");
-  assert.equal(classifyRegion("Aid convoy reaches remote town", "world"), "world");
+test("content based classification covers actual article examples and uncertainty", () => {
+  const cases = [
+    {title:"Trump kondigt na gesprek met Poetin staakt-het-vuren aan tijdens jaarwisseling", want:["northAmerica","europe"]},
+    {title:"Belgium's king rejects prime minister's resignation, tells coalition to resume budget talks", intro:"The European Commission has forecast Belgium's debt to rise to 110% of its gross domestic product this year.", want:["belgium"]},
+    {title:"EU unveils ‘buy European’ public procurement rules to counter China", intro:"The European Commission's regulation would give public sector buyers legal certainty; the rules respond to industrial policies from Washington and Beijing.", want:["europe","asia"]},
+    {title:"Trams 81,51 begin partial return on 19 December", intro:"Brussels trams 81 and 51 will partly resume their usual routes from Saturday 19 December, public transport operator STIB announced on Wednesday.", want:["belgium"]},
+    {title:"Belgian asylum rules challenged under EU law", intro:"Belgian authorities defend their migration rules; the court considers European Union law.", want:["europe","belgium"]},
+    {title:"A minister mentions Canada during a speech about local schools", want:[]},
+    {title:"Global climate accord signed by leaders from Europe, Asia and Africa", want:["europe","asia","africa","world"]},
+  ];
+  for (const example of cases) assert.deepEqual(classifyRegions(example).regions,example.want,example.title);
+  assert.equal(classifyRegions(cases[0]).uncertain,true);
+  assert.equal(classifyRegions(cases[1]).uncertain,false);
+  assert.equal(classifyRegions(cases[5]).uncertain,true);
+});
+
+test("feed provenance is separate and weak headlines are not forced to the publisher region", () => {
+  const xml = `<rss><item><title>A minister mentions Canada during a speech about local schools</title><link>https://hln.be/story</link><description>Do not display</description><category>Local</category></item></rss>`;
+  const article = parseFeed(xml, {...source, name:"HLN", origin:"België", region:"belgium", feedUse:"title-only"})[0];
+  assert.deepEqual(article.regions,[]);
+  assert.equal(article.origin,"België");
+  assert.equal(article.uncertain,true);
+});
+
+test("multi-region story is one card in each relevant view and deduplicated once", () => {
+  const item = (link, regions, title="Trump and Putin negotiate a Ukraine ceasefire") => ({title,link,regions,source:"A",domain:"a.test",published:"2026-12-10T10:00:00.000Z",topics:[],europeSection:"ukraine",northAmericaSection:"usa"});
+  const grouped = groupStories([item("https://a.test/story",["europe","northAmerica"]),item("https://a.test/story?utm_source=x",["europe"])]);
+  assert.equal(grouped.length,1);
+  assert.deepEqual(grouped[0].regions,["europe","northAmerica"]);
+  assert.equal(grouped.filter(group=>group.regions.includes("europe")).length,1);
+  assert.equal(grouped.filter(group=>group.regions.includes("northAmerica")).length,1);
+  assert.equal(groupsForRegion(grouped,"europe").length,1);
+  assert.equal(groupsForRegion(grouped,"northAmerica").length,1);
 });
 
 test("European stories are split by country and EU topic", () => {
@@ -93,7 +112,7 @@ test("European stories are split by country and EU topic", () => {
   assert.equal(classifyEuropeSection("European Commission proposes new policy", "other"), "eu");
   assert.equal(classifyEuropeSection("Swiss government announces a policy", "other"), "other");
   assert.equal(classifyEuropeSection("A Europe story without a named place", "other"), "other");
-  assert.equal(classifyEuropeSection("Dutch cabinet", "netherlands"), "netherlands");
+  assert.equal(classifyEuropeSection("Dutch cabinet", "netherlands"), "other");
 });
 
 test("grouped European stories use the most common article subregion", () => {
@@ -115,9 +134,9 @@ test("political marker and cross-source story grouping are deterministic", () =>
   ]);
   const linked = groups.find(group => group.articles.some(item => item.title.includes("climate")));
   assert.equal(linked.articles.length, 2);
-  assert.equal(linked.region, "europe");
+  assert.ok(linked.regions.includes("europe"));
   assert.equal(linked.topics.includes("Politiek"), false);
-  assert.equal(groups.some(group => group.articles.length > 1 && group.articles.some(item => item.region === "usa")), false);
+  assert.equal(groups.some(group => group.articles.length > 1 && group.regions.includes("usa")), false);
 });
 
 test("identical article links imported from multiple feeds appear once", () => {
@@ -204,4 +223,39 @@ test("worker serves the PWA shell, manifest, and a clear not-found response", as
   assert.equal((await manifest.json()).display, "standalone");
   const missing = await worker.fetch(new Request("https://local.test/missing"));
   assert.equal(missing.status, 404);
+});
+
+
+test("Brussels EU policy and local Brussels transit use different regions", () => {
+  const euPolicy = classifyRegions({title:"EU policy agreed in Brussels after talks with China",categories:["EU policy"]});
+  assert.ok(euPolicy.regions.includes("europe"));
+  assert.ok(euPolicy.regions.includes("asia"));
+  assert.equal(euPolicy.regions.includes("belgium"), false);
+  const local = classifyRegions({title:"Brussel breidt tramdienst uit na beslissing gemeenteraad"});
+  assert.deepEqual(local.regions, ["belgium"]);
+});
+
+test("classification exceptions keep the article visible as uncertain", () => {
+  const failed = classifyRegionsSafely({title:"Unfamiliar story"}, () => { throw new Error("classifier failure"); });
+  assert.deepEqual(failed.regions, []);
+  assert.equal(failed.uncertain, true);
+  assert.match(failed.classificationBasis, /blijft zichtbaar/);
+  const groups = groupStories([{title:"Unfamiliar story",link:"https://example.test/a",regions:failed.regions,uncertain:failed.uncertain,source:"Example",domain:"example.test",topics:[]}]);
+  assert.equal(groupsForRegion(groups,"all").length, 1);
+  assert.equal(groupsForRegion(groups,"unclassified").length, 1);
+});
+
+test("legacy single-region article records remain visible during migration", () => {
+  const legacy = {region:"belgium",articles:[{title:"Old record",link:"https://example.test/old"}],topics:[]};
+  assert.equal(groupsForRegion([legacy],"belgium").length, 1);
+  assert.equal(groupsForRegion([legacy],"all").length, 1);
+  assert.equal(groupsForRegion([legacy],"europe").length, 0);
+});
+
+test("publisher-origin world fallback does not become a content region", () => {
+  const xml = "<rss><item><title>A minister mentions Canada during a speech about local schools</title><link>https://news.example/story</link></item></rss>";
+  const [article] = parseFeed(xml, {...source, origin:"Frankrijk", region:"world", feedUse:"title-only"});
+  assert.deepEqual(article.regions, []);
+  assert.equal(article.uncertain, true);
+  assert.equal(article.origin,"Frankrijk");
 });
