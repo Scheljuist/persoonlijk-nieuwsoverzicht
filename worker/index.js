@@ -1,4 +1,5 @@
 import {extractArticleDocument, isEditorialCartoon} from "./article-content.js";
+import {classifyRegions} from "./classification.js";
 const SOURCES = [
   {
     id: "globalnews-canada",
@@ -635,7 +636,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
       <div class="header-actions"><div class="update-box"><button class="refresh" id="refresh" type="button" aria-label="Ververs nieuws">⟳</button><div class="update-time" id="updated">Nog niet bijgewerkt<strong>—</strong></div></div><div class="private-note"><span class="lock" aria-hidden="true"></span>Privé</div></div>
     </header>
     <nav class="region-nav" aria-label="Nieuwsregio">
-      <button class="region-tab" data-region="belgium" aria-selected="true">België</button>
+      <button class="region-tab" data-region="all" aria-selected="true">Alle nieuws</button>
+      <button class="region-tab" data-region="belgium" aria-selected="false">België</button>
       <button class="region-tab" data-region="europe" aria-selected="false">Europa</button>
       <button class="region-tab" data-region="northAmerica" aria-selected="false">Noord-Amerika</button>
       <button class="region-tab" data-region="asia" aria-selected="false">Azië</button>
@@ -644,6 +646,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
       <button class="region-tab" data-region="africa" aria-selected="false">Afrika</button>
       <button class="region-tab" data-region="oceania" aria-selected="false">Oceanië</button>
       <button class="region-tab" data-region="world" aria-selected="false">Wereld</button>
+      <button class="region-tab" data-region="unclassified" aria-selected="false">Nog niet ingedeeld</button>
     </nav>
     <nav class="europe-nav" id="europe-nav" aria-label="Onderverdeling van Europees nieuws" hidden style="display:none!important">
       <button class="europe-tab" data-europe-section="all" aria-pressed="true">Alle Europa</button>
@@ -675,15 +678,15 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
         <section class="side-card"><h2>Hoe de selectie werkt</h2><p>Meerdere bronnen over een vergelijkbare kop komen samen. Verhalen met meer verschillende bronnen en recentere publicaties staan eerder. Politiek wordt met herkenbare trefwoorden gemarkeerd; dat is geen oordeel over de kwaliteit of het belang.</p></section>
       </aside>
     </div>
-    <details class="method"><summary>Regio, groepering en artikelen</summary><p>De regio gaat over waar het verhaal inhoudelijk over gaat; de vestigingsplaats van de redactie staat apart. Brussel alleen is geen bewijs dat een verhaal over de EU gaat: lokale signalen leiden naar België, duidelijke EU-instellingen of beleid naar Europa. Onduidelijke gevallen volgen de bronrubriek en tonen de gebruikte indelingsgrond. Spotprenten worden herkend aan inhoudstype, categorie of een duidelijke titel zoals “cartoon van de dag”; een gewone nieuwsvermelding over cartoons blijft staan. Verwante koppen worden automatisch gegroepeerd met overeenkomsten tussen titelwoorden. Dat kan verschillende gebeurtenissen soms samenvoegen of een verhaal missen. Tik op een kop voor de artikeltekst wanneer een toegankelijke uitgeverspagina die aanbiedt. De leesweergave toont alleen inhoud die publiek beschikbaar is; login- en betaalmuren worden niet omzeild. Alinea’s, tussenkoppen, lijsten, citaten, afbeeldingen en bijschriften worden waar de bron ze aanbiedt overgenomen. Ontbreekt voldoende artikeltekst, dan zie je een melding met de link naar de uitgever. Er wordt geen samenvatting getoond; de volledige leesweergave wordt alleen gebruikt wanneer de uitgever voldoende artikeltekst publiek aanbiedt.</p></details>
+    <details class="method"><summary>Regio, groepering en artikelen</summary><p>Regio’s worden bepaald uit de kop, toegestane feedomschrijving en betrouwbare categorieën; de vestigingsplaats van de uitgever blijft aparte broninformatie. Eén verhaal kan in meerdere regiofilters staan, maar blijft één kaart binnen elk overzicht. Een Amerikaanse story valt onder Noord-Amerika en de subfilter Verenigde Staten. Wereld is alleen voor expliciet mondiale onderwerpen of instellingen. Bij onvoldoende inhoud gokken we geen regio: het verhaal staat bij Nog niet ingedeeld en krijgt een onzekerheidslabel. De trefwoordregels zijn uitlegbaar maar kunnen fouten maken; headline-only feeds geven vaker twijfel, omdat volledige artikelteksten niet op de achtergrond worden opgehaald. Spotprenten worden herkend aan inhoudstype, categorie of een duidelijke titel zoals “cartoon van de dag”; een gewone nieuwsvermelding over cartoons blijft staan. Verwante koppen worden automatisch gegroepeerd met overeenkomsten tussen titelwoorden. Dat kan verschillende gebeurtenissen soms samenvoegen of een verhaal missen. Tik op een kop voor de artikeltekst wanneer een toegankelijke uitgeverspagina die aanbiedt. De leesweergave toont alleen inhoud die publiek beschikbaar is; login- en betaalmuren worden niet omzeild. Alinea’s, tussenkoppen, lijsten, citaten, afbeeldingen en bijschriften worden waar de bron ze aanbiedt overgenomen. Ontbreekt voldoende artikeltekst, dan zie je een melding met de link naar de uitgever. Er wordt geen samenvatting getoond; de volledige leesweergave wordt alleen gebruikt wanneer de uitgever voldoende artikeltekst publiek aanbiedt.</p></details>
     <p class="footer">De nieuwsfeeds verversen wanneer je deze pagina opent en daarna ongeveer elke 10 minuten zolang de pagina open is. De app ververst niet op de achtergrond wanneer je ze sluit. Artikels en eventuele betaalmuren blijven bij de oorspronkelijke uitgever.</p>
   </main>
   <dialog id="reader" aria-label="Artikel lezen"><div class="reader-head"><strong>Scheljuist Media Inc · artikel</strong><button class="reader-close" type="button" aria-label="Sluiten">×</button></div><div id="reader-body" class="reader-content"><p>Artikel wordt geladen…</p></div></dialog>
   <script>
-    const regionNames = {belgium: "België", europe: "Europa", northAmerica: "Noord-Amerika", asia: "Azië", southAmerica: "Zuid-Amerika", middleEast: "Midden-Oosten", africa: "Afrika", oceania: "Oceanië", world: "Wereld"};
+    const regionNames = {all:"Alle nieuws", belgium: "België", europe: "Europa", northAmerica: "Noord-Amerika", asia: "Azië", southAmerica: "Zuid-Amerika", middleEast: "Midden-Oosten", africa: "Afrika", oceania: "Oceanië", world: "Wereld", unclassified: "Nog niet ingedeeld"};
     const europeSectionNames = {all:"Alle Europa", netherlands:"Nederland", germany:"Duitsland", uk:"Verenigd Koninkrijk", france:"Frankrijk", spain:"Spanje", italy:"Italië", eu:"Europese Unie", other:"Andere Europese landen"};
     const northAmericaSectionNames = {all:"Alle Noord-Amerika", canada:"Canada", usa:"Verenigde Staten", mexico:"Mexico"};
-    let activeRegion = "belgium";
+    let activeRegion = "all";
     let activeEuropeSection = "all";
     let activeNorthAmericaSection = "all";
     let latest = null;
@@ -703,7 +706,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
       const europeNav = document.getElementById("europe-nav"); const showEuropeNav = activeRegion === "europe"; europeNav.hidden = !showEuropeNav; europeNav.setAttribute("aria-hidden", String(!showEuropeNav)); europeNav.style.setProperty("display", showEuropeNav ? "flex" : "none", "important");
       const northAmericaNav = document.getElementById("northamerica-nav"); const showNorthAmericaNav = activeRegion === "northAmerica"; northAmericaNav.hidden = !showNorthAmericaNav; northAmericaNav.setAttribute("aria-hidden", String(!showNorthAmericaNav)); northAmericaNav.style.setProperty("display", showNorthAmericaNav ? "flex" : "none", "important");
       if (!latest) return;
-      const regionGroups = latest.groups.filter(g => g.region === activeRegion);
+      const regionGroups = groupsForRegion(latest.groups, activeRegion);
       europeNav.querySelectorAll(".europe-tab").forEach(button => {
         const key=button.dataset.europeSection, count=key==="all"?regionGroups.length:regionGroups.filter(g=>g.europeSection===key).length;
         button.textContent=europeSectionNames[key]+" · "+count; button.setAttribute("aria-pressed",String(key===activeEuropeSection));
@@ -723,7 +726,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
       if(!groups.length){container.innerHTML='<div class="empty"><strong>Geen berichten gevonden</strong>De beschikbare feeds hebben op dit moment geen berichten in deze rubriek.</div>';return;}
       container.innerHTML=groups.map(group=>{
         const primary=group.articles[0], sources=[...new Set(group.articles.map(a=>a.source))], political=group.topics.includes("Politiek");
-        const tags='<span class="tag">'+esc(regionNames[group.region])+'</span>'+(group.region==="europe"?'<span class="tag">'+esc(europeSectionNames[group.europeSection]||europeSectionNames.other)+'</span>':group.region==="northAmerica"?'<span class="tag">'+esc(northAmericaSectionNames[group.northAmericaSection]||"Noord-Amerika")+'</span>':"")+(political?'<span class="tag politics">Politiek</span>':"")+(sources.length>1?'<span class="tag multiple">'+sources.length+' bronnen</span>':"");
+        const tags=(group.regions||[group.region]).filter(Boolean).map(region=>'<span class="tag">'+esc(regionNames[region]||region)+'</span>').join("")+((group.regions||[group.region]).includes("europe")?'<span class="tag">'+esc(europeSectionNames[group.europeSection]||europeSectionNames.other)+'</span>':"")+((group.regions||[group.region]).includes("northAmerica")?'<span class="tag">'+esc(northAmericaSectionNames[group.northAmericaSection]||"Noord-Amerika")+'</span>':"")+(group.uncertain?'<span class="tag">Indeling onzeker</span>':"")+(political?'<span class="tag politics">Politiek</span>':"")+(sources.length>1?'<span class="tag multiple">'+sources.length+' bronnen</span>':"");
         const image=primary.image?'<img class="story-image" src="'+esc(primary.image)+'" alt="'+esc(primary.imageAlt||primary.title)+'" loading="lazy">':"";
         const sourceRows=group.articles.map(a=>'<li><a href="'+esc(a.link)+'" target="_blank" rel="noopener noreferrer">'+esc(a.source)+': '+esc(a.title)+' ↗</a><span>Bron gevestigd in '+esc(a.origin)+' · '+esc(dateLabel(a.published))+'</span></li>').join("");
         const feedSummary=primary.summary?'<p class="summary">'+esc(primary.summary)+'</p>':"";
@@ -734,39 +737,70 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
         return '<article class="story">'+image+'<div class="story-top"><div class="story-tags">'+tags+'</div><p class="story-meta">'+esc(primary.source)+' · bron gevestigd in '+esc(primary.origin)+' · '+esc(dateLabel(primary.published))+'</p><h3>'+headline+'</h3>'+rationale+'</div><details class="article-list"><summary>'+group.articles.length+' oorspronkelijke '+(group.articles.length===1?'bron':'bronnen')+'</summary><ul>'+sourceRows+'</ul></details></article>';
       }).join("");
     }
+    function renderSafely() {
+      try { render(); return true; }
+      catch (error) {
+        console.error("Nieuwsweergavefout", error);
+        const container = document.getElementById("stories");
+        const visible = groupsForRegion(latest?.groups, activeRegion);
+        const rows = visible.flatMap(group => Array.isArray(group.articles) ? group.articles : [])
+          .filter(article => article && article.title)
+          .map(article => '<article class="story"><div class="story-top"><div class="story-tags"><span class="tag">Indeling onzeker</span></div><h3><a href="' + esc(article.link) + '" target="_blank" rel="noopener noreferrer">' + esc(article.title) + '</a></h3><p class="story-meta">' + esc(article.source || "Nieuwsbron") + ' · bron gevestigd in ' + esc(article.origin || "onbekend") + '</p></div></article>')
+          .join("");
+        container.innerHTML = rows || '<div class="empty"><strong>Geen artikelen beschikbaar</strong>Probeer de nieuwsfeeds opnieuw te verversen.</div>';
+        document.getElementById("story-count").textContent = rows ? visible.length + " verhalen" : "";
+        setStatus("Nieuws is opgehaald; de uitgebreide kaartweergave gaf een fout. De artikelen blijven zichtbaar.", "warning");
+        return false;
+      }
+    }
     function setStatus(text, kind="ok") {
       const el = document.getElementById("status"); el.className = "state-line" + (kind === "ok" ? "" : " " + kind);
       el.innerHTML = '<span class="state-dot"></span><span>' + esc(text) + '</span>';
     }
     function updateSourceHealth(sources) {
-      document.getElementById("sources").innerHTML = sources.map(s => '<li><span class="health-dot' + (s.ok ? "" : " off") + '"></span><span>' + esc(s.name) + '</span><span class="health-state">' + (s.ok ? s.items + " berichten" : "tijdelijk niet beschikbaar") + '</span></li>').join("");
+      document.querySelector(".source-health").innerHTML = sources.map(s => '<li><span class="health-dot' + (s.ok ? "" : " off") + '"></span><span>' + esc(s.name) + '</span><span class="health-state">' + (s.ok ? s.items + " berichten" : "tijdelijk niet beschikbaar") + '</span></li>').join("");
     }
     async function refreshNews() {
       if (updating) return;
-      updating = true; const button = document.getElementById("refresh"); button.disabled = true; button.textContent = "Bezig…";
+      updating = true;
+      const button = document.getElementById("refresh");
+      button.disabled = true; button.textContent = "Bezig…";
       setStatus("Nieuwsfeeds worden bijgewerkt…");
       try {
         const response = await fetch("/api/news", {headers:{"Accept":"application/json"}, cache:"no-store"});
         if (!response.ok) throw new Error("De nieuwsdienst antwoordde niet.");
-        latest = await response.json();
-        render(); updateSourceHealth(latest.sources);
-        const failed = latest.sources.filter(s => !s.ok);
+        const incoming = await response.json();
+        if (!incoming || !Array.isArray(incoming.groups) || !Array.isArray(incoming.sources)) throw new Error("De nieuwsdienst gaf een onvolledig antwoord.");
+        const allSourcesFailed = incoming.sources.length > 0 && incoming.sources.every(source => !source.ok);
+        if (allSourcesFailed && latest && latest.groups.length) {
+          updateSourceHealth(incoming.sources);
+          setStatus("Vernieuwen lukte tijdelijk niet; eerder opgehaalde artikelen blijven staan.", "warning");
+          return;
+        }
+        latest = incoming;
+        try { sessionStorage.setItem("scheljuist-news-v2", JSON.stringify(incoming)); } catch {}
+        const rendered = renderSafely();
+        updateSourceHealth(latest.sources);
+        const failed = latest.sources.filter(source => !source.ok);
         if (latest.updatedAt) {
           const checked = new Date(latest.updatedAt);
-          document.getElementById("updated").innerHTML = 'Laatst bijgewerkt<strong>' + esc(new Intl.DateTimeFormat("nl-BE", {timeStyle:"short"}).format(checked)) + '</strong>';
-        } else if (!document.getElementById("updated").querySelector("strong")?.textContent || document.getElementById("updated").querySelector("strong")?.textContent === "—") {
-          document.getElementById("updated").innerHTML = "Nog geen geslaagde update<strong>—</strong>";
+          if (!Number.isNaN(+checked)) document.getElementById("updated").innerHTML = 'Laatst bijgewerkt<strong>' + esc(new Intl.DateTimeFormat("nl-BE", {timeStyle:"short"}).format(checked)) + '</strong>';
         }
-        if (failed.length) setStatus((latest.sources.length - failed.length) + " van " + latest.sources.length + " bronnen bijgewerkt. " + failed.length + " " + (failed.length === 1 ? "bron werkt" : "bronnen werken") + " tijdelijk niet.", "warning");
-        else setStatus(latest.groups.length + " gegroepeerde verhalen uit " + latest.sources.length + " beschikbare feeds.", "ok");
+        if (rendered) {
+          if (failed.length) setStatus((latest.sources.length - failed.length) + " van " + latest.sources.length + " bronnen bijgewerkt. " + failed.length + " " + (failed.length === 1 ? "bron werkt" : "bronnen werken") + " tijdelijk niet.", "warning");
+          else setStatus(latest.groups.length + " gegroepeerde verhalen uit " + latest.sources.length + " beschikbare feeds.", "ok");
+        }
       } catch (error) {
-        setStatus("De nieuwsfeeds zijn nu niet bereikbaar. Controleer je internetverbinding en probeer opnieuw.", "error");
-        if (latest) updateSourceHealth(latest.sources);
-      } finally { updating = false; button.disabled = false; button.textContent = "⟳"; }
+        console.error("Nieuwsverversing mislukt", error);
+        if (latest) renderSafely();
+        setStatus(latest ? "Vernieuwen lukte tijdelijk niet; eerder opgehaalde artikelen blijven staan." : "De nieuwsfeeds zijn nu niet bereikbaar. Controleer je internetverbinding en probeer opnieuw.", "error");
+      } finally {
+        updating = false; button.disabled = false; button.textContent = "⟳";
+      }
     }
-    document.querySelectorAll(".region-tab").forEach(button => button.addEventListener("click", () => {activeRegion = button.dataset.region; render();}));
-    document.querySelectorAll("#europe-nav .europe-tab").forEach(button => button.addEventListener("click", () => {activeEuropeSection = button.dataset.europeSection; render();}));
-    document.querySelectorAll("#northamerica-nav .europe-tab").forEach(button => button.addEventListener("click", () => {activeNorthAmericaSection = button.dataset.northamericaSection; render();}));
+    document.querySelectorAll(".region-tab").forEach(button => button.addEventListener("click", () => {activeRegion = button.dataset.region; renderSafely();}));
+    document.querySelectorAll("#europe-nav .europe-tab").forEach(button => button.addEventListener("click", () => {activeEuropeSection = button.dataset.europeSection; renderSafely();}));
+    document.querySelectorAll("#northamerica-nav .europe-tab").forEach(button => button.addEventListener("click", () => {activeNorthAmericaSection = button.dataset.northamericaSection; renderSafely();}));
     const readerDialog=document.getElementById("reader"), readerBody=document.getElementById("reader-body"), readerCache=new Map();
     document.querySelector(".reader-close").addEventListener("click",()=>readerDialog.close());
     readerDialog.addEventListener("click",event=>{if(event.target===readerDialog)readerDialog.close();});
@@ -786,6 +820,14 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
       }catch(error){readerBody.innerHTML='<h2>'+esc(trigger.dataset.readerTitle)+'</h2><div class="reader-error"><p>'+esc(error.message||'De volledige artikeltekst is nu niet toegankelijk.')+'</p><a class="reader-original" href="'+esc(articleUrl)+'" target="_blank" rel="noopener noreferrer">Open het oorspronkelijke artikel bij '+esc(trigger.dataset.readerSource)+' ↗</a></div>';}
     });
     document.getElementById("refresh").addEventListener("click", refreshNews);
+    try {
+      const cached = JSON.parse(sessionStorage.getItem("scheljuist-news-v2") || "null");
+      if (cached && Array.isArray(cached.groups) && Array.isArray(cached.sources)) {
+        latest = cached;
+        renderSafely();
+        setStatus("Eerder opgehaald nieuws wordt getoond terwijl de feeds verversen.", "warning");
+      }
+    } catch {}
     refreshNews();
     window.setInterval(() => { if (document.visibilityState === "visible") refreshNews(); }, 10 * 60 * 1000);
   </script>
@@ -873,6 +915,13 @@ function parseFeed(xml, source) {
     const cleanTitle = stripMarkup(decodeXml(title)).trim();
     if (isEditorialCartoon({title:cleanTitle,link,categories,mediaType}) || isSportsArticle({title:cleanTitle,categories,link,mediaType})) return null;
     const summary = source.feedUse === "description" && text ? publisherExcerpt(text) : "";
+    let classification;
+    try {
+      classification = classifyRegions({title:cleanTitle, intro:summary, body:"", categories});
+      if (!classification || !Array.isArray(classification.regions)) throw new Error("Ongeldig classificatieresultaat");
+    } catch (error) {
+      classification = {regions:[], europeSection:"other", northAmericaSection:"other", uncertain:true, classificationBasis:"Classificatie mislukt; artikel blijft zichtbaar"};
+    }
     const date = published ? new Date(published) : null;
     const normalizedDate = date && !Number.isNaN(+date) ? date.toISOString() : "";
     return {
@@ -887,10 +936,9 @@ function parseFeed(xml, source) {
       source: source.name,
       sourceId: source.id,
       origin: source.origin,
-      region: classifyRegion(`${title} ${summary}`, source.region),
-      europeSection: classifyEuropeSection(`${title} ${summary}`, source.europeSectionFallback || "other"),
-      northAmericaSection: classifyNorthAmericaSection(`${title} ${summary}`, source.northAmericaSectionFallback || "other"),
-      classificationBasis: /brussels|bruxelles|brussel/i.test(title+" "+summary) ? "Brussel-context + bronrubriek" : "kop, feedomschrijving en bronrubriek",
+      ...classification,
+      europeSection: classification.europeSection,
+      northAmericaSection: classification.northAmericaSection,
       topics: classifyTopics(title),
       domain: new URL(safeHttpUrl(link)).hostname.replace(/^www\./, ""),
     };
@@ -953,44 +1001,8 @@ function safeHttpUrl(value) {
   catch { return ""; }
 }
 
-function classifyRegion(text, fallback="world") {
- const v=stripMarkup(decodeXml(text)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
- const local=/\b(brussels|bruxelles|brussel)\b/.test(v)&&/\b(mayor|burgemeester|city council|commune|municipal|straat|street|wijk|neighborhood|tram|metro|brussels city|stad brussel)\b/.test(v);
- const eu=/\b(european union|europese unie|european commission|european parliament|european council|eu policy|eu rules|eu law|eu regulation|eu ministers|eu leaders|europese commissie|europees parlement|europese raad)\b/.test(v);
- if(local)return "belgium";
- if(eu)return "europe";
- if(/\b(israel\w*|israele\w*|israeli\w*|netanyahu|eisenkot|gaza|palestin\w*|west bank|hamas|hezbollah|iran\w*|iraq\w*|syria\w*|lebanon\w*|jordan|yemen|saudi arabia|qatar|bahrain|kuwait|oman|united arab emirates|uae|emirati|emirates|middle east|mideast|persian gulf)\b/.test(v))return "middleEast";
- if(/\b(canada|canadian|canadien\w*|mexico|mexican|mexicana|mexicano\w*|united states|estados unidos|etats unis|verenigde staten|vs|u\.?s\.?|usa|white house|congress|senate|california|texas|new york|supreme court|north america)\b/.test(v))return "northAmerica";
- if(/\b(chile|colombia|peru|peruvian|brazil|brazilian|argentina|argentine|uruguay|paraguay|bolivia|ecuador|venezuela|guyana|suriname|south america|latin america)\b/.test(v))return "southAmerica";
- if(/\b(china|taiwan|japan|india|pakistan|afghanistan|south korea|north korea|korea|asia|asian|thailand|vietnam|indonesia|philippines|singapore|malaysia|bangladesh|sri lanka|myanmar|nepal|mongolia|cambodia)\b/.test(v))return "asia";
- if(/\b(africa|african|afrique|africain|africains|south africa|south african|kenya|kenyan|nigeria|nigerian|ghana|uganda|tanzania|ethiopia|ethiopian|senegal|rwanda|somalia|sudan|congo|zimbabwe|zambia|namibia|botswana|mozambique|angola|cameroon|ivory coast|cote d ivoire|mali|niger|burkina faso|libya|algeria|morocco|tunisia|african union)\b/.test(v))return "africa";
- if(/\b(oceania|oceanie|australia|australian|new zealand|aotearoa|pacific islands|pacific islander|pacific region|fiji|fijian|samoa|samoan|tonga|tongan|vanuatu|solomon islands|papua new guinea|kiribati|tuvalu|micronesia|palau|marshall islands|nauru|new caledonia|french polynesia)\b/.test(v))return "oceania";
- if(/\b(buitenland|abroad)\b/.test(v))return "world";
- if(/\b(europe|european|europa|france|frankrijk|germany|german|deutschland|deutsch|duitsland|duits|duitse|saksen|sachsen|berlin|poland|polen|ukraine|russia|rusland|moscow|moskou|kremlin|britain|british|united kingdom|uk|u\.?k\.?|england|scotland|wales|ireland|netherlands|nederland|italy|italie|spain|spanje|sweden|zweden|norway|noorwegen)\b/.test(v))return "europe";
- if(/\b(belgium|belgian|belgie|belgisch|flanders|wallonia|antwerp|ghent|vlaanderen)\b/.test(v))return "belgium";
- return fallback;
-}
-
-function classifyEuropeSection(text, fallback="other") {
-  const value = stripMarkup(decodeXml(text)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  if (/\b(european union|europese unie|european commission|european parliament|european council|eu\b|eu-|europese commissie|europees parlement|europese raad)\b/.test(value)) return "eu";
-  if (/\b(netherlands|dutch|nederland|nederlands|nederlandse|holland|hague|den haag|amsterdam)\b/.test(value)) return "netherlands";
-  if (/\b(germany|german|deutschland|deutsch|deutsche|duitsland|duits|duitse|berlin|bundestag|bundeskanzler|saxony-anhalt|sachsen-anhalt)\b/.test(value)) return "germany";
-  if (/\b(united kingdom|great britain|grossbritannien|großbritannien|britain|british|briton|britons|brits|britse|britische|u\.?k\b|england|english|scotland|scottish|wales|welsh|northern ireland|london|westminster|house of commons|tories)\b/.test(value)) return "uk";
-  if (/\b(france|french|frankrijk|frans|franse|paris|elysee|macron)\b/.test(value)) return "france";
-  if (/\b(spain|spanish|espana|espanol|spanje|spaans|madrid|moncloa|sanchez)\b/.test(value)) return "spain";
-  if (/\b(italy|italian|italia|italiano|italie|italiaans|roma|rome|meloni)\b/.test(value)) return "italy";
-  if (/\b(portugal|portuguese|portugees|poland|polish|polen|poolse|ukraine|ukrainian|oekraïne|oekraïens|russia|russian|rusland|russisch|russische|norway|norwegian|noorwegen|zweden|sweden|swedish|finland|finnish|denmark|danish|denemarken|ireland|irish|ierland|austria|austrian|oostenrijk|switzerland|swiss|zwitserland|hungary|hungarian|hongarije|romania|romanian|roemenie|czechia|czech|tsjechie|slovakia|slovak|slowakije|slovenia|slovenian|slovenie|croatia|croatian|kroatie|greece|greek|griekenland|cyprus|malta|estonia|latvia|lithuania|albania|serbia|bosnia|moldova|belarus|luxembourg|luxemburg|iceland|turkey|turkish|turkije)\b/.test(value)) return "other";
-  return fallback;
-}
-
-function classifyNorthAmericaSection(text, fallback="other") {
-  const value = stripMarkup(decodeXml(text)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  if (/\b(canada|canadian|ottawa|toronto|montreal|vancouver)\b/.test(value)) return "canada";
-  if (/\b(mexico|mexican|mexico city|ciudad de mexico)\b/.test(value)) return "mexico";
-  if (/\b(united states|estados unidos|etats unis|verenigde staten|u\.?s\.?|usa|white house|congress|senate|california|texas|new york|supreme court)\b/.test(value)) return "usa";
-  return fallback;
-}
+function classifyEuropeSection(text, fallback="other") { return classifyRegions({title:text}).europeSection || "other"; }
+function classifyNorthAmericaSection(text, fallback="other") { return classifyRegions({title:text}).northAmericaSection || "other"; }
 
 function classifyTopics(text) {
   const value = stripMarkup(decodeXml(text)).toLowerCase();
@@ -1024,20 +1036,33 @@ function groupStories(items) {
   }).sort((a,b) => timeValue(b.published) - timeValue(a.published));
   for (const article of sorted) {
     const words = titleWords(article.title);
-    let target = groups.find(group => group.region === article.region && (article.region !== "europe" || group.europeSection === (article.europeSection || "other")) && (article.region !== "northAmerica" || group.northAmericaSection === (article.northAmericaSection || "other")) && !group.articles.some(a => a.link === article.link) && isRelated(words, group.words));
+    let target = groups.find(group => (article.regions || (article.region ? [article.region] : [])).some(region => group.regions.includes(region)) && !group.articles.some(a => canonicalLink(a.link) === canonicalLink(article.link)) && isRelated(words, group.words));
     if (!target) {
-      target = {region:article.region, europeSection:article.europeSection || "other", northAmericaSection:article.northAmericaSection || "other", articles:[], words, topics:[]}; groups.push(target);
+      target = {regions:[], europeSection:"other", northAmericaSection:"other", articles:[], words, topics:[], uncertain:false, classificationBasis:article.classificationBasis || ""};
+      groups.push(target);
     }
     target.articles.push(article);
-    target.topics = [...new Set([...target.topics, ...article.topics])];
+    for (const region of (Array.isArray(article.regions) ? article.regions : (article.region ? [article.region] : []))) {
+      if (!target.regions.includes(region)) target.regions.push(region);
+    }
+    target.uncertain ||= Boolean(article.uncertain);
+    target.topics = [...new Set([...target.topics, ...(article.topics || [])])];
   }
   for (const group of groups) {
     group.articles.sort((a,b) => timeValue(b.published)-timeValue(a.published));
-    if (group.region === "europe") group.europeSection = mostCommonEuropeSection(group.articles);
-    if (group.region === "northAmerica") group.northAmericaSection = mostCommonNorthAmericaSection(group.articles);
+    group.europeSection = mostCommonEuropeSection(group.articles);
+    group.northAmericaSection = mostCommonNorthAmericaSection(group.articles);
   }
   groups.sort((a,b) => distinctSources(b)-distinctSources(a) || politScore(b)-politScore(a) || timeValue(b.articles[0]?.published)-timeValue(a.articles[0]?.published));
   return groups;
+}
+function groupsForRegion(groups, region) {
+  const safeGroups = Array.isArray(groups) ? groups : [];
+  if (region === "all") return safeGroups;
+  return safeGroups.filter(group => {
+    const regions = Array.isArray(group.regions) ? group.regions : (group.region ? [group.region] : []);
+    return region === "unclassified" ? Boolean(group.uncertain || !regions.length) : regions.includes(region);
+  });
 }
 
 function titleWords(text) {
@@ -1261,4 +1286,4 @@ async function summaryResponse(request, apiKey) {
   }
 }
 
-export {SOURCES, getNews, parseFeed, classifyRegion, classifyEuropeSection, classifyTopics, groupStories, isSportsArticle, checkedArticleUrl, extractArticleText, summarizeArticle, articleResponse, summaryResponse};
+export {SOURCES, getNews, parseFeed, classifyRegions, classifyEuropeSection, classifyTopics, groupStories, groupsForRegion, isSportsArticle, checkedArticleUrl, extractArticleText, summarizeArticle, articleResponse, summaryResponse};
