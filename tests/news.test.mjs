@@ -69,12 +69,12 @@ test("new publisher feeds display only headlines, dates and links", () => {
 
 test("region uses story geography before the publisher feed fallback", () => {
   assert.equal(classifyRegion("Belgian cabinet faces confidence vote", "world"), "belgium");
-  assert.equal(classifyRegion("U.S. Senate begins vote", "world"), "usa");
+  assert.equal(classifyRegion("U.S. Senate begins vote", "world"), "northAmerica");
   assert.equal(classifyRegion("European Commission proposes new policy", "world"), "europe");
   assert.equal(classifyRegion("Israel's parliament votes on a new government; NPR reports", "usa"), "world");
   assert.equal(classifyRegion("Putin discusses Ukraine in a televised conference", "world"), "europe");
   assert.equal(classifyRegion("UK government announces a new policy", "world"), "europe");
-  assert.equal(classifyRegion("In de VS veroorzaakt AI-assistent Muse hinder", "world"), "usa");
+  assert.equal(classifyRegion("In de VS veroorzaakt AI-assistent Muse hinder", "world"), "northAmerica");
   assert.equal(classifyRegion("FBI-directeur bracht in het geheim bezoek aan Moskou", "world"), "europe");
   assert.equal(classifyRegion("Duitse deelstaat Saksen-Anhalt", "world"), "europe");
   assert.equal(classifyRegion("Weaponisation of hunger in Sudan war is an affront to humanity, says UK minister", "world"), "world");
@@ -170,7 +170,7 @@ test("summary endpoint clearly reports missing private Gemini configuration", as
 test("worker serves the PWA shell, manifest, and a clear not-found response", async () => {
   const home = await worker.fetch(new Request("https://local.test/"));
   assert.equal(home.status, 200);
-  assert.match(await home.text(), /Nieuwsbrief/);
+  assert.match(await home.text(), /Scheljuist Media Inc/);
   assert.match(await home.text(), /Euronews/);
   assert.match(await home.text(), /POLITICO Europe/);
   assert.match(await home.text(), /POLITICO US/);
