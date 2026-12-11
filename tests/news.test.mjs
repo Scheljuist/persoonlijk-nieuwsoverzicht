@@ -143,7 +143,22 @@ test("article text extraction uses article paragraphs and ignores page furniture
 test("article summary fetch allows only HTTPS publisher domains", () => {
   assert.equal(checkedArticleUrl("https://www.politico.com/news/story").hostname, "www.politico.com");
   assert.throws(() => checkedArticleUrl("http://www.cnn.com/story"), /beveiligde artikellinks/);
-  assert.throws(() => checkedArticleUrl("https://example.test/story"), /nieuwsbron is niet ingesteld/);
+  assert.throws(() => checkedArticleUrl("https://example.test/story"), /uitgever is niet ingesteld/);
+});
+
+test("article reader allowlist covers every connected publisher family", () => {
+  const domains = [
+    "standaard.be", "hln.be", "nieuwsblad.be", "demorgen.be",
+    "npr.org", "theguardian.com", "nos.nl", "tagesschau.de", "euronews.com",
+    "politico.eu", "politico.com", "vrt.be", "vrtnws.be", "cnn.com",
+    "globalnews.ca", "jornada.com.mx", "mercopress.com", "lemonde.fr",
+    "elpais.com", "rainews.it", "africanews.com", "allafrica.com",
+    "bbc.com", "bbc.co.uk", "bbci.co.uk", "news24.com", "sbs.com.au", "theconversation.com",
+  ];
+  for (const domain of domains) {
+    assert.equal(checkedArticleUrl(`https://${domain}/story`).hostname, domain);
+  }
+  assert.throws(() => checkedArticleUrl("https://globalnews.ca.attacker.test/story"), /uitgever is niet ingesteld/);
 });
 
 test("summary endpoint clearly reports missing private Gemini configuration", async () => {
