@@ -1,6 +1,120 @@
 import {extractArticleDocument, isEditorialCartoon} from "./article-content.js";
 const SOURCES = [
   {
+    id: "cbc-canada",
+    name: "CBC News",
+    origin: "Canada",
+    region: "northAmerica",
+    northAmericaSectionFallback: "canada",
+    url: "https://www.cbc.ca/webfeed/rss/rss-canada",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "globalnews-canada",
+    name: "Global News · Canada",
+    origin: "Canada",
+    region: "northAmerica",
+    northAmericaSectionFallback: "canada",
+    url: "https://globalnews.ca/canada/feed/",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "lajornada-mexico",
+    name: "La Jornada · Política",
+    origin: "Mexico",
+    region: "northAmerica",
+    northAmericaSectionFallback: "mexico",
+    url: "https://www.jornada.com.mx/services/feeds/rss/politica",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "merco-press-southamerica",
+    name: "MercoPress · Latin America",
+    origin: "Uruguay",
+    region: "southAmerica",
+    url: "https://en.mercopress.com/rss/latin-america",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "lemonde-france",
+    name: "Le Monde · Politique",
+    origin: "Frankrijk",
+    region: "europe",
+    europeSectionFallback: "france",
+    url: "https://www.lemonde.fr/politique/rss_full.xml",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "lemonde-asia",
+    name: "Le Monde · Asie-Pacifique",
+    origin: "Frankrijk",
+    region: "asia",
+    url: "https://www.lemonde.fr/asie-pacifique/rss_full.xml",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "lemonde-middle-east",
+    name: "Le Monde · Proche-Orient",
+    origin: "Frankrijk",
+    region: "middleEast",
+    url: "https://www.lemonde.fr/proche-orient/rss_full.xml",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "rtve-spain",
+    name: "RTVE · España",
+    origin: "Spanje",
+    region: "europe",
+    europeSectionFallback: "spain",
+    url: "https://www.rtve.es/rss/temas_espana.xml",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "rtve-northamerica",
+    name: "RTVE · Norteamérica",
+    origin: "Spanje",
+    region: "northAmerica",
+    url: "https://www.rtve.es/rss/temas_norteamerica.xml",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "rtve-asia",
+    name: "RTVE · Asia",
+    origin: "Spanje",
+    region: "asia",
+    url: "https://www.rtve.es/rss/temas_asia.xml",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "rtve-latinamerica",
+    name: "RTVE · Latinoamérica",
+    origin: "Spanje",
+    region: "southAmerica",
+    url: "https://www.rtve.es/rss/temas_latinoamerica.xml",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "rainews-italy",
+    name: "Rai News · Italia",
+    origin: "Italië",
+    region: "europe",
+    europeSectionFallback: "italy",
+    url: "https://www.rainews.it/rss/ultimora",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
     id: "standaard-be",
     name: "De Standaard",
     origin: "België",
@@ -12,7 +126,8 @@ const SOURCES = [
     id: "npr-us",
     name: "NPR News",
     origin: "Verenigde Staten",
-    region: "usa",
+    region: "northAmerica",
+    northAmericaSectionFallback: "usa",
     url: "https://feeds.npr.org/1001/rss.xml",
     feedUse: "description",
   },
@@ -28,7 +143,8 @@ const SOURCES = [
     id: "guardian-us",
     name: "The Guardian · US",
     origin: "Verenigd Koninkrijk",
-    region: "usa",
+    region: "northAmerica",
+    northAmericaSectionFallback: "usa",
     url: "https://www.theguardian.com/us-news/rss",
     feedUse: "description",
   },
@@ -93,7 +209,8 @@ const SOURCES = [
     id: "politico-us",
     name: "POLITICO US",
     origin: "Verenigde Staten",
-    region: "usa",
+    region: "northAmerica",
+    northAmericaSectionFallback: "usa",
     url: "https://rss.politico.com/politics-news.xml",
     feedUse: "title-only",
   },
@@ -466,7 +583,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
     <nav class="region-nav" aria-label="Nieuwsregio">
       <button class="region-tab" data-region="belgium" aria-selected="true">België</button>
       <button class="region-tab" data-region="europe" aria-selected="false">Europa</button>
-      <button class="region-tab" data-region="usa" aria-selected="false">Verenigde Staten</button>
+      <button class="region-tab" data-region="northAmerica" aria-selected="false">Noord-Amerika</button>
+      <button class="region-tab" data-region="asia" aria-selected="false">Azië</button>
+      <button class="region-tab" data-region="southAmerica" aria-selected="false">Zuid-Amerika</button>
+      <button class="region-tab" data-region="middleEast" aria-selected="false">Midden-Oosten</button>
       <button class="region-tab" data-region="world" aria-selected="false">Wereld</button>
     </nav>
     <nav class="europe-nav" id="europe-nav" aria-label="Onderverdeling van Europees nieuws" hidden style="display:none!important">
@@ -474,8 +594,17 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
       <button class="europe-tab" data-europe-section="netherlands" aria-pressed="false">Nederland</button>
       <button class="europe-tab" data-europe-section="germany" aria-pressed="false">Duitsland</button>
       <button class="europe-tab" data-europe-section="uk" aria-pressed="false">Verenigd Koninkrijk</button>
+      <button class="europe-tab" data-europe-section="france" aria-pressed="false">Frankrijk</button>
+      <button class="europe-tab" data-europe-section="spain" aria-pressed="false">Spanje</button>
+      <button class="europe-tab" data-europe-section="italy" aria-pressed="false">Italië</button>
       <button class="europe-tab" data-europe-section="eu" aria-pressed="false">Europese Unie</button>
       <button class="europe-tab" data-europe-section="other" aria-pressed="false">Andere Europese landen</button>
+    </nav>
+    <nav class="europe-nav" id="northamerica-nav" aria-label="Onderverdeling van Noord-Amerika" hidden style="display:none!important">
+      <button class="europe-tab" data-northamerica-section="all" aria-pressed="true">Alle Noord-Amerika</button>
+      <button class="europe-tab" data-northamerica-section="canada" aria-pressed="false">Canada</button>
+      <button class="europe-tab" data-northamerica-section="usa" aria-pressed="false">Verenigde Staten</button>
+      <button class="europe-tab" data-northamerica-section="mexico" aria-pressed="false">Mexico</button>
     </nav>
     <p class="state-line" id="status" role="status" aria-live="polite"><span class="state-dot"></span><span>Nieuws wordt opgehaald…</span></p>
     <div class="layout">
@@ -495,10 +624,12 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
   </main>
   <dialog id="reader" aria-label="Artikel lezen"><div class="reader-head"><strong>Scheljuist Media Inc · artikel</strong><button class="reader-close" type="button" aria-label="Sluiten">×</button></div><div id="reader-body" class="reader-content"><p>Artikel wordt geladen…</p></div></dialog>
   <script>
-    const regionNames = {belgium: "België", europe: "Europa", usa: "Verenigde Staten", world: "Wereld"};
-    const europeSectionNames = {all:"Alle Europa", netherlands:"Nederland", germany:"Duitsland", uk:"Verenigd Koninkrijk", eu:"Europese Unie", other:"Andere Europese landen"};
+    const regionNames = {belgium: "België", europe: "Europa", northAmerica: "Noord-Amerika", asia: "Azië", southAmerica: "Zuid-Amerika", middleEast: "Midden-Oosten", world: "Wereld"};
+    const europeSectionNames = {all:"Alle Europa", netherlands:"Nederland", germany:"Duitsland", uk:"Verenigd Koninkrijk", france:"Frankrijk", spain:"Spanje", italy:"Italië", eu:"Europese Unie", other:"Andere Europese landen"};
+    const northAmericaSectionNames = {all:"Alle Noord-Amerika", canada:"Canada", usa:"Verenigde Staten", mexico:"Mexico"};
     let activeRegion = "belgium";
     let activeEuropeSection = "all";
+    let activeNorthAmericaSection = "all";
     let latest = null;
     let updating = false;
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -507,19 +638,29 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
       document.querySelectorAll(".region-tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.region === activeRegion)));
       document.getElementById("region-title").textContent = regionNames[activeRegion];
       const europeNav = document.getElementById("europe-nav"); const showEuropeNav = activeRegion === "europe"; europeNav.hidden = !showEuropeNav; europeNav.setAttribute("aria-hidden", String(!showEuropeNav)); europeNav.style.setProperty("display", showEuropeNav ? "flex" : "none", "important");
+      const northAmericaNav = document.getElementById("northamerica-nav"); const showNorthAmericaNav = activeRegion === "northAmerica"; northAmericaNav.hidden = !showNorthAmericaNav; northAmericaNav.setAttribute("aria-hidden", String(!showNorthAmericaNav)); northAmericaNav.style.setProperty("display", showNorthAmericaNav ? "flex" : "none", "important");
       if (!latest) return;
       const regionGroups = latest.groups.filter(g => g.region === activeRegion);
       europeNav.querySelectorAll(".europe-tab").forEach(button => {
         const key=button.dataset.europeSection, count=key==="all"?regionGroups.length:regionGroups.filter(g=>g.europeSection===key).length;
         button.textContent=europeSectionNames[key]+" · "+count; button.setAttribute("aria-pressed",String(key===activeEuropeSection));
       });
-      const groups=activeRegion==="europe"&&activeEuropeSection!=="all"?regionGroups.filter(g=>g.europeSection===activeEuropeSection):regionGroups;
+      northAmericaNav.querySelectorAll(".europe-tab").forEach(button => {
+        const key=button.dataset.northamericaSection, count=key==="all"?regionGroups.length:regionGroups.filter(g=>g.northAmericaSection===key).length;
+        button.textContent=northAmericaSectionNames[key]+" · "+count; button.setAttribute("aria-pressed",String(key===activeNorthAmericaSection));
+      });
+
+      northAmericaNav.querySelectorAll(".europe-tab").forEach(button => {
+        const key=button.dataset.northamericaSection, count=key==="all"?regionGroups.length:regionGroups.filter(g=>g.northAmericaSection===key).length;
+        button.textContent=northAmericaSectionNames[key]+" · "+count; button.setAttribute("aria-pressed",String(key===activeNorthAmericaSection));
+      });
+      const groups=activeRegion==="europe"&&activeEuropeSection!=="all"?regionGroups.filter(g=>g.europeSection===activeEuropeSection):activeRegion==="northAmerica"&&activeNorthAmericaSection!=="all"?regionGroups.filter(g=>g.northAmericaSection===activeNorthAmericaSection):regionGroups;
       document.getElementById("story-count").textContent=groups.length?groups.length+" "+(groups.length===1?"verhaal":"verhalen"):"";
       const container=document.getElementById("stories");
       if(!groups.length){container.innerHTML='<div class="empty"><strong>Geen berichten gevonden</strong>De beschikbare feeds hebben op dit moment geen berichten in deze rubriek.</div>';return;}
       container.innerHTML=groups.map(group=>{
         const primary=group.articles[0], sources=[...new Set(group.articles.map(a=>a.source))], political=group.topics.includes("Politiek");
-        const tags='<span class="tag">'+esc(regionNames[group.region])+'</span>'+(group.region==="europe"?'<span class="tag">'+esc(europeSectionNames[group.europeSection]||europeSectionNames.other)+'</span>':"")+(political?'<span class="tag politics">Politiek</span>':"")+(sources.length>1?'<span class="tag multiple">'+sources.length+' bronnen</span>':"");
+        const tags='<span class="tag">'+esc(regionNames[group.region])+'</span>'+(group.region==="europe"?'<span class="tag">'+esc(europeSectionNames[group.europeSection]||europeSectionNames.other)+'</span>':group.region==="northAmerica"?'<span class="tag">'+esc(northAmericaSectionNames[group.northAmericaSection]||"Noord-Amerika")+'</span>':"")+(political?'<span class="tag politics">Politiek</span>':"")+(sources.length>1?'<span class="tag multiple">'+sources.length+' bronnen</span>':"");
         const image=primary.image?'<img class="story-image" src="'+esc(primary.image)+'" alt="'+esc(primary.imageAlt||primary.title)+'" loading="lazy">':"";
         const sourceRows=group.articles.map(a=>'<li><a href="'+esc(a.link)+'" target="_blank" rel="noopener noreferrer">'+esc(a.source)+': '+esc(a.title)+' ↗</a><span>Bron gevestigd in '+esc(a.origin)+' · '+esc(dateLabel(a.published))+'</span></li>').join("");
         const feedSummary=primary.summary?'<p class="summary">'+esc(primary.summary)+'</p>':"";
@@ -558,7 +699,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
       } finally { updating = false; button.disabled = false; button.textContent = "⟳"; }
     }
     document.querySelectorAll(".region-tab").forEach(button => button.addEventListener("click", () => {activeRegion = button.dataset.region; render();}));
-    document.querySelectorAll(".europe-tab").forEach(button => button.addEventListener("click", () => {activeEuropeSection = button.dataset.europeSection; render();}));
+    document.querySelectorAll("#europe-nav .europe-tab").forEach(button => button.addEventListener("click", () => {activeEuropeSection = button.dataset.europeSection; render();}));
+    document.querySelectorAll("#northamerica-nav .europe-tab").forEach(button => button.addEventListener("click", () => {activeNorthAmericaSection = button.dataset.northamericaSection; render();}));
     const readerDialog=document.getElementById("reader"), readerBody=document.getElementById("reader-body"), readerCache=new Map();
     document.querySelector(".reader-close").addEventListener("click",()=>readerDialog.close());
     readerDialog.addEventListener("click",event=>{if(event.target===readerDialog)readerDialog.close();});
@@ -659,7 +801,7 @@ function parseFeed(xml, source) {
     if (!title || !safeHttpUrl(link)) return null;
     const categories = [...block.matchAll(/<category\b([^>]*)>([\s\S]*?)<\/category\s*>/gi)].map(match => stripMarkup(decodeXml(match[2] || match[1])).trim()).filter(Boolean);
     const mediaUrl = block.match(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*\burl=["']([^"']+)["'][^>]*>/i)?.[1] || block.match(/<img\b[^>]*\bsrc=["']([^"']+)["']/i)?.[1] || "";
-    const image = safeHttpUrl(mediaUrl);
+    const image = source.images === false ? "" : safeHttpUrl(mediaUrl);
     const mediaType = block.match(/<(?:media:content|enclosure)\b[^>]*\btype=["']([^"']+)["']/i)?.[1] || "";
     const text = stripMarkup(decodeXml(description));
     const cleanTitle = stripMarkup(decodeXml(title)).trim();
@@ -681,6 +823,7 @@ function parseFeed(xml, source) {
       origin: source.origin,
       region: classifyRegion(`${title} ${summary} ${link}`, source.region),
       europeSection: classifyEuropeSection(`${title} ${summary} ${link}`, source.europeSectionFallback || "other"),
+      northAmericaSection: classifyNorthAmericaSection(`${title} ${summary} ${link}`, source.northAmericaSectionFallback || "other"),
       classificationBasis: /brussels|bruxelles|brussel/i.test(title+" "+summary) ? "Brussel-context + bronrubriek" : "kop, feedomschrijving en bronrubriek",
       topics: classifyTopics(title),
       domain: new URL(safeHttpUrl(link)).hostname.replace(/^www\./, ""),
@@ -749,20 +892,34 @@ function classifyRegion(text, fallback="world") {
  const local=/\b(brussels|bruxelles|brussel)\b/.test(v)&&/\b(mayor|burgemeester|city council|commune|municipal|straat|street|wijk|neighborhood|tram|metro|brussels city|stad brussel)\b/.test(v);
  const eu=/\b(european union|europese unie|european commission|european parliament|european council|eu policy|eu rules|eu law|eu regulation|eu ministers|eu leaders|europese commissie|europees parlement|europese raad)\b/.test(v);
  if(local)return "belgium";
- if(/\b(united states|verenigde staten|u\.?s\.?|usa|american|washington|white house|congress|senate|trump|biden|california|texas|new york|supreme court)\b/.test(v))return "usa";
- if(/\b(israel|gaza|palestine|iran|iraq|sudan|china|taiwan|japan|india|pakistan|afghanistan|kenya|nigeria|ethiopia|africa|asia|australia|new zealand|chile|colombia|haiti|brazil|mexico|canada|fiji|global|worldwide)\b/.test(v)&&!eu)return "world";
- if(eu||/\b(europe|european|eu|europa|france|frankrijk|germany|duitsland|berlin|poland|polen|ukraine|russia|rusland|britain|british|united kingdom|england|scotland|wales|ireland|netherlands|nederland|italy|italie|spain|spanje|sweden|zweden|norway|noorwegen)\b/.test(v))return "europe";
+ if(eu)return "europe";
+ if(/\b(israel|gaza|palestine|west bank|iran|iraq|syria|lebanon|jordan|yemen|saudi arabia|qatar|bahrain|kuwait|oman|united arab emirates|uae|middle east|mideast|persian gulf)\b/.test(v))return "middleEast";
+ if(/\b(canada|canadian|mexico|mexican|united states|verenigde staten|u\.?s\.?|usa|american|washington|white house|congress|senate|trump|biden|california|texas|new york|supreme court|north america)\b/.test(v))return "northAmerica";
+ if(/\b(chile|colombia|peru|peruvian|brazil|brazilian|argentina|argentine|uruguay|paraguay|bolivia|ecuador|venezuela|guyana|suriname|south america|latin america)\b/.test(v))return "southAmerica";
+ if(/\b(china|taiwan|japan|india|pakistan|afghanistan|south korea|north korea|korea|asia|asian|thailand|vietnam|indonesia|philippines|singapore|malaysia|bangladesh|sri lanka|myanmar|nepal|mongolia|cambodia)\b/.test(v))return "asia";
+ if(/\b(europe|european|europa|france|frankrijk|germany|duitsland|berlin|poland|polen|ukraine|russia|rusland|britain|british|united kingdom|england|scotland|wales|ireland|netherlands|nederland|italy|italie|spain|spanje|sweden|zweden|norway|noorwegen)\b/.test(v))return "europe";
  if(/\b(belgium|belgian|belgie|belgisch|flanders|wallonia|antwerp|ghent|vlaanderen)\b/.test(v))return "belgium";
  return fallback;
 }
 
 function classifyEuropeSection(text, fallback="other") {
   const value = stripMarkup(decodeXml(text)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (/\b(european union|europese unie|european commission|european parliament|european council|eu\b|eu-|europese commissie|europees parlement|europese raad)\b/.test(value)) return "eu";
   if (/\b(netherlands|dutch|nederland|nederlands|nederlandse|holland|hague|den haag|amsterdam)\b/.test(value)) return "netherlands";
   if (/\b(germany|german|deutschland|deutsch|deutsche|duitsland|duits|duitse|berlin|bundestag|bundeskanzler|saxony-anhalt|sachsen-anhalt)\b/.test(value)) return "germany";
   if (/\b(united kingdom|great britain|grossbritannien|großbritannien|britain|british|briton|britons|brits|britse|britische|u\.?k\b|england|english|scotland|scottish|wales|welsh|northern ireland|london|westminster|house of commons|tories)\b/.test(value)) return "uk";
-  if (/\b(european union|europese unie|european commission|european parliament|european council|eu\b|eu-|europese commissie|europees parlement|europese raad)\b/.test(value)) return "eu";
-  if (/\b(france|french|frankrijk|frans|franse|italy|italian|italie|italiaans|italiaanse|spain|spanish|spanje|spaans|spaanse|portugal|portuguese|portugees|poland|polish|polen|poolse|ukraine|ukrainian|oekraïne|oekraïens|russia|russian|rusland|russisch|russische|norway|norwegian|noorwegen|zweden|sweden|swedish|finland|finnish|finland|denmark|danish|denemarken|ireland|irish|ierland|austria|austrian|oostenrijk|switzerland|swiss|zwitserland|hungary|hungarian|hongarije|romania|romanian|roemenie|czechia|czech|tsjechie|slovakia|slovak|slowakije|slovenia|slovenian|slovenie|croatia|croatian|kroatie|greece|greek|griekenland|cyprus|malta|estonia|latvia|lithuania|albania|serbia|bosnia|moldova|belarus|luxembourg|luxemburg|iceland|turkey|turkish|turkije)\b/.test(value)) return "other";
+  if (/\b(france|french|frankrijk|frans|franse|paris|elysee|macron)\b/.test(value)) return "france";
+  if (/\b(spain|spanish|espana|espanol|spanje|spaans|madrid|moncloa|sanchez)\b/.test(value)) return "spain";
+  if (/\b(italy|italian|italia|italiano|italie|italiaans|roma|rome|meloni)\b/.test(value)) return "italy";
+  if (/\b(portugal|portuguese|portugees|poland|polish|polen|poolse|ukraine|ukrainian|oekraïne|oekraïens|russia|russian|rusland|russisch|russische|norway|norwegian|noorwegen|zweden|sweden|swedish|finland|finnish|denmark|danish|denemarken|ireland|irish|ierland|austria|austrian|oostenrijk|switzerland|swiss|zwitserland|hungary|hungarian|hongarije|romania|romanian|roemenie|czechia|czech|tsjechie|slovakia|slovak|slowakije|slovenia|slovenian|slovenie|croatia|croatian|kroatie|greece|greek|griekenland|cyprus|malta|estonia|latvia|lithuania|albania|serbia|bosnia|moldova|belarus|luxembourg|luxemburg|iceland|turkey|turkish|turkije)\b/.test(value)) return "other";
+  return fallback;
+}
+
+function classifyNorthAmericaSection(text, fallback="other") {
+  const value = stripMarkup(decodeXml(text)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (/\b(canada|canadian|ottawa|toronto|montreal|vancouver)\b/.test(value)) return "canada";
+  if (/\b(mexico|mexican|mexico city|ciudad de mexico)\b/.test(value)) return "mexico";
+  if (/\b(united states|verenigde staten|u\.?s\.?|usa|american|washington|white house|congress|senate|trump|biden|california|texas|new york|supreme court)\b/.test(value)) return "usa";
   return fallback;
 }
 
@@ -798,9 +955,9 @@ function groupStories(items) {
   }).sort((a,b) => timeValue(b.published) - timeValue(a.published));
   for (const article of sorted) {
     const words = titleWords(article.title);
-    let target = groups.find(group => group.region === article.region && !group.articles.some(a => a.link === article.link) && isRelated(words, group.words));
+    let target = groups.find(group => group.region === article.region && (article.region !== "europe" || group.europeSection === (article.europeSection || "other")) && (article.region !== "northAmerica" || group.northAmericaSection === (article.northAmericaSection || "other")) && !group.articles.some(a => a.link === article.link) && isRelated(words, group.words));
     if (!target) {
-      target = {region:article.region, europeSection:article.europeSection || "other", articles:[], words, topics:[]}; groups.push(target);
+      target = {region:article.region, europeSection:article.europeSection || "other", northAmericaSection:article.northAmericaSection || "other", articles:[], words, topics:[]}; groups.push(target);
     }
     target.articles.push(article);
     target.topics = [...new Set([...target.topics, ...article.topics])];
@@ -808,6 +965,7 @@ function groupStories(items) {
   for (const group of groups) {
     group.articles.sort((a,b) => timeValue(b.published)-timeValue(a.published));
     if (group.region === "europe") group.europeSection = mostCommonEuropeSection(group.articles);
+    if (group.region === "northAmerica") group.northAmericaSection = mostCommonNorthAmericaSection(group.articles);
   }
   groups.sort((a,b) => distinctSources(b)-distinctSources(a) || politScore(b)-politScore(a) || timeValue(b.articles[0]?.published)-timeValue(a.articles[0]?.published));
   return groups;
@@ -832,7 +990,13 @@ function mostCommonEuropeSection(articles) {
     const section = article.europeSection || "other";
     counts.set(section, (counts.get(section) || 0) + 1);
   }
-  const order = ["netherlands", "germany", "uk", "eu", "other"];
+  const order = ["eu", "netherlands", "germany", "uk", "france", "spain", "italy", "other"];
+  return [...counts].sort((a,b) => b[1]-a[1] || order.indexOf(a[0])-order.indexOf(b[0]))[0]?.[0] || "other";
+}
+function mostCommonNorthAmericaSection(articles) {
+  const counts = new Map();
+  for (const article of articles) { const section = article.northAmericaSection || "other"; counts.set(section, (counts.get(section) || 0) + 1); }
+  const order = ["canada", "usa", "mexico", "other"];
   return [...counts].sort((a,b) => b[1]-a[1] || order.indexOf(a[0])-order.indexOf(b[0]))[0]?.[0] || "other";
 }
 function politScore(group) { return group.topics.includes("Politiek") ? 1 : 0; }
