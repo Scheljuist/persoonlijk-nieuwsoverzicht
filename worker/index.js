@@ -950,7 +950,7 @@ function classifyRegion(text, fallback="world") {
  if(local)return "belgium";
  if(eu)return "europe";
  if(/\b(israel\w*|israele\w*|israeli\w*|netanyahu|eisenkot|gaza|palestin\w*|west bank|hamas|hezbollah|iran\w*|iraq\w*|syria\w*|lebanon\w*|jordan|yemen|saudi arabia|qatar|bahrain|kuwait|oman|united arab emirates|uae|emirati|emirates|middle east|mideast|persian gulf)\b/.test(v))return "middleEast";
- if(/\b(canada|canadian|canadien\w*|mexico|mexican|mexicana|mexicano\w*|united states|estados unidos|etats unis|verenigde staten|u\.?s\.?|usa|white house|congress|senate|california|texas|new york|supreme court|north america)\b/.test(v))return "northAmerica";
+ if(/\b(canada|canadian|canadien\w*|mexico|mexican|mexicana|mexicano\w*|united states|estados unidos|etats unis|verenigde staten|vs|u\.?s\.?|usa|white house|congress|senate|california|texas|new york|supreme court|north america)\b/.test(v))return "northAmerica";
  if(/\b(chile|colombia|peru|peruvian|brazil|brazilian|argentina|argentine|uruguay|paraguay|bolivia|ecuador|venezuela|guyana|suriname|south america|latin america)\b/.test(v))return "southAmerica";
  if(/\b(china|taiwan|japan|india|pakistan|afghanistan|south korea|north korea|korea|asia|asian|thailand|vietnam|indonesia|philippines|singapore|malaysia|bangladesh|sri lanka|myanmar|nepal|mongolia|cambodia)\b/.test(v))return "asia";
  if(/\b(africa|african|afrique|africain|africains|south africa|south african|kenya|kenyan|nigeria|nigerian|ghana|uganda|tanzania|ethiopia|ethiopian|senegal|rwanda|somalia|sudan|congo|zimbabwe|zambia|namibia|botswana|mozambique|angola|cameroon|ivory coast|cote d ivoire|mali|niger|burkina faso|libya|algeria|morocco|tunisia|african union)\b/.test(v))return "africa";
