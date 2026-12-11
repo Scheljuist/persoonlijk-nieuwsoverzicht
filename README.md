@@ -24,7 +24,7 @@ De regio gaat over het onderwerp van een artikel; de vestigingsplaats van de red
 
 Netlify bouwt de publieke websitebestanden en voert `netlify/functions/news.mjs` uit voor het ophalen van feeds. Zet de Netlify-projectzichtbaarheid op **Private**. De gratis zichtbaarheid is volgens Netlify alleen toegankelijk voor de eigenaar van het team. Het GitHub-project bevat alleen broncode; zet daar nooit wachtwoorden, API-geheimen of privéberichten in.
 
-Supabase wordt in deze eerste proef niet gebruikt. Er zijn geen gebruikersvoorkeuren, bladwijzers of historische nieuwsdata die een database nodig hebben. Dat houdt het onderhoud en de kans op gratis-limietproblemen kleiner.
+De nieuwsfeed en automatische indeling blijven onafhankelijk van Supabase. Alleen de persoonlijke regiocorrecties gebruiken Supabase als duurzame opslag.
 
 ## Lokaal bouwen en controleren
 
@@ -50,3 +50,27 @@ De lokale tests controleren de RSS-parser, regioherkenning, groepering en PWA-be
 - [POLITICO Europe voorwaarden](https://www.politico.eu/terms-conditions/)
 - [CNN voorwaarden](https://www.cnn.com/terms)
 - [Netlify project visibility](https://docs.netlify.com/manage/security/secure-access-to-sites/project-visibility/)
+
+
+## Handmatige regiocorrecties met Supabase
+
+De beheerweergave is bereikbaar via **Indelen** in de bovenste navigatie. Ze gebruikt alleen een Supabase publishable key en een aangemelde Supabase Auth-gebruiker. Er staat geen geheime sleutel in de browsercode. De feed zelf blijft werken wanneer Supabase niet bereikbaar is of nog niet is ingesteld.
+
+### Eenmalige projectinstelling
+
+1. Open **Supabase → SQL Editor** en voer het bestand `supabase/migrations/202612110001_region_corrections.sql` uit. De tabel bewaart per artikel de genormaliseerde URL, titel, bron, datum, korte feedtekst, regiolabels en eigenaar. De volledige artikeltekst wordt niet opgeslagen.
+2. Maak in **Project Settings → API Keys** een publishable key aan en zet die als `SUPABASE_PUBLISHABLE_KEY` in de clientinstellingen bovenaan `worker/index.js`. De project-URL staat daar al ingevuld. De publishable key mag in de browser staan; RLS is de beveiligingslaag.
+3. Maak één Auth-gebruiker aan voor de beheerder en schakel publieke registratie uit via **Authentication → Settings → User Signups**. Gebruik daarna alleen aanmelden in de beheerweergave. Supabase-login is los van je Netlify-login.
+4. Publiceer eerst alleen de Netlify Deploy Preview en controleer aanmelden, indelen, verversen, exporteren en herstellen voordat je live publicatie overweegt.
+
+### Gedrag en herstel
+
+- Elke correctie overschrijft automatisch voorspelde regio’s voor dat artikel. Meerdere regiolabels zijn toegestaan; een lege keuze bewaart het artikel expliciet als onzeker.
+- De artikel-URL zonder `www`, querystring of fragment is de unieke sleutel. De bron blijft metadata en bepaalt de regio niet.
+- **Herstel automatische indeling** verwijdert alleen de correctie voor dat artikel. De export bevat de opgeslagen correcties als JSON en kan later opnieuw worden geïmporteerd.
+- RLS is ingeschakeld; een gebruiker kan alleen correcties lezen en wijzigen waarvan diezelfde gebruiker eigenaar is.
+- De correctiegegevens staan in Supabase en blijven bestaan bij nieuwe websitepublicaties en op andere apparaten na aanmelden. Browsercache is geen opslagbron voor correcties.
+- Zet publieke registratie uit zodat alleen de door jou aangemaakte beheeraccount correcties kan opslaan. Deel geen databasewachtwoord of Supabase secret key.
+- Als Supabase niet beschikbaar is, worden automatisch geclassificeerde artikelen getoond; één ontbrekende correctie kan de feed niet blokkeren.
+
+De huidige versie van de Supabase-UI kan nog eenmalige handmatige setup nodig hebben: een publiceerbare sleutel koppelen en een beheeraccount aanmaken. Voer de SQL-migratie alleen in het Supabase-project `scheljuist-news-regions` uit.

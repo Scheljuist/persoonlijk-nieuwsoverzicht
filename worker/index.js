@@ -626,15 +626,49 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
  .story h3 .reader-trigger{background:transparent}
 }
 
+
+    .admin-link,.admin-close,.admin-toolbar button,.admin-toolbar .admin-import,.admin-card button,.admin-login button{border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 11px;color:var(--ink);font-weight:650;cursor:pointer}
+    .admin-link{color:var(--green)}
+    .admin-panel{margin:18px 0;padding:20px;border:1px solid var(--line);border-radius:16px;background:#fff}
+    .admin-panel[hidden],.admin-tools[hidden]{display:none}
+    .admin-intro,.admin-status{font-size:13px;color:var(--muted)}
+    .admin-login{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+    .admin-login label,.admin-toolbar>label:first-child{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+    .admin-login input,.admin-toolbar input[type=search]{border:1px solid var(--line);border-radius:7px;padding:8px 10px;font:inherit}
+    .admin-toolbar{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:14px 0}
+    .admin-check{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
+    .admin-import{display:inline-flex!important;align-items:center;gap:6px;font-size:12px!important}
+    .admin-import input{max-width:180px}
+    .admin-card{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:14px}
+    .admin-card h3{margin:0 0 4px;font-size:16px;line-height:1.35}
+    .admin-meta,.admin-excerpt{margin:3px 0 9px;color:var(--muted);font-size:12px}
+    .admin-excerpt{font-size:13px}
+    .admin-options{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 0}
+    .admin-options label{display:flex;align-items:center;gap:5px;font-size:12px}
+    .admin-card-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .admin-card .admin-save{background:var(--green);color:#fff;border-color:var(--green)}
+    .admin-empty{padding:18px;color:var(--muted);border:1px dashed var(--line);border-radius:10px}
+    @media(max-width:700px){.admin-toolbar{align-items:stretch}.admin-toolbar>*{max-width:100%}.admin-login{display:grid}.admin-login label{width:100%}.admin-login input{width:100%}}
+
   </style>
 </head>
 <body>
   <main class="shell">
     <header class="masthead">
       <div class="brand"><img class="brand-logo" src="/brand.svg" alt="Scheljuist Media Inc"><h1 class="visually-hidden">Scheljuist Media Inc</h1></div>
-      <nav class="top-nav" aria-label="Hoofdnavigatie"><a href="#news-section" aria-current="page">Nieuws</a><a href="#sources">Bronnen</a></nav>
+      <nav class="top-nav" aria-label="Hoofdnavigatie"><a href="#news-section" aria-current="page">Nieuws</a><a href="#sources">Bronnen</a><button type="button" class="admin-link" id="admin-toggle" aria-expanded="false">Indelen</button></nav>
       <div class="header-actions"><div class="update-box"><button class="refresh" id="refresh" type="button" aria-label="Ververs nieuws">⟳</button><div class="update-time" id="updated">Nog niet bijgewerkt<strong>—</strong></div></div><div class="private-note"><span class="lock" aria-hidden="true"></span>Privé</div></div>
     </header>
+    <section class="admin-panel" id="admin-panel" hidden aria-labelledby="admin-title">
+      <div class="section-heading"><h2 id="admin-title">Artikelen indelen</h2><button class="admin-close" id="admin-close" type="button">Sluiten</button></div>
+      <p class="admin-intro">Je correcties worden in Supabase bewaard en gelden op al je apparaten wanneer je met hetzelfde account inlogt. De nieuwsfeed blijft werken als deze beheerfunctie niet beschikbaar is.</p>
+      <p class="admin-status" id="admin-status" role="status">Meld je aan om je correcties te laden.</p>
+      <form class="admin-login" id="admin-login"><label>E-mailadres <input name="email" type="email" autocomplete="username" required></label><label>Wachtwoord <input name="password" type="password" autocomplete="current-password" required></label><button type="submit">Aanmelden</button></form>
+      <div class="admin-tools" id="admin-tools" hidden>
+        <div class="admin-toolbar"><label>Zoeken <input id="admin-search" type="search" placeholder="Titel, bron of artikeltekst"></label><label class="admin-check"><input id="admin-show-all" type="checkbox"> Toon ook automatisch ingedeelde artikelen</label><button type="button" id="admin-export">Exporteer correcties</button><label class="admin-import">Herstel uit JSON<input id="admin-import-file" type="file" accept="application/json,.json"></label><button type="button" id="admin-logout">Afmelden</button></div>
+        <div id="admin-queue" class="admin-queue"></div>
+      </div>
+    </section>
     <nav class="region-nav" aria-label="Nieuwsregio">
       <button class="region-tab" data-region="all" aria-selected="true">Alle nieuws</button>
       <button class="region-tab" data-region="belgium" aria-selected="false">België</button>
@@ -768,6 +802,154 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
     function updateSourceHealth(sources) {
       document.querySelector(".source-health").innerHTML = sources.map(s => '<li><span class="health-dot' + (s.ok ? "" : " off") + '"></span><span>' + esc(s.name) + '</span><span class="health-state">' + (s.ok ? s.items + " berichten" : "tijdelijk niet beschikbaar") + '</span></li>').join("");
     }
+
+    // Supabase public client settings. Publishable keys are intended for browser use;
+    // database access is still restricted by the SQL Row Level Security policies.
+    const SUPABASE_URL = "https://lifcgtqevmblfnnwzveg.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "";
+    let regionSession = null;
+    let regionCorrections = new Map();
+    const allowedRegions = Object.keys(regionNames).filter(key => !["all","unclassified"].includes(key));
+    function canonicalArticleUrl(value) {
+      try { const u=new URL(value); u.hostname=u.hostname.replace(/^www\./i,""); u.hash=""; u.search=""; return u.href.replace(/\/$/,""); }
+      catch { return ""; }
+    }
+    function setAdminStatus(message,error=false) {
+      const el=document.getElementById("admin-status");
+      el.textContent=message;
+      el.style.color=error?"#a83b31":"";
+    }
+    async function supabaseRequest(path,options={}) {
+      if(!SUPABASE_PUBLISHABLE_KEY) throw new Error("De publieke Supabase-sleutel is nog niet ingesteld.");
+      const token=options.auth===false?SUPABASE_PUBLISHABLE_KEY:(regionSession?.access_token||"");
+      if(options.auth!==false&&!token) throw new Error("Meld je eerst aan.");
+      const {auth,...rest}=options;
+      const response=await fetch(SUPABASE_URL+path,{...rest,headers:{"apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+token,"Content-Type":"application/json",...(rest.headers||{})}});
+      const data=await response.json().catch(()=>null);
+      if(!response.ok) throw new Error(data?.msg||data?.message||data?.error_description||"Supabase kon het verzoek niet verwerken.");
+      return data;
+    }
+    function uniqueArticles(groups) {
+      const found=new Map();
+      for(const group of (Array.isArray(groups)?groups:[])) for(const article of (group.articles||[])) {
+        const key=canonicalArticleUrl(article.link);
+        if(key&&!found.has(key)) found.set(key,article);
+      }
+      return [...found.entries()];
+    }
+    function applyRegionCorrections(data) {
+      for(const group of (data?.groups||[])) {
+        for(const article of (group.articles||[])) {
+          if(!Array.isArray(article._autoRegions)) {
+            article._autoRegions=Array.isArray(article.regions)?[...article.regions]:(article.region?[article.region]:[]);
+            article._autoUncertain=Boolean(article.uncertain);
+            article._autoBasis=article.classificationBasis||"";
+          }
+          article.regions=[...article._autoRegions];
+          article.region=article.regions[0]||"";
+          article.uncertain=article._autoUncertain;
+          article.classificationBasis=article._autoBasis;
+          const correction=regionCorrections.get(canonicalArticleUrl(article.link));
+          if(correction) {
+            article.regions=[...correction.regions];
+            article.region=article.regions[0]||"";
+            article.uncertain=!article.regions.length;
+            article.classificationBasis="Handmatig ingedeeld";
+          }
+        }
+        group.regions=[...new Set((group.articles||[]).flatMap(article=>Array.isArray(article.regions)?article.regions:(article.region?[article.region]:[])))];
+        group.region=group.regions[0]||"";
+        group.uncertain=(group.articles||[]).some(article=>article.uncertain||!(article.regions||[]).length);
+      }
+      return data;
+    }
+    async function loadRegionCorrections() {
+      const rows=await supabaseRequest("/rest/v1/region_corrections?select=canonical_url,title,source,published_at,excerpt,regions&order=updated_at.desc");
+      regionCorrections=new Map(rows.map(row=>[row.canonical_url,{...row,regions:Array.isArray(row.regions)?row.regions:[]}]));
+      if(latest) { applyRegionCorrections(latest); renderSafely(); }
+      renderAdminQueue();
+    }
+    function renderAdminQueue() {
+      const queue=document.getElementById("admin-queue");
+      if(!queue||!latest)return;
+      const query=(document.getElementById("admin-search")?.value||"").toLocaleLowerCase();
+      const showAll=Boolean(document.getElementById("admin-show-all")?.checked);
+      const articles=uniqueArticles(latest.groups).filter(([url,a])=>{
+        const manual=regionCorrections.has(url), regions=Array.isArray(a.regions)?a.regions:(a.region?[a.region]:[]);
+        const uncertain=Boolean(a.uncertain||!regions.length);
+        return (showAll||uncertain||manual)&&(!query||[a.title,a.source,a.summary].join(" ").toLocaleLowerCase().includes(query));
+      });
+      if(!articles.length) { queue.innerHTML='<div class="admin-empty">Geen artikelen voor deze weergave. Probeer verversen of toon ook automatisch ingedeelde artikelen.</div>';return; }
+      queue.innerHTML=articles.map(([url,a])=>{
+        const saved=regionCorrections.get(url), selected=saved?saved.regions:(a.regions|| (a.region?[a.region]:[]));
+        const tags=allowedRegions.map(region=>'<label><input type="checkbox" data-region-choice="'+region+'" '+(selected.includes(region)?"checked":"")+'> '+esc(regionNames[region])+'</label>').join("");
+        return '<article class="admin-card" data-article-key="'+esc(url)+'"><h3><a href="'+esc(a.link)+'" target="_blank" rel="noopener noreferrer">'+esc(a.title)+'</a></h3><p class="admin-meta">'+esc(a.source||"Onbekende bron")+' · bron gevestigd in '+esc(a.origin||"onbekend")+' · '+esc(dateLabel(a.published))+'</p>'+(a.summary?'<p class="admin-excerpt">'+esc(a.summary)+'</p>':'<p class="admin-excerpt">Geen extra artikeltekst beschikbaar in de feed.</p>')+'<div class="admin-options">'+tags+'</div><div class="admin-card-actions"><button class="admin-save" type="button" data-action="save">Bewaar indeling</button>'+(saved?'<button type="button" data-action="undo">Herstel automatische indeling</button>':'')+'</div></article>';
+      }).join("");
+    }
+    async function saveCorrection(article,regions) {
+      if(!regionSession) throw new Error("Meld je eerst aan.");
+      const row={canonical_url:canonicalArticleUrl(article.link),title:article.title||"",source:article.source||"",published_at:article.published||null,excerpt:article.summary||"",regions};
+      if(!row.canonical_url) throw new Error("Deze artikelkoppeling kan niet worden opgeslagen.");
+      await supabaseRequest("/rest/v1/region_corrections?on_conflict=canonical_url",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(row)});
+      regionCorrections.set(row.canonical_url,row);
+      if(latest) { applyRegionCorrections(latest); renderSafely(); }
+      renderAdminQueue();
+    }
+    document.getElementById("admin-toggle").addEventListener("click",()=>{
+      const panel=document.getElementById("admin-panel"),open=panel.hidden;
+      panel.hidden=!open;document.getElementById("admin-toggle").setAttribute("aria-expanded",String(open));
+      if(open) panel.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    document.getElementById("admin-close").addEventListener("click",()=>{document.getElementById("admin-panel").hidden=true;document.getElementById("admin-toggle").setAttribute("aria-expanded","false");});
+    document.getElementById("admin-login").addEventListener("submit",async event=>{
+      event.preventDefault();
+      if(!SUPABASE_PUBLISHABLE_KEY){setAdminStatus("Supabase-project is gemaakt, maar de publieke projectsleutel moet nog aan de site worden gekoppeld.",true);return;}
+      const form=new FormData(event.currentTarget);
+      setAdminStatus("Aanmelden…");
+      try {
+        regionSession=await supabaseRequest("/auth/v1/token?grant_type=password",{method:"POST",auth:false,body:JSON.stringify({email:form.get("email"),password:form.get("password")})});
+        event.currentTarget.reset();
+        document.getElementById("admin-login").hidden=true;
+        document.getElementById("admin-tools").hidden=false;
+        await loadRegionCorrections();
+        setAdminStatus("Aangemeld. Je correcties zijn geladen.");
+      } catch(error) { regionSession=null;setAdminStatus(error.message||"Aanmelden is niet gelukt.",true); }
+    });
+    document.getElementById("admin-logout").addEventListener("click",()=>{regionSession=null;regionCorrections=new Map();document.getElementById("admin-login").hidden=false;document.getElementById("admin-tools").hidden=true;if(latest)renderSafely();setAdminStatus("Afgemeld. Automatische indeling wordt getoond.");});
+    document.getElementById("admin-search").addEventListener("input",renderAdminQueue);
+    document.getElementById("admin-show-all").addEventListener("change",renderAdminQueue);
+    document.getElementById("admin-queue").addEventListener("click",async event=>{
+      const button=event.target.closest("button[data-action]");if(!button)return;
+      const card=button.closest(".admin-card"),key=card?.dataset.articleKey,article=uniqueArticles(latest?.groups).find(([url])=>url===key)?.[1];
+      if(!article)return;
+      try {
+        if(button.dataset.action==="save") {
+          const regions=[...card.querySelectorAll("input[data-region-choice]:checked")].map(input=>input.dataset.regionChoice);
+          await saveCorrection(article,regions);
+          setAdminStatus(regions.length?"Handmatige indeling bewaard en toegepast.":"Lege indeling bewaard; het artikel blijft zichtbaar als ‘Nog niet ingedeeld’.");
+        } else if(button.dataset.action==="undo") {
+          await supabaseRequest("/rest/v1/region_corrections?canonical_url=eq."+encodeURIComponent(key),{method:"DELETE"});
+          regionCorrections.delete(key);if(latest){applyRegionCorrections(latest);renderSafely();}renderAdminQueue();setAdminStatus("Handmatige keuze verwijderd; de automatische indeling is hersteld.");
+        }
+      } catch(error) { setAdminStatus(error.message||"Opslaan is niet gelukt.",true); }
+    });
+    document.getElementById("admin-export").addEventListener("click",()=>{
+      const payload={schemaVersion:1,exportedAt:new Date().toISOString(),corrections:[...regionCorrections.values()]};
+      const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),link=document.createElement("a");
+      link.href=URL.createObjectURL(blob);link.download="scheljuist-regiocorrecties.json";link.click();URL.revokeObjectURL(link.href);
+    });
+    document.getElementById("admin-import-file").addEventListener("change",async event=>{
+      const file=event.target.files?.[0];if(!file)return;
+      try {
+        const parsed=JSON.parse(await file.text()),rows=Array.isArray(parsed)?parsed:parsed.corrections;
+        if(!Array.isArray(rows))throw new Error("Dit JSON-bestand bevat geen correctielijst.");
+        const clean=rows.map(row=>({canonical_url:canonicalArticleUrl(row.canonical_url),title:String(row.title||""),source:String(row.source||""),published_at:row.published_at||null,excerpt:String(row.excerpt||""),regions:(Array.isArray(row.regions)?row.regions:[]).filter(region=>allowedRegions.includes(region))})).filter(row=>row.canonical_url);
+        if(clean.length) await supabaseRequest("/rest/v1/region_corrections?on_conflict=canonical_url",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(clean)});
+        await loadRegionCorrections();setAdminStatus(clean.length+" correcties hersteld uit bestand.");
+      } catch(error) { setAdminStatus(error.message||"Herstellen is niet gelukt.",true); }
+      event.target.value="";
+    });
+
     async function refreshNews() {
       if (updating) return;
       updating = true;
@@ -785,10 +967,12 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
           setStatus("Vernieuwen lukte tijdelijk niet; eerder opgehaalde artikelen blijven staan.", "warning");
           return;
         }
+        applyRegionCorrections(incoming);
         latest = incoming;
         try { sessionStorage.setItem("scheljuist-news-v2", JSON.stringify(incoming)); } catch {}
         const rendered = renderSafely();
         updateSourceHealth(latest.sources);
+        if (!document.getElementById("admin-tools").hidden) renderAdminQueue();
         const failed = latest.sources.filter(source => !source.ok);
         if (latest.updatedAt) {
           const checked = new Date(latest.updatedAt);
