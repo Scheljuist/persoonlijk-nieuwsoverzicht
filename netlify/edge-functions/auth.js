@@ -1,6 +1,6 @@
 const COOKIE_NAME = "scheljuist_session";
 const SESSION_SECONDS = 14 * 24 * 60 * 60;
-export const config = { path: "/*" };
+export const config = { path: ["/", "/*"], rateLimit: { windowLimit: 120, windowSize: 60, aggregateBy: ["ip", "domain"] } };
 const encoder = new TextEncoder();
 
 function secret(name) { try { return Netlify.env.get(name) || ""; } catch { return ""; } }
@@ -114,6 +114,9 @@ export default async function auth(request, context) {
     let html = await upstream.text();
     const logout = '<script>(()=>{const h=document.querySelector(".masthead");if(!h)return;const a=document.createElement("a");a.href="/__auth/logout";a.textContent="Afmelden";a.setAttribute("aria-label","Afmelden");a.style.cssText="align-self:center;margin-left:12px;padding:7px 10px;border:1px solid #647b9b;border-radius:9px;color:#fff;text-decoration:none;font:600 13px system-ui";h.appendChild(a)})();</script>';
     html = html.replace("</body>", logout + "</body>");
+    headers.delete("content-length");
+    headers.delete("content-encoding");
+    headers.delete("etag");
     return new Response(html, {status:upstream.status, statusText:upstream.statusText, headers});
   }
   return new Response(upstream.body, {status:upstream.status, statusText:upstream.statusText, headers});
