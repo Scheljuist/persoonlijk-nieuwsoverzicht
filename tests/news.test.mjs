@@ -77,7 +77,7 @@ test("region uses story geography before the publisher feed fallback", () => {
   assert.equal(classifyRegion("In de VS veroorzaakt AI-assistent Muse hinder", "world"), "northAmerica");
   assert.equal(classifyRegion("FBI-directeur bracht in het geheim bezoek aan Moskou", "world"), "europe");
   assert.equal(classifyRegion("Duitse deelstaat Saksen-Anhalt", "world"), "europe");
-  assert.equal(classifyRegion("Weaponisation of hunger in Sudan war is an affront to humanity, says UK minister", "world"), "world");
+  assert.equal(classifyRegion("Weaponisation of hunger in Sudan war is an affront to humanity, says UK minister", "world"), "africa");
   assert.equal(classifyRegion("Duitsland krijgt nieuwe donorwet", "world"), "europe");
   assert.equal(classifyRegion("Nieuws uit het buitenland", "belgium"), "world");
   assert.equal(classifyRegion("Aid convoy reaches remote town", "world"), "world");
