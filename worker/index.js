@@ -947,8 +947,10 @@ function safeHttpUrl(value) {
 
 function classifyRegion(text, fallback="world") {
  const v=stripMarkup(decodeXml(text)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
- const local=/\b(brussels|bruxelles|brussel)\b/.test(v)&&/\b(mayor|burgemeester|city council|commune|municipal|straat|street|wijk|neighborhood|tram|metro|brussels city|stad brussel)\b/.test(v);
+ const localInstitution=/\b(mayor|burgemeester|city council|commune|municipal|gemeenteraad|city of brussels|brussels city|stad brussel)\b/.test(v);
+ const local=/\b(brussels|bruxelles|brussel)\b/.test(v)&&/\b(mayor|burgemeester|city council|commune|municipal|straat|street|wijk|neighborhood|tram|metro|brussels city|stad brussel|gemeenteraad)\b/.test(v);
  const eu=/\b(european union|europese unie|european commission|european parliament|european council|eu policy|eu rules|eu law|eu regulation|eu ministers|eu leaders|europese commissie|europees parlement|europese raad)\b/.test(v);
+ if(eu&&!localInstitution)return "europe";
  if(local)return "belgium";
  if(eu)return "europe";
  if(/\b(israel\w*|israele\w*|israeli\w*|netanyahu|eisenkot|gaza|palestin\w*|west bank|hamas|hezbollah|iran\w*|iraq\w*|syria\w*|lebanon\w*|jordan|yemen|saudi arabia|qatar|bahrain|kuwait|oman|united arab emirates|uae|emirati|emirates|middle east|mideast|persian gulf)\b/.test(v))return "middleEast";
