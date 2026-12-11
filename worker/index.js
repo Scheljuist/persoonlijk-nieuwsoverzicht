@@ -683,6 +683,14 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
   </main>
   <dialog id="reader" aria-label="Artikel lezen"><div class="reader-head"><strong>Scheljuist Media Inc · artikel</strong><button class="reader-close" type="button" aria-label="Sluiten">×</button></div><div id="reader-body" class="reader-content"><p>Artikel wordt geladen…</p></div></dialog>
   <script>
+    function groupsForRegion(groups, region) {
+      const safeGroups = Array.isArray(groups) ? groups : [];
+      if (region === "all") return safeGroups;
+      return safeGroups.filter(group => {
+        const regions = Array.isArray(group.regions) ? group.regions : (group.region ? [group.region] : []);
+        return region === "unclassified" ? Boolean(group.uncertain || !regions.length) : regions.includes(region);
+      });
+    }
     const regionNames = {all:"Alle nieuws", belgium: "België", europe: "Europa", northAmerica: "Noord-Amerika", asia: "Azië", southAmerica: "Zuid-Amerika", middleEast: "Midden-Oosten", africa: "Afrika", oceania: "Oceanië", world: "Wereld", unclassified: "Nog niet ingedeeld"};
     const europeSectionNames = {all:"Alle Europa", netherlands:"Nederland", germany:"Duitsland", uk:"Verenigd Koninkrijk", france:"Frankrijk", spain:"Spanje", italy:"Italië", eu:"Europese Unie", other:"Andere Europese landen"};
     const northAmericaSectionNames = {all:"Alle Noord-Amerika", canada:"Canada", usa:"Verenigde Staten", mexico:"Mexico"};
