@@ -505,7 +505,8 @@ const PAGE = `<!doctype html>
     .reader-close { width:40px; height:40px; color:#29465e; background:#f5f7f9; }
     .reader-content { max-width:790px; margin:0 auto; padding:clamp(24px,5vw,58px); }
     .reader-content h2 { color:#14283d; font-size:clamp(30px,5.4vw,46px); letter-spacing:-.025em; }
-    .reader-byline { color:#5d7082; line-height:1.65; }\n    .reader-disclosure { margin:10px 0 16px; color:#65778a; font-size:13px; line-height:1.5; }
+    .reader-byline { color:#5d7082; line-height:1.65; }
+    .reader-disclosure { margin:10px 0 16px; color:#65778a; font-size:13px; line-height:1.5; }
     .reader-original { color:#a94737; border-bottom:1px solid #ecc4ba; padding-bottom:2px; }
     .reader-photo { max-height:70vh; object-fit:contain; }
     .reader-credit { color:#738292; }
