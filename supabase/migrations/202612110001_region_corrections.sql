@@ -29,7 +29,12 @@ create or replace function public.touch_region_corrections_updated_at()
 returns trigger
 language plpgsql
 set search_path = ''
-as 'begin new.updated_at = now(); return new; end';
+as $function$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$function$;
 
 drop trigger if exists region_corrections_updated_at on public.region_corrections;
 create trigger region_corrections_updated_at
@@ -37,22 +42,27 @@ create trigger region_corrections_updated_at
   for each row execute function public.touch_region_corrections_updated_at();
 
 drop policy if exists "Read own region corrections" on public.region_corrections;
+drop policy if exists "Insert own region corrections" on public.region_corrections;
+drop policy if exists "Update own region corrections" on public.region_corrections;
+drop policy if exists "Delete own region corrections" on public.region_corrections;
+drop policy if exists region_corrections_select_own on public.region_corrections;
+drop policy if exists region_corrections_insert_own on public.region_corrections;
+drop policy if exists region_corrections_update_own on public.region_corrections;
+drop policy if exists region_corrections_delete_own on public.region_corrections;
+
 create policy "Read own region corrections"
   on public.region_corrections for select to authenticated
-  using (auth.uid() = owner_id);
+  using ((select auth.uid()) = owner_id);
 
-drop policy if exists "Insert own region corrections" on public.region_corrections;
 create policy "Insert own region corrections"
   on public.region_corrections for insert to authenticated
-  with check (auth.uid() = owner_id);
+  with check ((select auth.uid()) = owner_id);
 
-drop policy if exists "Update own region corrections" on public.region_corrections;
 create policy "Update own region corrections"
   on public.region_corrections for update to authenticated
-  using (auth.uid() = owner_id)
-  with check (auth.uid() = owner_id);
+  using ((select auth.uid()) = owner_id)
+  with check ((select auth.uid()) = owner_id);
 
-drop policy if exists "Delete own region corrections" on public.region_corrections;
 create policy "Delete own region corrections"
   on public.region_corrections for delete to authenticated
-  using (auth.uid() = owner_id);
+  using ((select auth.uid()) = owner_id);
