@@ -24,6 +24,12 @@ De regio gaat over het onderwerp van een artikel; de vestigingsplaats van de red
 
 Netlify bouwt de publieke websitebestanden en voert `netlify/functions/news.mjs` uit voor het ophalen van feeds. Zet de Netlify-projectzichtbaarheid op **Private**. De gratis zichtbaarheid is volgens Netlify alleen toegankelijk voor de eigenaar van het team. Het GitHub-project bevat alleen broncode; zet daar nooit wachtwoorden, API-geheimen of privéberichten in.
 
+### Eigen gebruikersnaam en wachtwoord (werkbranch)
+
+De persoonlijke login is in deze werkbranch voorbereid met een Netlify Edge Function. Voeg in Netlify onder **Manage → Keys and secrets** de volgende geheime waarden toe: `SITE_LOGIN_USERNAME`, `SITE_LOGIN_PASSWORD` en `SITE_LOGIN_SECRET` (minstens 32 tekens). Markeer ze als geheim en stel ze in voor de live-app én previews. Deel de waarden niet in GitHub of andere openbare code.
+
+Netlify gebruikt de waarden die aanwezig waren toen een deploy werd gemaakt. Na het toevoegen of wijzigen van deze variabelen moet de preview opnieuw worden gedeployed. De login is pas actief op productie nadat deze werkbranch is goedgekeurd en gepubliceerd; de huidige Netlify Team Protection blijft tot die tijd van kracht.
+
 Supabase wordt in deze eerste proef niet gebruikt. Er zijn geen gebruikersvoorkeuren, bladwijzers of historische nieuwsdata die een database nodig hebben. Dat houdt het onderhoud en de kans op gratis-limietproblemen kleiner.
 
 ## Lokaal bouwen en controleren
