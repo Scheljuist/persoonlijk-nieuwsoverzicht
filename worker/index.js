@@ -671,7 +671,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
       <aside class="side">
         
         <section class="side-card" id="sources"><h2>Bronnenstatus</h2><ul class="source-health" id="sources"><li>De feedstatus verschijnt na de eerste update.</li></ul></section>
-        <section class="side-card"><h2>Uitgeverswebsites</h2><p>Open een uitgever om het volledige artikel en de context te lezen.</p><ul class="source-links" style="margin-top:10px"><li><a href="https://www.euronews.com/" target="_blank" rel="noopener noreferrer">Euronews</a></li><li><a href="https://www.politico.eu/" target="_blank" rel="noopener noreferrer">POLITICO Europe</a></li><li><a href="https://www.politico.com/" target="_blank" rel="noopener noreferrer">POLITICO US</a></li><li><a href="https://edition.cnn.com/" target="_blank" rel="noopener noreferrer">CNN · momenteel alleen als link</a></li><li><a href="https://www.vrt.be/vrtnws/nl/" target="_blank" rel="noopener noreferrer">VRT NWS</a></li></ul><p style="margin-top:9px">De koppen, publicatietijden en links van Euronews, POLITICO en VRT komen uit de RSS-feeds. CNN heeft momenteel geen actuele officiële RSS-feed die nieuwsberichten aanlevert.</p></section>
+        <section class="side-card"><h2>Uitgeverswebsites</h2><p>Open een uitgever om het volledige artikel en de context te lezen.</p><ul class="source-links" style="margin-top:10px"><li><a href="https://www.euronews.com/" target="_blank" rel="noopener noreferrer">Euronews</a></li><li><a href="https://www.politico.eu/" target="_blank" rel="noopener noreferrer">POLITICO Europe</a></li><li><a href="https://www.politico.com/" target="_blank" rel="noopener noreferrer">POLITICO US</a></li><li><a href="https://edition.cnn.com/" target="_blank" rel="noopener noreferrer">CNN · momenteel alleen als link</a></li><li><a href="https://www.vrt.be/vrtnws/nl/" target="_blank" rel="noopener noreferrer">VRT NWS</a></li><li><a href="https://allafrica.com/africa/" target="_blank" rel="noopener noreferrer">AllAfrica · feedcategorie Afrika</a></li></ul><p style="margin-top:9px">De koppen, publicatietijden en links van Euronews, POLITICO en VRT komen uit de RSS-feeds. CNN heeft momenteel geen actuele officiële RSS-feed die nieuwsberichten aanlevert.</p></section>
         <section class="side-card"><h2>Hoe de selectie werkt</h2><p>Meerdere bronnen over een vergelijkbare kop komen samen. Verhalen met meer verschillende bronnen en recentere publicaties staan eerder. Politiek wordt met herkenbare trefwoorden gemarkeerd; dat is geen oordeel over de kwaliteit of het belang.</p></section>
       </aside>
     </div>
@@ -852,7 +852,7 @@ function parseFeed(xml, source) {
   return blocks.map(block => {
     const title = getTag(block, "title");
     const link = getFeedLink(block);
-    const published = getTag(block, "pubDate") || getTag(block, "published") || getTag(block, "updated");
+    const published = getTag(block, "pubDate") || getTag(block, "published") || getTag(block, "updated") || getTag(block, "dc:date");
     const description = getTag(block, "description") || getTag(block, "summary") || getTag(block, "content:encoded");
     if (!title || !safeHttpUrl(link)) return null;
     const categories = [...block.matchAll(/<category\b([^>]*)>([\s\S]*?)<\/category\s*>/gi)].map(match => stripMarkup(decodeXml(match[2] || match[1])).trim()).filter(Boolean);
