@@ -187,6 +187,8 @@ test("worker serves the PWA shell, manifest, and a clear not-found response", as
   assert.equal(home.status, 200);
   const html = await home.text();
   assert.match(html, /Scheljuist Media Inc/);
+  assert.match(html, /function isDpgArticle/);
+  assert.match(html, /data-reader-mode="publisher"/);
   assert.match(html, /Euronews/);
   assert.match(html, /POLITICO Europe/);
   assert.match(html, /POLITICO US/);
