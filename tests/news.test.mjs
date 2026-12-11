@@ -89,6 +89,13 @@ test("region uses story geography before the publisher feed fallback", () => {
   assert.equal(classifyRegion("Aid convoy reaches remote town", "world"), "world");
 });
 
+test("classification explanation reflects title-only feed inputs", () => {
+  const xml = `<rss><item><title>EU leaders meet in Brussels</title><link>https://example.test/brussels</link><description>This description is intentionally ignored.</description></item></rss>`;
+  const [article] = parseFeed(xml, {...source, feedUse:"title-only"});
+  assert.equal(article.summary, "");
+  assert.equal(article.classificationBasis, "Brussel-context + kop en bronrubriek");
+});
+
 test("European stories are split by country and EU topic", () => {
   assert.equal(classifyEuropeSection("Dutch cabinet announces a policy", "other"), "netherlands");
   assert.equal(classifyEuropeSection("German Bundestag votes on a new law", "other"), "germany");
@@ -197,7 +204,7 @@ test("worker serves the PWA shell, manifest, and a clear not-found response", as
   assert.match(html, /id="source-health-list"/);
   assert.match(html, /Scheljuist Media Inc/);
   assert.doesNotMatch(html, /data-reader-mode="publisher"/);
-  assert.match(html, /data-reader-mode="publisher"/);
+  assert.match(html, /reader-disclosure/);
   assert.match(html, /Euronews/);
   assert.match(html, /POLITICO Europe/);
   assert.match(html, /POLITICO US/);
