@@ -1185,7 +1185,7 @@ async function fetchArticleHtml(articleUrl) {
     if (!/html|xhtml/i.test(contentType)) throw new SummaryError(415, "De nieuwsbron leverde geen leesbare artikelpagina.");
     const html = await response.text();
     if (html.length > 2_000_000) throw new SummaryError(413, "De artikelpagina is te groot om veilig te verwerken.");
-    if (/subscribe to continue reading|subscribe to unlock|only subscribers can read|sign in to continue reading|log in to read|alleen voor abonnees|abonneer om verder te lezen/i.test(html)) {
+    if (/subscribe to continue reading|subscribe to unlock|only subscribers can read|sign in to continue reading|log in to read|alleen voor abonnees|abonneer om verder te lezen|only in the app|must read this article in the app|artikel alleen in de app|alleen in de app lezen|student digitaal-abonnement/i.test(html)) {
       throw new SummaryError(403, "Dit artikel lijkt toegang via abonnement of login te vragen. De site omzeilt die toegang niet.");
     }
     return {html, finalUrl:current.href};
