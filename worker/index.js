@@ -690,6 +690,13 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
     let updating = false;
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const dateLabel = (iso) => { if (!iso) return "Tijdstip onbekend"; const d = new Date(iso); return Number.isNaN(+d) ? "Tijdstip onbekend" : new Intl.DateTimeFormat("nl-BE", {dateStyle:"medium", timeStyle:"short"}).format(d); };
+    function isDpgArticle(link) {
+      try {
+        const host = new URL(link).hostname.toLowerCase();
+        return ["hln.be","nieuwsblad.be","demorgen.be","standaard.be"]
+          .some(domain => host === domain || host.endsWith("." + domain));
+      } catch { return false; }
+    }
     function render() {
       document.querySelectorAll(".region-tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.region === activeRegion)));
       document.getElementById("region-title").textContent = regionNames[activeRegion];
@@ -721,7 +728,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
         const sourceRows=group.articles.map(a=>'<li><a href="'+esc(a.link)+'" target="_blank" rel="noopener noreferrer">'+esc(a.source)+': '+esc(a.title)+' ↗</a><span>Bron gevestigd in '+esc(a.origin)+' · '+esc(dateLabel(a.published))+'</span></li>').join("");
         const feedSummary=primary.summary?'<p class="summary">'+esc(primary.summary)+'</p>':"";
         const rationale=primary.classificationBasis?'<p class="classification-note">Regio ingedeeld op basis van '+esc(primary.classificationBasis)+'.</p>':"";
-        return '<article class="story">'+image+'<div class="story-top"><div class="story-tags">'+tags+'</div><p class="story-meta">'+esc(primary.source)+' · bron gevestigd in '+esc(primary.origin)+' · '+esc(dateLabel(primary.published))+'</p><h3><button class="reader-trigger" type="button" data-reader-url="'+esc(primary.link)+'" data-reader-title="'+esc(primary.title)+'" data-reader-source="'+esc(primary.source)+'" data-reader-origin="'+esc(primary.origin)+'" data-reader-date="'+esc(primary.published||"")+'">'+esc(primary.title)+'</button></h3>'+rationale+'</div><details class="article-list"><summary>'+group.articles.length+' oorspronkelijke '+(group.articles.length===1?'bron':'bronnen')+'</summary><ul>'+sourceRows+'</ul></details></article>';
+        const headline=isDpgArticle(primary.link)
+          ? '<a class="reader-trigger" data-reader-mode="publisher" href="'+esc(primary.link)+'" target="_blank" rel="noopener noreferrer">'+esc(primary.title)+' <span aria-label="Open bij uitgever">↗</span></a>'
+          : '<button class="reader-trigger" type="button" data-reader-url="'+esc(primary.link)+'" data-reader-title="'+esc(primary.title)+'" data-reader-source="'+esc(primary.source)+'" data-reader-origin="'+esc(primary.origin)+'" data-reader-date="'+esc(primary.published||"")+'">'+esc(primary.title)+'</button>';
+        return '<article class="story">'+image+'<div class="story-top"><div class="story-tags">'+tags+'</div><p class="story-meta">'+esc(primary.source)+' · bron gevestigd in '+esc(primary.origin)+' · '+esc(dateLabel(primary.published))+'</p><h3>'+headline+'</h3>'+rationale+'</div><details class="article-list"><summary>'+group.articles.length+' oorspronkelijke '+(group.articles.length===1?'bron':'bronnen')+'</summary><ul>'+sourceRows+'</ul></details></article>';
       }).join("");
     }
     function setStatus(text, kind="ok") {
@@ -761,7 +771,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
     document.querySelector(".reader-close").addEventListener("click",()=>readerDialog.close());
     readerDialog.addEventListener("click",event=>{if(event.target===readerDialog)readerDialog.close();});
     document.getElementById("stories").addEventListener("click",async event=>{
-      const trigger=event.target.closest(".reader-trigger");if(!trigger)return;
+      const trigger=event.target.closest(".reader-trigger");if(!trigger||trigger.dataset.readerMode==="publisher")return;
       const articleUrl=trigger.dataset.readerUrl;readerDialog.showModal();
       const cached=readerCache.get(articleUrl);if(cached){readerBody.innerHTML=cached;return;}
       readerBody.innerHTML='<p>Artikel wordt opgehaald bij '+esc(trigger.dataset.readerSource)+'…</p>';
@@ -950,12 +960,13 @@ function classifyRegion(text, fallback="world") {
  if(local)return "belgium";
  if(eu)return "europe";
  if(/\b(israel\w*|israele\w*|israeli\w*|netanyahu|eisenkot|gaza|palestin\w*|west bank|hamas|hezbollah|iran\w*|iraq\w*|syria\w*|lebanon\w*|jordan|yemen|saudi arabia|qatar|bahrain|kuwait|oman|united arab emirates|uae|emirati|emirates|middle east|mideast|persian gulf)\b/.test(v))return "middleEast";
- if(/\b(canada|canadian|canadien\w*|mexico|mexican|mexicana|mexicano\w*|united states|estados unidos|etats unis|verenigde staten|u\.?s\.?|usa|white house|congress|senate|california|texas|new york|supreme court|north america)\b/.test(v))return "northAmerica";
+ if(/\b(canada|canadian|canadien\w*|mexico|mexican|mexicana|mexicano\w*|united states|estados unidos|etats unis|verenigde staten|vs|u\.?s\.?|usa|white house|congress|senate|california|texas|new york|supreme court|north america)\b/.test(v))return "northAmerica";
  if(/\b(chile|colombia|peru|peruvian|brazil|brazilian|argentina|argentine|uruguay|paraguay|bolivia|ecuador|venezuela|guyana|suriname|south america|latin america)\b/.test(v))return "southAmerica";
  if(/\b(china|taiwan|japan|india|pakistan|afghanistan|south korea|north korea|korea|asia|asian|thailand|vietnam|indonesia|philippines|singapore|malaysia|bangladesh|sri lanka|myanmar|nepal|mongolia|cambodia)\b/.test(v))return "asia";
  if(/\b(africa|african|afrique|africain|africains|south africa|south african|kenya|kenyan|nigeria|nigerian|ghana|uganda|tanzania|ethiopia|ethiopian|senegal|rwanda|somalia|sudan|congo|zimbabwe|zambia|namibia|botswana|mozambique|angola|cameroon|ivory coast|cote d ivoire|mali|niger|burkina faso|libya|algeria|morocco|tunisia|african union)\b/.test(v))return "africa";
  if(/\b(oceania|oceanie|australia|australian|new zealand|aotearoa|pacific islands|pacific islander|pacific region|fiji|fijian|samoa|samoan|tonga|tongan|vanuatu|solomon islands|papua new guinea|kiribati|tuvalu|micronesia|palau|marshall islands|nauru|new caledonia|french polynesia)\b/.test(v))return "oceania";
- if(/\b(europe|european|europa|france|frankrijk|germany|duitsland|berlin|poland|polen|ukraine|russia|rusland|britain|british|united kingdom|england|scotland|wales|ireland|netherlands|nederland|italy|italie|spain|spanje|sweden|zweden|norway|noorwegen)\b/.test(v))return "europe";
+ if(/\b(buitenland|abroad)\b/.test(v))return "world";
+ if(/\b(europe|european|europa|france|frankrijk|germany|german|deutschland|deutsch|duitsland|duits|duitse|saksen|sachsen|berlin|poland|polen|ukraine|russia|rusland|moscow|moskou|kremlin|britain|british|united kingdom|uk|u\.?k\.?|england|scotland|wales|ireland|netherlands|nederland|italy|italie|spain|spanje|sweden|zweden|norway|noorwegen)\b/.test(v))return "europe";
  if(/\b(belgium|belgian|belgie|belgisch|flanders|wallonia|antwerp|ghent|vlaanderen)\b/.test(v))return "belgium";
  return fallback;
 }
@@ -1065,7 +1076,15 @@ function canonicalLink(value) {
 }
 
 
-const ARTICLE_HOSTS = ["standaard.be", "hln.be", "nieuwsblad.be", "demorgen.be", "npr.org", "theguardian.com", "nos.nl", "tagesschau.de", "euronews.com", "politico.eu", "politico.com", "vrt.be", "vrtnws.be", "cnn.com"];
+// Explicit publisher domains supported by the article reader. Redirect destinations are checked too.
+const ARTICLE_HOSTS = [
+  "standaard.be", "hln.be", "nieuwsblad.be", "demorgen.be",
+  "npr.org", "theguardian.com", "nos.nl", "tagesschau.de", "euronews.com",
+  "politico.eu", "politico.com", "vrt.be", "vrtnws.be", "cnn.com",
+  "globalnews.ca", "jornada.com.mx", "mercopress.com", "lemonde.fr",
+  "elpais.com", "rainews.it", "africanews.com", "allafrica.com",
+  "bbc.com", "bbc.co.uk", "bbci.co.uk", "news24.com", "sbs.com.au", "theconversation.com",
+];
 
 class SummaryError extends Error {
   constructor(status, publicMessage) {
@@ -1082,7 +1101,7 @@ function checkedArticleUrl(value) {
   if (url.protocol !== "https:") throw new SummaryError(400, "Alleen beveiligde artikellinks kunnen worden geopend.");
   if (url.username || url.password) throw new SummaryError(400, "Deze artikellink kan niet worden geopend.");
   const hostAllowed = ARTICLE_HOSTS.some(domain => url.hostname === domain || url.hostname.endsWith("." + domain));
-  if (!hostAllowed) throw new SummaryError(400, "Deze nieuwsbron is niet ingesteld voor samenvattingen.");
+  if (!hostAllowed) throw new SummaryError(400, "Deze uitgever is niet ingesteld voor volledige artikelweergave.");
   return url;
 }
 
@@ -1157,7 +1176,14 @@ async function fetchArticleHtml(articleUrl) {
       if (!location) throw new SummaryError(502, "De artikelpagina verwees naar een ongeldige bestemming.");
       let redirected;
       try { redirected = new URL(location, current); } catch { throw new SummaryError(502, "De artikelpagina verwees naar een ongeldige bestemming."); }
-      current = checkedArticleUrl(redirected.href);
+      try {
+        current = checkedArticleUrl(redirected.href);
+      } catch (error) {
+        if (error instanceof SummaryError && error.status === 400) {
+          throw new SummaryError(403, "De uitgever verwees naar een niet-ondersteunde of afgeschermde pagina. Open het originele artikel bij de uitgever.");
+        }
+        throw error;
+      }
       continue;
     }
     if (response.status === 401 || response.status === 403 || response.status === 402) {
@@ -1169,7 +1195,7 @@ async function fetchArticleHtml(articleUrl) {
     if (!/html|xhtml/i.test(contentType)) throw new SummaryError(415, "De nieuwsbron leverde geen leesbare artikelpagina.");
     const html = await response.text();
     if (html.length > 2_000_000) throw new SummaryError(413, "De artikelpagina is te groot om veilig te verwerken.");
-    if (/subscribe to continue reading|subscribe to unlock|only subscribers can read|sign in to continue reading|log in to read|alleen voor abonnees|abonneer om verder te lezen/i.test(html)) {
+    if (/subscribe to continue reading|subscribe to unlock|only subscribers can read|sign in to continue reading|log in to read|alleen voor abonnees|abonneer om verder te lezen|only in the app|must read this article in the app|artikel alleen in de app|alleen in de app lezen|student digitaal-abonnement/i.test(html)) {
       throw new SummaryError(403, "Dit artikel lijkt toegang via abonnement of login te vragen. De site omzeilt die toegang niet.");
     }
     return {html, finalUrl:current.href};

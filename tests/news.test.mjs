@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker, {SOURCES, checkedArticleUrl, classifyRegion, classifyEuropeSection, classifyTopics, extractArticleText, groupStories, parseFeed} from "../worker/index.js";
+import {extractArticleDocument} from "../worker/article-content.js";
 
 const source = {id:"feed-a", name:"Redactie A", origin:"België", region:"world", url:"https://example.test/rss", feedUse:"description"};
 
@@ -69,15 +70,15 @@ test("new publisher feeds display only headlines, dates and links", () => {
 
 test("region uses story geography before the publisher feed fallback", () => {
   assert.equal(classifyRegion("Belgian cabinet faces confidence vote", "world"), "belgium");
-  assert.equal(classifyRegion("U.S. Senate begins vote", "world"), "usa");
+  assert.equal(classifyRegion("U.S. Senate begins vote", "world"), "northAmerica");
   assert.equal(classifyRegion("European Commission proposes new policy", "world"), "europe");
-  assert.equal(classifyRegion("Israel's parliament votes on a new government; NPR reports", "usa"), "world");
+  assert.equal(classifyRegion("Israel's parliament votes on a new government; NPR reports", "usa"), "middleEast");
   assert.equal(classifyRegion("Putin discusses Ukraine in a televised conference", "world"), "europe");
   assert.equal(classifyRegion("UK government announces a new policy", "world"), "europe");
-  assert.equal(classifyRegion("In de VS veroorzaakt AI-assistent Muse hinder", "world"), "usa");
+  assert.equal(classifyRegion("In de VS veroorzaakt AI-assistent Muse hinder", "world"), "northAmerica");
   assert.equal(classifyRegion("FBI-directeur bracht in het geheim bezoek aan Moskou", "world"), "europe");
   assert.equal(classifyRegion("Duitse deelstaat Saksen-Anhalt", "world"), "europe");
-  assert.equal(classifyRegion("Weaponisation of hunger in Sudan war is an affront to humanity, says UK minister", "world"), "world");
+  assert.equal(classifyRegion("Weaponisation of hunger in Sudan war is an affront to humanity, says UK minister", "world"), "africa");
   assert.equal(classifyRegion("Duitsland krijgt nieuwe donorwet", "world"), "europe");
   assert.equal(classifyRegion("Nieuws uit het buitenland", "belgium"), "world");
   assert.equal(classifyRegion("Aid convoy reaches remote town", "world"), "world");
@@ -130,6 +131,20 @@ test("identical article links imported from multiple feeds appear once", () => {
 });
 
 
+test("article extraction prefers the publisher article body over an earlier teaser and preserves structure", () => {
+  const paragraph = "The government has published details of a policy after several weeks of negotiations. ";
+  const fullText = paragraph.repeat(6);
+  const html = `<html><article class="related-story"><p>Short recommendation.</p></article>
+    <div class="article__content"><figure><img src="https://demorgen.be/photo.jpg" width="900" alt="Parliament">
+      <figcaption>Photo News · Photographer Name</figcaption></figure>
+      <p>${fullText}</p><h2>Next steps</h2><blockquote><p>We will continue the talks.</p></blockquote></div></html>`;
+  const article = extractArticleDocument(html,"https://www.demorgen.be/story",{title:"Test story"});
+  assert.match(article.bodyText,/government has published details/);
+  assert.doesNotMatch(article.bodyText,/Short recommendation/);
+  assert.match(article.bodyHtml,/<h2>Next steps<\/h2>/);
+  assert.match(article.bodyHtml,/Photo News/);
+  assert.match(article.bodyHtml,/https:\/\/demorgen\.be\/photo\.jpg/);
+});
 test("article text extraction uses article paragraphs and ignores page furniture", () => {
   const first = "The government announced a new policy after months of negotiations. ".repeat(7);
   const second = "Officials said the proposal will now go to parliament for debate. ".repeat(7);
@@ -143,7 +158,22 @@ test("article text extraction uses article paragraphs and ignores page furniture
 test("article summary fetch allows only HTTPS publisher domains", () => {
   assert.equal(checkedArticleUrl("https://www.politico.com/news/story").hostname, "www.politico.com");
   assert.throws(() => checkedArticleUrl("http://www.cnn.com/story"), /beveiligde artikellinks/);
-  assert.throws(() => checkedArticleUrl("https://example.test/story"), /nieuwsbron is niet ingesteld/);
+  assert.throws(() => checkedArticleUrl("https://example.test/story"), /uitgever is niet ingesteld/);
+});
+
+test("article reader allowlist covers every connected publisher family", () => {
+  const domains = [
+    "standaard.be", "hln.be", "nieuwsblad.be", "demorgen.be",
+    "npr.org", "theguardian.com", "nos.nl", "tagesschau.de", "euronews.com",
+    "politico.eu", "politico.com", "vrt.be", "vrtnws.be", "cnn.com",
+    "globalnews.ca", "jornada.com.mx", "mercopress.com", "lemonde.fr",
+    "elpais.com", "rainews.it", "africanews.com", "allafrica.com",
+    "bbc.com", "bbc.co.uk", "bbci.co.uk", "news24.com", "sbs.com.au", "theconversation.com",
+  ];
+  for (const domain of domains) {
+    assert.equal(checkedArticleUrl(`https://${domain}/story`).hostname, domain);
+  }
+  assert.throws(() => checkedArticleUrl("https://globalnews.ca.attacker.test/story"), /uitgever is niet ingesteld/);
 });
 
 test("summary endpoint clearly reports missing private Gemini configuration", async () => {
@@ -155,17 +185,20 @@ test("summary endpoint clearly reports missing private Gemini configuration", as
 test("worker serves the PWA shell, manifest, and a clear not-found response", async () => {
   const home = await worker.fetch(new Request("https://local.test/"));
   assert.equal(home.status, 200);
-  assert.match(await home.text(), /Nieuwsbrief/);
-  assert.match(await home.text(), /Euronews/);
-  assert.match(await home.text(), /POLITICO Europe/);
-  assert.match(await home.text(), /POLITICO US/);
-  assert.match(await home.text(), /CNN/);
-  assert.match(await home.text(), /CNN · momenteel alleen als link/);
-  assert.match(await home.text(), /Nederland/);
-  assert.match(await home.text(), /Duitsland/);
-  assert.match(await home.text(), /Verenigd Koninkrijk/);
-  assert.match(await home.text(), /Europese Unie/);
-  assert.match(await home.text(), /Andere Europese landen/);
+  const html = await home.text();
+  assert.match(html, /Scheljuist Media Inc/);
+  assert.match(html, /function isDpgArticle/);
+  assert.match(html, /data-reader-mode="publisher"/);
+  assert.match(html, /Euronews/);
+  assert.match(html, /POLITICO Europe/);
+  assert.match(html, /POLITICO US/);
+  assert.match(html, /CNN/);
+  assert.match(html, /CNN · momenteel alleen als link/);
+  assert.match(html, /Nederland/);
+  assert.match(html, /Duitsland/);
+  assert.match(html, /Verenigd Koninkrijk/);
+  assert.match(html, /Europese Unie/);
+  assert.match(html, /Andere Europese landen/);
   const manifest = await worker.fetch(new Request("https://local.test/manifest.webmanifest"));
   assert.equal(manifest.status, 200);
   assert.equal((await manifest.json()).display, "standalone");
