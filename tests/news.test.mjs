@@ -71,6 +71,7 @@ test("new publisher feeds display only headlines, dates and links", () => {
 test("content based classification covers actual article examples and uncertainty", () => {
   const cases = [
     {title:"Trump kondigt na gesprek met Poetin staakt-het-vuren aan tijdens jaarwisseling", want:["northAmerica","europe"]},
+    {title:"Trump kondigt tijdelijk bestand in Oekraïne aan", want:["northAmerica","europe"]},
     {title:"Belgium's king rejects prime minister's resignation, tells coalition to resume budget talks", intro:"The European Commission has forecast Belgium's debt to rise to 110% of its gross domestic product this year.", want:["belgium"]},
     {title:"EU unveils ‘buy European’ public procurement rules to counter China", intro:"The European Commission's regulation would give public sector buyers legal certainty; the rules respond to industrial policies from Washington and Beijing.", want:["europe","asia"]},
     {title:"Trams 81,51 begin partial return on 19 December", intro:"Brussels trams 81 and 51 will partly resume their usual routes from Saturday 19 December, public transport operator STIB announced on Wednesday.", want:["belgium"]},
