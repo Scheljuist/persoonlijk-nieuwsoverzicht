@@ -626,7 +626,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
  .story h3 .reader-trigger{background:transparent}
 }
 
-  @media(max-width:640px){.masthead{flex-wrap:wrap}.top-nav{order:3;flex:0 0 100%;width:100%;height:32px;display:flex;gap:20px}.top-nav a{height:32px;padding:0 4px}.region-nav{scrollbar-width:thin}.region-nav::-webkit-scrollbar{display:block;height:4px}.region-nav::-webkit-scrollbar-thumb{background:#aab8c9;border-radius:4px}}\n  </style>
+  @media(max-width:640px){.masthead{flex-wrap:wrap}.top-nav{order:3;flex:0 0 100%;width:100%;height:32px;display:flex;gap:20px}.top-nav a{height:32px;padding:0 4px}.region-nav{scrollbar-width:thin}.region-nav::-webkit-scrollbar{display:block;height:4px}.region-nav::-webkit-scrollbar-thumb{background:#aab8c9;border-radius:4px}}
+  </style>
 </head>
 <body>
   <main class="shell">
