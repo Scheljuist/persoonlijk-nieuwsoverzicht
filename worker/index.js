@@ -1065,7 +1065,15 @@ function canonicalLink(value) {
 }
 
 
-const ARTICLE_HOSTS = ["standaard.be", "hln.be", "nieuwsblad.be", "demorgen.be", "npr.org", "theguardian.com", "nos.nl", "tagesschau.de", "euronews.com", "politico.eu", "politico.com", "vrt.be", "vrtnws.be", "cnn.com"];
+// Explicit publisher domains supported by the article reader. Redirect destinations are checked too.
+const ARTICLE_HOSTS = [
+  "standaard.be", "hln.be", "nieuwsblad.be", "demorgen.be",
+  "npr.org", "theguardian.com", "nos.nl", "tagesschau.de", "euronews.com",
+  "politico.eu", "politico.com", "vrt.be", "vrtnws.be", "cnn.com",
+  "globalnews.ca", "jornada.com.mx", "mercopress.com", "lemonde.fr",
+  "elpais.com", "rainews.it", "africanews.com", "allafrica.com",
+  "bbc.com", "bbc.co.uk", "bbci.co.uk", "news24.com", "sbs.com.au", "theconversation.com",
+];
 
 class SummaryError extends Error {
   constructor(status, publicMessage) {
@@ -1082,7 +1090,7 @@ function checkedArticleUrl(value) {
   if (url.protocol !== "https:") throw new SummaryError(400, "Alleen beveiligde artikellinks kunnen worden geopend.");
   if (url.username || url.password) throw new SummaryError(400, "Deze artikellink kan niet worden geopend.");
   const hostAllowed = ARTICLE_HOSTS.some(domain => url.hostname === domain || url.hostname.endsWith("." + domain));
-  if (!hostAllowed) throw new SummaryError(400, "Deze nieuwsbron is niet ingesteld voor samenvattingen.");
+  if (!hostAllowed) throw new SummaryError(400, "Deze uitgever is niet ingesteld voor volledige artikelweergave.");
   return url;
 }
 
@@ -1157,7 +1165,14 @@ async function fetchArticleHtml(articleUrl) {
       if (!location) throw new SummaryError(502, "De artikelpagina verwees naar een ongeldige bestemming.");
       let redirected;
       try { redirected = new URL(location, current); } catch { throw new SummaryError(502, "De artikelpagina verwees naar een ongeldige bestemming."); }
-      current = checkedArticleUrl(redirected.href);
+      try {
+        current = checkedArticleUrl(redirected.href);
+      } catch (error) {
+        if (error instanceof SummaryError && error.status === 400) {
+          throw new SummaryError(403, "De uitgever verwees naar een niet-ondersteunde of afgeschermde pagina. Open het originele artikel bij de uitgever.");
+        }
+        throw error;
+      }
       continue;
     }
     if (response.status === 401 || response.status === 403 || response.status === 402) {
