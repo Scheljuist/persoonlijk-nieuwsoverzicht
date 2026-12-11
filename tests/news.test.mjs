@@ -71,7 +71,7 @@ test("region uses story geography before the publisher feed fallback", () => {
   assert.equal(classifyRegion("Belgian cabinet faces confidence vote", "world"), "belgium");
   assert.equal(classifyRegion("U.S. Senate begins vote", "world"), "northAmerica");
   assert.equal(classifyRegion("European Commission proposes new policy", "world"), "europe");
-  assert.equal(classifyRegion("Israel's parliament votes on a new government; NPR reports", "usa"), "world");
+  assert.equal(classifyRegion("Israel's parliament votes on a new government; NPR reports", "usa"), "middleEast");
   assert.equal(classifyRegion("Putin discusses Ukraine in a televised conference", "world"), "europe");
   assert.equal(classifyRegion("UK government announces a new policy", "world"), "europe");
   assert.equal(classifyRegion("In de VS veroorzaakt AI-assistent Muse hinder", "world"), "northAmerica");
@@ -170,17 +170,18 @@ test("summary endpoint clearly reports missing private Gemini configuration", as
 test("worker serves the PWA shell, manifest, and a clear not-found response", async () => {
   const home = await worker.fetch(new Request("https://local.test/"));
   assert.equal(home.status, 200);
-  assert.match(await home.text(), /Scheljuist Media Inc/);
-  assert.match(await home.text(), /Euronews/);
-  assert.match(await home.text(), /POLITICO Europe/);
-  assert.match(await home.text(), /POLITICO US/);
-  assert.match(await home.text(), /CNN/);
-  assert.match(await home.text(), /CNN · momenteel alleen als link/);
-  assert.match(await home.text(), /Nederland/);
-  assert.match(await home.text(), /Duitsland/);
-  assert.match(await home.text(), /Verenigd Koninkrijk/);
-  assert.match(await home.text(), /Europese Unie/);
-  assert.match(await home.text(), /Andere Europese landen/);
+  const html = await home.text();
+  assert.match(html, /Scheljuist Media Inc/);
+  assert.match(html, /Euronews/);
+  assert.match(html, /POLITICO Europe/);
+  assert.match(html, /POLITICO US/);
+  assert.match(html, /CNN/);
+  assert.match(html, /CNN · momenteel alleen als link/);
+  assert.match(html, /Nederland/);
+  assert.match(html, /Duitsland/);
+  assert.match(html, /Verenigd Koninkrijk/);
+  assert.match(html, /Europese Unie/);
+  assert.match(html, /Andere Europese landen/);
   const manifest = await worker.fetch(new Request("https://local.test/manifest.webmanifest"));
   assert.equal(manifest.status, 200);
   assert.equal((await manifest.json()).display, "standalone");
