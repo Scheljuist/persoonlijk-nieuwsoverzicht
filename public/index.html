@@ -276,6 +276,51 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
 .stories{grid-template-columns:minmax(0,1fr);gap:12px}.story:first-child{grid-column:auto;display:block}.story:first-child .story-image{height:auto;min-height:0;max-height:270px;aspect-ratio:16/9}.story:first-child .story-top{padding:14px 15px 12px}.story:first-child .story-top h3{font-size:23px}.story-image{max-height:220px}.story-top{padding:13px 14px 11px}.story h3{font-size:18px}.article-list{padding:4px 14px}.side{grid-template-columns:1fr;gap:9px}
 #reader{width:100%;height:100dvh;border-radius:0}.reader-content{padding:23px 19px 40px}.reader-content h2{font-size:31px}.reader-body{font-size:18px;line-height:1.72}}
 
+  
+/* Fine tuning to match the approved mobile-first mockup */
+.masthead{border-bottom:0;border-bottom:3px solid #0b2d62;box-shadow:0 2px 8px rgba(8,31,67,.08)}
+.brand-logo{filter:none}
+.brand-logo text:first-of-type{fill:#fff}
+.brand-logo text:last-of-type{fill:#56b7ff}
+.header-actions{gap:14px}
+.refresh{width:44px;height:42px;display:grid;place-items:center;padding:0;font-size:23px}
+.story h3 .reader-trigger{display:block;width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent;text-align:left;color:var(--ink);font:inherit;line-height:inherit;cursor:pointer;appearance:none}
+.story h3 .reader-trigger:hover{color:#0757e8;text-decoration:underline;text-underline-offset:3px}
+.story h3{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.story:first-child .story-top h3{font-size:clamp(23px,2.4vw,34px)}
+.stories{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.story:first-child{grid-column:span 2;grid-row:span 3}
+.story:nth-child(2),.story:nth-child(3),.story:nth-child(4){grid-column:3;display:grid;grid-template-columns:96px minmax(0,1fr);align-content:start;border-radius:10px}
+.story:nth-child(2) .story-image,.story:nth-child(3) .story-image,.story:nth-child(4) .story-image{grid-column:1;grid-row:1;width:96px;height:100%;min-height:96px;max-height:120px;aspect-ratio:1/1;object-fit:cover}
+.story:nth-child(2) .story-top,.story:nth-child(3) .story-top,.story:nth-child(4) .story-top{grid-column:2;grid-row:1;padding:10px 11px}
+.story:nth-child(2) h3,.story:nth-child(3) h3,.story:nth-child(4) h3{font-size:15px;line-height:1.26}
+.story:nth-child(2) .story-meta,.story:nth-child(3) .story-meta,.story:nth-child(4) .story-meta{font-size:11px}
+.story:nth-child(2) .article-list,.story:nth-child(3) .article-list,.story:nth-child(4) .article-list{grid-column:1/-1}
+@media(max-width:900px) and (min-width:641px){
+ .stories{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .story:first-child{grid-column:1/-1;grid-row:auto}
+ .story:nth-child(2),.story:nth-child(3),.story:nth-child(4){grid-column:auto}
+}
+@media(max-width:640px){
+ .masthead{min-height:76px;padding:8px 14px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+ .brand-logo{width:min(220px,62vw);max-height:56px}
+ .top-nav{display:none}
+ .header-actions{margin-left:auto;gap:0}
+ .update-box{display:flex;align-items:center;gap:8px}
+ .update-time{font-size:11px;line-height:1.25}
+ .update-time strong{font-size:13px}
+ .refresh{width:40px;height:40px;padding:0;font-size:21px}
+ .stories{grid-template-columns:minmax(0,1fr)}
+ .story:first-child{grid-column:auto;grid-row:auto;display:block}
+ .story:nth-child(2),.story:nth-child(3),.story:nth-child(4){grid-column:auto;display:block}
+ .story:first-child .story-image,.story:nth-child(2) .story-image,.story:nth-child(3) .story-image,.story:nth-child(4) .story-image{display:block;width:100%;height:auto;min-height:0;max-height:270px;aspect-ratio:16/9;object-fit:cover}
+ .story:first-child .story-top,.story:nth-child(2) .story-top,.story:nth-child(3) .story-top,.story:nth-child(4) .story-top{padding:14px 15px 12px}
+ .story:first-child .story-top h3{font-size:22px}
+ .story:nth-child(2) h3,.story:nth-child(3) h3,.story:nth-child(4) h3{font-size:18px}
+ .story:nth-child(2) .story-meta,.story:nth-child(3) .story-meta,.story:nth-child(4) .story-meta{font-size:12px}
+ .story h3 .reader-trigger{background:transparent}
+}
+
   </style>
 </head>
 <body>
@@ -288,7 +333,12 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
     <nav class="region-nav" aria-label="Nieuwsregio">
       <button class="region-tab" data-region="belgium" aria-selected="true">België</button>
       <button class="region-tab" data-region="europe" aria-selected="false">Europa</button>
-      <button class="region-tab" data-region="usa" aria-selected="false">Verenigde Staten</button>
+      <button class="region-tab" data-region="northAmerica" aria-selected="false">Noord-Amerika</button>
+      <button class="region-tab" data-region="asia" aria-selected="false">Azië</button>
+      <button class="region-tab" data-region="southAmerica" aria-selected="false">Zuid-Amerika</button>
+      <button class="region-tab" data-region="middleEast" aria-selected="false">Midden-Oosten</button>
+      <button class="region-tab" data-region="africa" aria-selected="false">Afrika</button>
+      <button class="region-tab" data-region="oceania" aria-selected="false">Oceanië</button>
       <button class="region-tab" data-region="world" aria-selected="false">Wereld</button>
     </nav>
     <nav class="europe-nav" id="europe-nav" aria-label="Onderverdeling van Europees nieuws" hidden style="display:none!important">
@@ -296,8 +346,17 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
       <button class="europe-tab" data-europe-section="netherlands" aria-pressed="false">Nederland</button>
       <button class="europe-tab" data-europe-section="germany" aria-pressed="false">Duitsland</button>
       <button class="europe-tab" data-europe-section="uk" aria-pressed="false">Verenigd Koninkrijk</button>
+      <button class="europe-tab" data-europe-section="france" aria-pressed="false">Frankrijk</button>
+      <button class="europe-tab" data-europe-section="spain" aria-pressed="false">Spanje</button>
+      <button class="europe-tab" data-europe-section="italy" aria-pressed="false">Italië</button>
       <button class="europe-tab" data-europe-section="eu" aria-pressed="false">Europese Unie</button>
       <button class="europe-tab" data-europe-section="other" aria-pressed="false">Andere Europese landen</button>
+    </nav>
+    <nav class="europe-nav" id="northamerica-nav" aria-label="Onderverdeling van Noord-Amerika" hidden style="display:none!important">
+      <button class="europe-tab" data-northamerica-section="all" aria-pressed="true">Alle Noord-Amerika</button>
+      <button class="europe-tab" data-northamerica-section="canada" aria-pressed="false">Canada</button>
+      <button class="europe-tab" data-northamerica-section="usa" aria-pressed="false">Verenigde Staten</button>
+      <button class="europe-tab" data-northamerica-section="mexico" aria-pressed="false">Mexico</button>
     </nav>
     <p class="state-line" id="status" role="status" aria-live="polite"><span class="state-dot"></span><span>Nieuws wordt opgehaald…</span></p>
     <div class="layout">
@@ -308,7 +367,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
       <aside class="side">
         
         <section class="side-card" id="sources"><h2>Bronnenstatus</h2><ul class="source-health" id="sources"><li>De feedstatus verschijnt na de eerste update.</li></ul></section>
-        <section class="side-card"><h2>Uitgeverswebsites</h2><p>Open een uitgever om het volledige artikel en de context te lezen.</p><ul class="source-links" style="margin-top:10px"><li><a href="https://www.euronews.com/" target="_blank" rel="noopener noreferrer">Euronews</a></li><li><a href="https://www.politico.eu/" target="_blank" rel="noopener noreferrer">POLITICO Europe</a></li><li><a href="https://www.politico.com/" target="_blank" rel="noopener noreferrer">POLITICO US</a></li><li><a href="https://edition.cnn.com/" target="_blank" rel="noopener noreferrer">CNN · momenteel alleen als link</a></li><li><a href="https://www.vrt.be/vrtnws/nl/" target="_blank" rel="noopener noreferrer">VRT NWS</a></li></ul><p style="margin-top:9px">De koppen, publicatietijden en links van Euronews, POLITICO en VRT komen uit de RSS-feeds. CNN heeft momenteel geen actuele officiële RSS-feed die nieuwsberichten aanlevert.</p></section>
+        <section class="side-card"><h2>Uitgeverswebsites</h2><p>Open een uitgever om het volledige artikel en de context te lezen.</p><ul class="source-links" style="margin-top:10px"><li><a href="https://www.euronews.com/" target="_blank" rel="noopener noreferrer">Euronews</a></li><li><a href="https://www.politico.eu/" target="_blank" rel="noopener noreferrer">POLITICO Europe</a></li><li><a href="https://www.politico.com/" target="_blank" rel="noopener noreferrer">POLITICO US</a></li><li><a href="https://edition.cnn.com/" target="_blank" rel="noopener noreferrer">CNN · momenteel alleen als link</a></li><li><a href="https://www.vrt.be/vrtnws/nl/" target="_blank" rel="noopener noreferrer">VRT NWS</a></li><li><a href="https://allafrica.com/africa/" target="_blank" rel="noopener noreferrer">AllAfrica · feedcategorie Afrika</a></li></ul><p style="margin-top:9px">De koppen, publicatietijden en links van Euronews, POLITICO en VRT komen uit de RSS-feeds. CNN heeft momenteel geen actuele officiële RSS-feed die nieuwsberichten aanlevert.</p></section>
         <section class="side-card"><h2>Hoe de selectie werkt</h2><p>Meerdere bronnen over een vergelijkbare kop komen samen. Verhalen met meer verschillende bronnen en recentere publicaties staan eerder. Politiek wordt met herkenbare trefwoorden gemarkeerd; dat is geen oordeel over de kwaliteit of het belang.</p></section>
       </aside>
     </div>
@@ -317,10 +376,12 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
   </main>
   <dialog id="reader" aria-label="Artikel lezen"><div class="reader-head"><strong>Scheljuist Media Inc · artikel</strong><button class="reader-close" type="button" aria-label="Sluiten">×</button></div><div id="reader-body" class="reader-content"><p>Artikel wordt geladen…</p></div></dialog>
   <script>
-    const regionNames = {belgium: "België", europe: "Europa", usa: "Verenigde Staten", world: "Wereld"};
-    const europeSectionNames = {all:"Alle Europa", netherlands:"Nederland", germany:"Duitsland", uk:"Verenigd Koninkrijk", eu:"Europese Unie", other:"Andere Europese landen"};
+    const regionNames = {belgium: "België", europe: "Europa", northAmerica: "Noord-Amerika", asia: "Azië", southAmerica: "Zuid-Amerika", middleEast: "Midden-Oosten", africa: "Afrika", oceania: "Oceanië", world: "Wereld"};
+    const europeSectionNames = {all:"Alle Europa", netherlands:"Nederland", germany:"Duitsland", uk:"Verenigd Koninkrijk", france:"Frankrijk", spain:"Spanje", italy:"Italië", eu:"Europese Unie", other:"Andere Europese landen"};
+    const northAmericaSectionNames = {all:"Alle Noord-Amerika", canada:"Canada", usa:"Verenigde Staten", mexico:"Mexico"};
     let activeRegion = "belgium";
     let activeEuropeSection = "all";
+    let activeNorthAmericaSection = "all";
     let latest = null;
     let updating = false;
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -329,19 +390,29 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
       document.querySelectorAll(".region-tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.region === activeRegion)));
       document.getElementById("region-title").textContent = regionNames[activeRegion];
       const europeNav = document.getElementById("europe-nav"); const showEuropeNav = activeRegion === "europe"; europeNav.hidden = !showEuropeNav; europeNav.setAttribute("aria-hidden", String(!showEuropeNav)); europeNav.style.setProperty("display", showEuropeNav ? "flex" : "none", "important");
+      const northAmericaNav = document.getElementById("northamerica-nav"); const showNorthAmericaNav = activeRegion === "northAmerica"; northAmericaNav.hidden = !showNorthAmericaNav; northAmericaNav.setAttribute("aria-hidden", String(!showNorthAmericaNav)); northAmericaNav.style.setProperty("display", showNorthAmericaNav ? "flex" : "none", "important");
       if (!latest) return;
       const regionGroups = latest.groups.filter(g => g.region === activeRegion);
       europeNav.querySelectorAll(".europe-tab").forEach(button => {
         const key=button.dataset.europeSection, count=key==="all"?regionGroups.length:regionGroups.filter(g=>g.europeSection===key).length;
         button.textContent=europeSectionNames[key]+" · "+count; button.setAttribute("aria-pressed",String(key===activeEuropeSection));
       });
-      const groups=activeRegion==="europe"&&activeEuropeSection!=="all"?regionGroups.filter(g=>g.europeSection===activeEuropeSection):regionGroups;
+      northAmericaNav.querySelectorAll(".europe-tab").forEach(button => {
+        const key=button.dataset.northamericaSection, count=key==="all"?regionGroups.length:regionGroups.filter(g=>g.northAmericaSection===key).length;
+        button.textContent=northAmericaSectionNames[key]+" · "+count; button.setAttribute("aria-pressed",String(key===activeNorthAmericaSection));
+      });
+
+      northAmericaNav.querySelectorAll(".europe-tab").forEach(button => {
+        const key=button.dataset.northamericaSection, count=key==="all"?regionGroups.length:regionGroups.filter(g=>g.northAmericaSection===key).length;
+        button.textContent=northAmericaSectionNames[key]+" · "+count; button.setAttribute("aria-pressed",String(key===activeNorthAmericaSection));
+      });
+      const groups=activeRegion==="europe"&&activeEuropeSection!=="all"?regionGroups.filter(g=>g.europeSection===activeEuropeSection):activeRegion==="northAmerica"&&activeNorthAmericaSection!=="all"?regionGroups.filter(g=>g.northAmericaSection===activeNorthAmericaSection):regionGroups;
       document.getElementById("story-count").textContent=groups.length?groups.length+" "+(groups.length===1?"verhaal":"verhalen"):"";
       const container=document.getElementById("stories");
       if(!groups.length){container.innerHTML='<div class="empty"><strong>Geen berichten gevonden</strong>De beschikbare feeds hebben op dit moment geen berichten in deze rubriek.</div>';return;}
       container.innerHTML=groups.map(group=>{
         const primary=group.articles[0], sources=[...new Set(group.articles.map(a=>a.source))], political=group.topics.includes("Politiek");
-        const tags='<span class="tag">'+esc(regionNames[group.region])+'</span>'+(group.region==="europe"?'<span class="tag">'+esc(europeSectionNames[group.europeSection]||europeSectionNames.other)+'</span>':"")+(political?'<span class="tag politics">Politiek</span>':"")+(sources.length>1?'<span class="tag multiple">'+sources.length+' bronnen</span>':"");
+        const tags='<span class="tag">'+esc(regionNames[group.region])+'</span>'+(group.region==="europe"?'<span class="tag">'+esc(europeSectionNames[group.europeSection]||europeSectionNames.other)+'</span>':group.region==="northAmerica"?'<span class="tag">'+esc(northAmericaSectionNames[group.northAmericaSection]||"Noord-Amerika")+'</span>':"")+(political?'<span class="tag politics">Politiek</span>':"")+(sources.length>1?'<span class="tag multiple">'+sources.length+' bronnen</span>':"");
         const image=primary.image?'<img class="story-image" src="'+esc(primary.image)+'" alt="'+esc(primary.imageAlt||primary.title)+'" loading="lazy">':"";
         const sourceRows=group.articles.map(a=>'<li><a href="'+esc(a.link)+'" target="_blank" rel="noopener noreferrer">'+esc(a.source)+': '+esc(a.title)+' ↗</a><span>Bron gevestigd in '+esc(a.origin)+' · '+esc(dateLabel(a.published))+'</span></li>').join("");
         const feedSummary=primary.summary?'<p class="summary">'+esc(primary.summary)+'</p>':"";
@@ -377,10 +448,11 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
       } catch (error) {
         setStatus("De nieuwsfeeds zijn nu niet bereikbaar. Controleer je internetverbinding en probeer opnieuw.", "error");
         if (latest) updateSourceHealth(latest.sources);
-      } finally { updating = false; button.disabled = false; button.textContent = "Ververs nieuws"; }
+      } finally { updating = false; button.disabled = false; button.textContent = "⟳"; }
     }
     document.querySelectorAll(".region-tab").forEach(button => button.addEventListener("click", () => {activeRegion = button.dataset.region; render();}));
-    document.querySelectorAll(".europe-tab").forEach(button => button.addEventListener("click", () => {activeEuropeSection = button.dataset.europeSection; render();}));
+    document.querySelectorAll("#europe-nav .europe-tab").forEach(button => button.addEventListener("click", () => {activeEuropeSection = button.dataset.europeSection; render();}));
+    document.querySelectorAll("#northamerica-nav .europe-tab").forEach(button => button.addEventListener("click", () => {activeNorthAmericaSection = button.dataset.northamericaSection; render();}));
     const readerDialog=document.getElementById("reader"), readerBody=document.getElementById("reader-body"), readerCache=new Map();
     document.querySelector(".reader-close").addEventListener("click",()=>readerDialog.close());
     readerDialog.addEventListener("click",event=>{if(event.target===readerDialog)readerDialog.close();});
