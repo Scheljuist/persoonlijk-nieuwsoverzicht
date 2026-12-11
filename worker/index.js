@@ -955,6 +955,7 @@ function classifyRegion(text, fallback="world") {
  if(/\b(china|taiwan|japan|india|pakistan|afghanistan|south korea|north korea|korea|asia|asian|thailand|vietnam|indonesia|philippines|singapore|malaysia|bangladesh|sri lanka|myanmar|nepal|mongolia|cambodia)\b/.test(v))return "asia";
  if(/\b(africa|african|afrique|africain|africains|south africa|south african|kenya|kenyan|nigeria|nigerian|ghana|uganda|tanzania|ethiopia|ethiopian|senegal|rwanda|somalia|sudan|congo|zimbabwe|zambia|namibia|botswana|mozambique|angola|cameroon|ivory coast|cote d ivoire|mali|niger|burkina faso|libya|algeria|morocco|tunisia|african union)\b/.test(v))return "africa";
  if(/\b(oceania|oceanie|australia|australian|new zealand|aotearoa|pacific islands|pacific islander|pacific region|fiji|fijian|samoa|samoan|tonga|tongan|vanuatu|solomon islands|papua new guinea|kiribati|tuvalu|micronesia|palau|marshall islands|nauru|new caledonia|french polynesia)\b/.test(v))return "oceania";
+ if(/\b(buitenland|abroad)\b/.test(v))return "world";
  if(/\b(europe|european|europa|france|frankrijk|germany|german|deutschland|deutsch|duitsland|duits|duitse|saksen|sachsen|berlin|poland|polen|ukraine|russia|rusland|moscow|moskou|kremlin|britain|british|united kingdom|uk|u\.?k\.?|england|scotland|wales|ireland|netherlands|nederland|italy|italie|spain|spanje|sweden|zweden|norway|noorwegen)\b/.test(v))return "europe";
  if(/\b(belgium|belgian|belgie|belgisch|flanders|wallonia|antwerp|ghent|vlaanderen)\b/.test(v))return "belgium";
  return fallback;
