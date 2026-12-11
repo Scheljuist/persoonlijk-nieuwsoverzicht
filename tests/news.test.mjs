@@ -72,6 +72,11 @@ test("region uses story geography before the publisher feed fallback", () => {
   assert.equal(classifyRegion("Belgian cabinet faces confidence vote", "world"), "belgium");
   assert.equal(classifyRegion("U.S. Senate begins vote", "world"), "northAmerica");
   assert.equal(classifyRegion("European Commission proposes new policy", "world"), "europe");
+  assert.equal(classifyRegion("EU leaders meet in Brussels to debate migration rules", "world"), "europe");
+  assert.equal(classifyRegion("European Union announces funding for Brussels transport", "world"), "europe");
+  assert.equal(classifyRegion("European Commission sets EU policy for Brussels street markets", "world"), "europe");
+  assert.equal(classifyRegion("Brussels city council approves a new tram line", "world"), "belgium");
+  assert.equal(classifyRegion("Brussels city council debates EU funding for the tram", "world"), "belgium");
   assert.equal(classifyRegion("Israel's parliament votes on a new government; NPR reports", "usa"), "middleEast");
   assert.equal(classifyRegion("Putin discusses Ukraine in a televised conference", "world"), "europe");
   assert.equal(classifyRegion("UK government announces a new policy", "world"), "europe");
@@ -82,6 +87,13 @@ test("region uses story geography before the publisher feed fallback", () => {
   assert.equal(classifyRegion("Duitsland krijgt nieuwe donorwet", "world"), "europe");
   assert.equal(classifyRegion("Nieuws uit het buitenland", "belgium"), "world");
   assert.equal(classifyRegion("Aid convoy reaches remote town", "world"), "world");
+});
+
+test("classification explanation reflects title-only feed inputs", () => {
+  const xml = `<rss><item><title>EU leaders meet in Brussels</title><link>https://example.test/brussels</link><description>This description is intentionally ignored.</description></item></rss>`;
+  const [article] = parseFeed(xml, {...source, feedUse:"title-only"});
+  assert.equal(article.summary, "");
+  assert.equal(article.classificationBasis, "Brussel-context + kop en bronrubriek");
 });
 
 test("European stories are split by country and EU topic", () => {
@@ -186,9 +198,13 @@ test("worker serves the PWA shell, manifest, and a clear not-found response", as
   const home = await worker.fetch(new Request("https://local.test/"));
   assert.equal(home.status, 200);
   const html = await home.text();
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length, "page IDs must be unique");
+  assert.match(html, /id="sources-card"/);
+  assert.match(html, /id="source-health-list"/);
   assert.match(html, /Scheljuist Media Inc/);
-  assert.match(html, /function isDpgArticle/);
-  assert.match(html, /data-reader-mode="publisher"/);
+  assert.doesNotMatch(html, /data-reader-mode="publisher"/);
+  assert.match(html, /reader-disclosure/);
   assert.match(html, /Euronews/);
   assert.match(html, /POLITICO Europe/);
   assert.match(html, /POLITICO US/);

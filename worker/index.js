@@ -353,7 +353,7 @@ const PAGE = `<!doctype html>
     .region-nav { display: flex; gap: 8px; overflow-x: auto; padding: 3px 0 18px; scrollbar-width: none; }
     .region-nav::-webkit-scrollbar { display: none; }
     .region-tab { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 999px; background: transparent; padding: 9px 16px; cursor: pointer; color: #53606a; font-size: 14px; font-weight: 650; }
-    .region-tab[aria-selected="true"] { color: white; border-color: var(--green); background: var(--green); }
+    .region-tab[aria-pressed="true"] { color: white; border-color: var(--green); background: var(--green); }
     .europe-nav { display: flex; gap: 7px; overflow-x: auto; margin: -7px 0 16px; padding: 2px 0 7px; scrollbar-width: thin; }
     .europe-tab { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 999px; background: var(--white); padding: 7px 11px; cursor: pointer; color: #53605a; font-size: 12px; font-weight: 650; }
     .europe-tab[aria-pressed="true"] { border-color: #9bb9ad; color: #285447; background: var(--green-light); }
@@ -458,7 +458,7 @@ const PAGE = `<!doctype html>
     .refresh:hover { color:var(--green); border-color:var(--green); background:#eef3f7; }
     .region-nav { gap:9px; padding-bottom:16px; }
     .region-tab { border-color:#d6dfe6; background:#fff; color:#40566a; }
-    .region-tab[aria-selected="true"] { color:#fff; background:var(--green); border-color:var(--green); box-shadow:0 2px 6px rgba(16,43,70,.15); }
+    .region-tab[aria-pressed="true"] { color:#fff; background:var(--green); border-color:var(--green); box-shadow:0 2px 6px rgba(16,43,70,.15); }
     .europe-tab[aria-pressed="true"] { border-color:#b9c9d8; color:var(--green); background:#e9f0f7; }
     .state-line { min-height:32px; color:#526478; }
     .state-line .state-dot { background:#3c8068; }
@@ -506,6 +506,7 @@ const PAGE = `<!doctype html>
     .reader-content { max-width:790px; margin:0 auto; padding:clamp(24px,5vw,58px); }
     .reader-content h2 { color:#14283d; font-size:clamp(30px,5.4vw,46px); letter-spacing:-.025em; }
     .reader-byline { color:#5d7082; line-height:1.65; }
+    .reader-disclosure { margin:10px 0 16px; color:#65778a; font-size:13px; line-height:1.5; }
     .reader-original { color:#a94737; border-bottom:1px solid #ecc4ba; padding-bottom:2px; }
     .reader-photo { max-height:70vh; object-fit:contain; }
     .reader-credit { color:#738292; }
@@ -625,25 +626,26 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
  .story h3 .reader-trigger{background:transparent}
 }
 
+  @media(max-width:640px){.masthead{flex-wrap:wrap}.top-nav{order:3;flex:0 0 100%;width:100%;height:32px;display:flex;gap:20px}.top-nav a{height:32px;padding:0 4px}.region-nav{scrollbar-width:thin}.region-nav::-webkit-scrollbar{display:block;height:4px}.region-nav::-webkit-scrollbar-thumb{background:#aab8c9;border-radius:4px}}
   </style>
 </head>
 <body>
   <main class="shell">
     <header class="masthead">
       <div class="brand"><img class="brand-logo" src="/brand.svg" alt="Scheljuist Media Inc"><h1 class="visually-hidden">Scheljuist Media Inc</h1></div>
-      <nav class="top-nav" aria-label="Hoofdnavigatie"><a href="#news-section" aria-current="page">Nieuws</a><a href="#sources">Bronnen</a></nav>
+      <nav class="top-nav" aria-label="Hoofdnavigatie"><a href="#news-section" aria-current="page">Nieuws</a><a href="#sources-card">Bronnen</a></nav>
       <div class="header-actions"><div class="update-box"><button class="refresh" id="refresh" type="button" aria-label="Ververs nieuws">⟳</button><div class="update-time" id="updated">Nog niet bijgewerkt<strong>—</strong></div></div><div class="private-note"><span class="lock" aria-hidden="true"></span>Privé</div></div>
     </header>
     <nav class="region-nav" aria-label="Nieuwsregio">
-      <button class="region-tab" data-region="belgium" aria-selected="true">België</button>
-      <button class="region-tab" data-region="europe" aria-selected="false">Europa</button>
-      <button class="region-tab" data-region="northAmerica" aria-selected="false">Noord-Amerika</button>
-      <button class="region-tab" data-region="asia" aria-selected="false">Azië</button>
-      <button class="region-tab" data-region="southAmerica" aria-selected="false">Zuid-Amerika</button>
-      <button class="region-tab" data-region="middleEast" aria-selected="false">Midden-Oosten</button>
-      <button class="region-tab" data-region="africa" aria-selected="false">Afrika</button>
-      <button class="region-tab" data-region="oceania" aria-selected="false">Oceanië</button>
-      <button class="region-tab" data-region="world" aria-selected="false">Wereld</button>
+      <button class="region-tab" data-region="belgium" aria-pressed="true">België</button>
+      <button class="region-tab" data-region="europe" aria-pressed="false">Europa</button>
+      <button class="region-tab" data-region="northAmerica" aria-pressed="false">Noord-Amerika</button>
+      <button class="region-tab" data-region="asia" aria-pressed="false">Azië</button>
+      <button class="region-tab" data-region="southAmerica" aria-pressed="false">Zuid-Amerika</button>
+      <button class="region-tab" data-region="middleEast" aria-pressed="false">Midden-Oosten</button>
+      <button class="region-tab" data-region="africa" aria-pressed="false">Afrika</button>
+      <button class="region-tab" data-region="oceania" aria-pressed="false">Oceanië</button>
+      <button class="region-tab" data-region="world" aria-pressed="false">Wereld</button>
     </nav>
     <nav class="europe-nav" id="europe-nav" aria-label="Onderverdeling van Europees nieuws" hidden style="display:none!important">
       <button class="europe-tab" data-europe-section="all" aria-pressed="true">Alle Europa</button>
@@ -670,7 +672,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
       </section>
       <aside class="side">
         
-        <section class="side-card" id="sources"><h2>Bronnenstatus</h2><ul class="source-health" id="sources"><li>De feedstatus verschijnt na de eerste update.</li></ul></section>
+        <section class="side-card" id="sources-card"><h2>Bronnenstatus</h2><ul class="source-health" id="source-health-list"><li>De feedstatus verschijnt na de eerste update.</li></ul></section>
         <section class="side-card"><h2>Uitgeverswebsites</h2><p>Open een uitgever om het volledige artikel en de context te lezen.</p><ul class="source-links" style="margin-top:10px"><li><a href="https://www.euronews.com/" target="_blank" rel="noopener noreferrer">Euronews</a></li><li><a href="https://www.politico.eu/" target="_blank" rel="noopener noreferrer">POLITICO Europe</a></li><li><a href="https://www.politico.com/" target="_blank" rel="noopener noreferrer">POLITICO US</a></li><li><a href="https://edition.cnn.com/" target="_blank" rel="noopener noreferrer">CNN · momenteel alleen als link</a></li><li><a href="https://www.vrt.be/vrtnws/nl/" target="_blank" rel="noopener noreferrer">VRT NWS</a></li><li><a href="https://allafrica.com/africa/" target="_blank" rel="noopener noreferrer">AllAfrica · feedcategorie Afrika</a></li></ul><p style="margin-top:9px">De koppen, publicatietijden en links van Euronews, POLITICO en VRT komen uit de RSS-feeds. CNN heeft momenteel geen actuele officiële RSS-feed die nieuwsberichten aanlevert.</p></section>
         <section class="side-card"><h2>Hoe de selectie werkt</h2><p>Meerdere bronnen over een vergelijkbare kop komen samen. Verhalen met meer verschillende bronnen en recentere publicaties staan eerder. Politiek wordt met herkenbare trefwoorden gemarkeerd; dat is geen oordeel over de kwaliteit of het belang.</p></section>
       </aside>
@@ -690,15 +692,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
     let updating = false;
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const dateLabel = (iso) => { if (!iso) return "Tijdstip onbekend"; const d = new Date(iso); return Number.isNaN(+d) ? "Tijdstip onbekend" : new Intl.DateTimeFormat("nl-BE", {dateStyle:"medium", timeStyle:"short"}).format(d); };
-    function isDpgArticle(link) {
-      try {
-        const host = new URL(link).hostname.toLowerCase();
-        return ["hln.be","nieuwsblad.be","demorgen.be","standaard.be"]
-          .some(domain => host === domain || host.endsWith("." + domain));
-      } catch { return false; }
-    }
     function render() {
-      document.querySelectorAll(".region-tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.region === activeRegion)));
+      document.querySelectorAll(".region-tab").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.region === activeRegion)));
       document.getElementById("region-title").textContent = regionNames[activeRegion];
       const europeNav = document.getElementById("europe-nav"); const showEuropeNav = activeRegion === "europe"; europeNav.hidden = !showEuropeNav; europeNav.setAttribute("aria-hidden", String(!showEuropeNav)); europeNav.style.setProperty("display", showEuropeNav ? "flex" : "none", "important");
       const northAmericaNav = document.getElementById("northamerica-nav"); const showNorthAmericaNav = activeRegion === "northAmerica"; northAmericaNav.hidden = !showNorthAmericaNav; northAmericaNav.setAttribute("aria-hidden", String(!showNorthAmericaNav)); northAmericaNav.style.setProperty("display", showNorthAmericaNav ? "flex" : "none", "important");
@@ -728,9 +723,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
         const sourceRows=group.articles.map(a=>'<li><a href="'+esc(a.link)+'" target="_blank" rel="noopener noreferrer">'+esc(a.source)+': '+esc(a.title)+' ↗</a><span>Bron gevestigd in '+esc(a.origin)+' · '+esc(dateLabel(a.published))+'</span></li>').join("");
         const feedSummary=primary.summary?'<p class="summary">'+esc(primary.summary)+'</p>':"";
         const rationale=primary.classificationBasis?'<p class="classification-note">Regio ingedeeld op basis van '+esc(primary.classificationBasis)+'.</p>':"";
-        const headline=isDpgArticle(primary.link)
-          ? '<a class="reader-trigger" data-reader-mode="publisher" href="'+esc(primary.link)+'" target="_blank" rel="noopener noreferrer">'+esc(primary.title)+' <span aria-label="Open bij uitgever">↗</span></a>'
-          : '<button class="reader-trigger" type="button" data-reader-url="'+esc(primary.link)+'" data-reader-title="'+esc(primary.title)+'" data-reader-source="'+esc(primary.source)+'" data-reader-origin="'+esc(primary.origin)+'" data-reader-date="'+esc(primary.published||"")+'">'+esc(primary.title)+'</button>';
+        const headline='<button class="reader-trigger" type="button" data-reader-url="'+esc(primary.link)+'" data-reader-title="'+esc(primary.title)+'" data-reader-source="'+esc(primary.source)+'" data-reader-origin="'+esc(primary.origin)+'" data-reader-date="'+esc(primary.published||"")+'">'+esc(primary.title)+'</button>';
         return '<article class="story">'+image+'<div class="story-top"><div class="story-tags">'+tags+'</div><p class="story-meta">'+esc(primary.source)+' · bron gevestigd in '+esc(primary.origin)+' · '+esc(dateLabel(primary.published))+'</p><h3>'+headline+'</h3>'+rationale+'</div><details class="article-list"><summary>'+group.articles.length+' oorspronkelijke '+(group.articles.length===1?'bron':'bronnen')+'</summary><ul>'+sourceRows+'</ul></details></article>';
       }).join("");
     }
@@ -739,7 +732,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
       el.innerHTML = '<span class="state-dot"></span><span>' + esc(text) + '</span>';
     }
     function updateSourceHealth(sources) {
-      document.getElementById("sources").innerHTML = sources.map(s => '<li><span class="health-dot' + (s.ok ? "" : " off") + '"></span><span>' + esc(s.name) + '</span><span class="health-state">' + (s.ok ? s.items + " berichten" : "tijdelijk niet beschikbaar") + '</span></li>').join("");
+      document.getElementById("source-health-list").innerHTML = sources.map(s => '<li><span class="health-dot' + (s.ok ? "" : " off") + '"></span><span>' + esc(s.name) + '</span><span class="health-state">' + (s.ok ? s.items + " berichten" : "tijdelijk niet beschikbaar") + '</span></li>').join("");
     }
     async function refreshNews() {
       if (updating) return;
@@ -781,7 +774,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
         const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'Artikel is niet beschikbaar.');
         const published=data.published?dateLabel(data.published):dateLabel(trigger.dataset.readerDate),author=data.author?' · '+esc(data.author):'';
         const image=data.image&&!String(data.bodyHtml||"").includes("<img")?'<img class="reader-photo" src="'+esc(data.image)+'" alt="'+esc(data.imageAlt||data.title)+'">'+(data.imageCredit?'<p class="reader-credit">Foto: '+esc(data.imageCredit)+'</p>':''):'';
-        const html='<h2>'+esc(data.title||trigger.dataset.readerTitle)+'</h2><p class="reader-byline">'+esc(trigger.dataset.readerSource)+' · bron gevestigd in '+esc(trigger.dataset.readerOrigin)+' · '+esc(published)+author+'</p><a class="reader-original" href="'+esc(articleUrl)+'" target="_blank" rel="noopener noreferrer">Naar het oorspronkelijke artikel ↗</a>'+image+'<div class="reader-body">'+data.bodyHtml+'</div>';
+        const html='<h2>'+esc(data.title||trigger.dataset.readerTitle)+'</h2><p class="reader-byline">'+esc(trigger.dataset.readerSource)+' · bron gevestigd in '+esc(trigger.dataset.readerOrigin)+' · '+esc(published)+author+'</p><p class="reader-disclosure">De uitgever bepaalt welke tekst beschikbaar is. Controleer het origineel als onderdelen ontbreken.</p><a class="reader-original" href="'+esc(articleUrl)+'" target="_blank" rel="noopener noreferrer">Naar het oorspronkelijke artikel ↗</a>'+image+'<div class="reader-body">'+data.bodyHtml+'</div>';
         readerCache.set(articleUrl,html);readerBody.innerHTML=html;
       }catch(error){readerBody.innerHTML='<h2>'+esc(trigger.dataset.readerTitle)+'</h2><div class="reader-error"><p>'+esc(error.message||'De volledige artikeltekst is nu niet toegankelijk.')+'</p><a class="reader-original" href="'+esc(articleUrl)+'" target="_blank" rel="noopener noreferrer">Open het oorspronkelijke artikel bij '+esc(trigger.dataset.readerSource)+' ↗</a></div>';}
     });
@@ -890,7 +883,7 @@ function parseFeed(xml, source) {
       region: classifyRegion(`${title} ${summary}`, source.region),
       europeSection: classifyEuropeSection(`${title} ${summary}`, source.europeSectionFallback || "other"),
       northAmericaSection: classifyNorthAmericaSection(`${title} ${summary}`, source.northAmericaSectionFallback || "other"),
-      classificationBasis: /brussels|bruxelles|brussel/i.test(title+" "+summary) ? "Brussel-context + bronrubriek" : "kop, feedomschrijving en bronrubriek",
+      classificationBasis: /brussels|bruxelles|brussel/i.test(title+" "+summary) ? (source.feedUse === "description" && summary ? "Brussel-context, feedomschrijving en bronrubriek" : "Brussel-context + kop en bronrubriek") : (source.feedUse === "description" && summary ? "kop, feedomschrijving en bronrubriek" : "kop en bronrubriek"),
       topics: classifyTopics(title),
       domain: new URL(safeHttpUrl(link)).hostname.replace(/^www\./, ""),
     };
@@ -955,8 +948,10 @@ function safeHttpUrl(value) {
 
 function classifyRegion(text, fallback="world") {
  const v=stripMarkup(decodeXml(text)).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
- const local=/\b(brussels|bruxelles|brussel)\b/.test(v)&&/\b(mayor|burgemeester|city council|commune|municipal|straat|street|wijk|neighborhood|tram|metro|brussels city|stad brussel)\b/.test(v);
+ const localInstitution=/\b(mayor|burgemeester|city council|commune|municipal|gemeenteraad|city of brussels|brussels city|stad brussel)\b/.test(v);
+ const local=/\b(brussels|bruxelles|brussel)\b/.test(v)&&/\b(mayor|burgemeester|city council|commune|municipal|straat|street|wijk|neighborhood|tram|metro|brussels city|stad brussel|gemeenteraad)\b/.test(v);
  const eu=/\b(european union|europese unie|european commission|european parliament|european council|eu policy|eu rules|eu law|eu regulation|eu ministers|eu leaders|europese commissie|europees parlement|europese raad)\b/.test(v);
+ if(eu&&!localInstitution)return "europe";
  if(local)return "belgium";
  if(eu)return "europe";
  if(/\b(israel\w*|israele\w*|israeli\w*|netanyahu|eisenkot|gaza|palestin\w*|west bank|hamas|hezbollah|iran\w*|iraq\w*|syria\w*|lebanon\w*|jordan|yemen|saudi arabia|qatar|bahrain|kuwait|oman|united arab emirates|uae|emirati|emirates|middle east|mideast|persian gulf)\b/.test(v))return "middleEast";
