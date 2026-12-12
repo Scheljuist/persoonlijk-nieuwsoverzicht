@@ -54,7 +54,6 @@ export function classifyRegions({title="",intro="",body="",categories=[],feedReg
  for(const [region,re] of Object.entries(patterns)) if(relevant(re)) add(region,"Regionale staat of actor speelt inhoudelijke rol");
  const global=/\b(global(?:ly)?|worldwide|around the world|global economy|global warming|global climate|global pandemic|world health organization|united nations|un security council|wereldwijd|wereldwijde|wereldgezondheidsorganisatie)\b/i;
  if(match(global,titleText)||match(global,cats)||sentences.some(s=>match(global,s)&&match(event,s))) add("world","Expliciet wereldwijd onderwerp of mondiale instelling");
- if(["belgium","europe","northAmerica","asia","southAmerica","middleEast","africa","oceania"].includes(feedRegionHint)) add(feedRegionHint,"Expliciete geografische RSS-rubriek");
  const result=[...regions], hasMoreThanTitle=Boolean(intro||body||cats);
  const europeSection=!result.includes("europe")?"other":mappedEuropeSection!=="other"?mappedEuropeSection:match(eu,titleText)||sentences.some(s=>match(eu,s)&&match(event,s))?"eu":
   relevant(/\b(netherlands|dutch|nederland|holland|hague|den haag|amsterdam)\b/i)?"netherlands":
