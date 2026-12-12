@@ -5,6 +5,8 @@ const SOURCES = [
     name: "Global News · Canada",
     origin: "Canada",
     region: "northAmerica",
+    filterRegion: "northAmerica",
+    filterSection: "canada",
     northAmericaSectionFallback: "canada",
     url: "https://globalnews.ca/canada/feed/",
     feedUse: "title-only",
@@ -15,6 +17,8 @@ const SOURCES = [
     name: "La Jornada · Política",
     origin: "Mexico",
     region: "northAmerica",
+    filterRegion: "northAmerica",
+    filterSection: "mexico",
     northAmericaSectionFallback: "mexico",
     url: "https://www.jornada.com.mx/services/feeds/rss/politica",
     feedUse: "title-only",
@@ -25,6 +29,7 @@ const SOURCES = [
     name: "MercoPress · Latin America",
     origin: "Uruguay",
     region: "southAmerica",
+    filterRegion: "southAmerica",
     url: "https://en.mercopress.com/rss/latin-america",
     feedUse: "title-only",
     images: false,
@@ -34,6 +39,8 @@ const SOURCES = [
     name: "Le Monde · Politique",
     origin: "Frankrijk",
     region: "europe",
+    filterRegion: "europe",
+    filterSection: "france",
     europeSectionFallback: "france",
     url: "https://www.lemonde.fr/politique/rss_full.xml",
     feedUse: "title-only",
@@ -44,6 +51,7 @@ const SOURCES = [
     name: "Le Monde · Asie-Pacifique",
     origin: "Frankrijk",
     region: "asia",
+    filterRegion: "asia",
     url: "https://www.lemonde.fr/asie-pacifique/rss_full.xml",
     feedUse: "title-only",
     images: false,
@@ -53,6 +61,7 @@ const SOURCES = [
     name: "Le Monde · Proche-Orient",
     origin: "Frankrijk",
     region: "middleEast",
+    filterRegion: "middleEast",
     url: "https://www.lemonde.fr/proche-orient/rss_full.xml",
     feedUse: "title-only",
     images: false,
@@ -62,6 +71,8 @@ const SOURCES = [
     name: "EL PAÍS · España",
     origin: "Spanje",
     region: "europe",
+    filterRegion: "europe",
+    filterSection: "spain",
     europeSectionFallback: "spain",
     url: "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada",
     feedUse: "title-only",
@@ -72,6 +83,8 @@ const SOURCES = [
     name: "EL PAÍS · México",
     origin: "Spanje",
     region: "northAmerica",
+    filterRegion: "northAmerica",
+    filterSection: "mexico",
     northAmericaSectionFallback: "mexico",
     url: "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/mexico/portada",
     feedUse: "title-only",
@@ -82,6 +95,8 @@ const SOURCES = [
     name: "Rai News · Italia",
     origin: "Italië",
     region: "europe",
+    filterRegion: "europe",
+    filterSection: "italy",
     europeSectionFallback: "italy",
     url: "https://www.rainews.it/rss/ultimora",
     feedUse: "title-only",
@@ -92,6 +107,7 @@ const SOURCES = [
     name: "De Standaard",
     origin: "België",
     region: "belgium",
+    filterRegion: "belgium",
     url: "https://www.standaard.be/rss/",
     feedUse: "title-only",
   },
@@ -100,6 +116,8 @@ const SOURCES = [
     name: "NPR News",
     origin: "Verenigde Staten",
     region: "northAmerica",
+    filterRegion: "northAmerica",
+    filterSection: "usa",
     northAmericaSectionFallback: "usa",
     url: "https://feeds.npr.org/1001/rss.xml",
     feedUse: "description",
@@ -109,6 +127,8 @@ const SOURCES = [
     name: "The Guardian · Europe",
     origin: "Verenigd Koninkrijk",
     region: "europe",
+    filterRegion: "europe",
+    filterSection: "eu",
     url: "https://www.theguardian.com/world/europe-news/rss",
     feedUse: "description",
   },
@@ -117,6 +137,8 @@ const SOURCES = [
     name: "The Guardian · US",
     origin: "Verenigd Koninkrijk",
     region: "northAmerica",
+    filterRegion: "northAmerica",
+    filterSection: "usa",
     northAmericaSectionFallback: "usa",
     url: "https://www.theguardian.com/us-news/rss",
     feedUse: "description",
@@ -126,6 +148,8 @@ const SOURCES = [
     name: "The Guardian · World",
     origin: "Verenigd Koninkrijk",
     region: "world",
+    filterRegion: "europe",
+    filterSection: "uk",
     url: "https://www.theguardian.com/world/rss",
     feedUse: "description",
   },
@@ -134,6 +158,8 @@ const SOURCES = [
     name: "NOS · Politiek",
     origin: "Nederland",
     region: "europe",
+    filterRegion: "europe",
+    filterSection: "netherlands",
     url: "https://feeds.nos.nl/nosnieuwspolitiek",
     feedUse: "title-only",
     europeSectionFallback: "netherlands",
@@ -143,6 +169,8 @@ const SOURCES = [
     name: "NOS · Buitenland",
     origin: "Nederland",
     region: "world",
+    filterRegion: "europe",
+    filterSection: "netherlands",
     url: "https://feeds.nos.nl/nosnieuwsbuitenland",
     feedUse: "title-only",
   },
@@ -151,6 +179,8 @@ const SOURCES = [
     name: "tagesschau.de · Ausland",
     origin: "Duitsland",
     region: "world",
+    filterRegion: "europe",
+    filterSection: "germany",
     url: "https://www.tagesschau.de/ausland/index~rss2.xml",
     feedUse: "title-only",
   },
@@ -159,6 +189,8 @@ const SOURCES = [
     name: "Euronews · EU-nieuws",
     origin: "Frankrijk",
     region: "europe",
+    filterRegion: "europe",
+    filterSection: "eu",
     url: "https://www.euronews.com/rss?format=mrss&level=theme&name=european-union",
     feedUse: "title-only",
   },
@@ -167,6 +199,8 @@ const SOURCES = [
     name: "Euronews · Wereld",
     origin: "Frankrijk",
     region: "world",
+    filterRegion: "europe",
+    filterSection: "eu",
     url: "https://www.euronews.com/rss?format=mrss&level=theme&name=news",
     feedUse: "title-only",
   },
@@ -175,6 +209,8 @@ const SOURCES = [
     name: "POLITICO Europe",
     origin: "België",
     region: "europe",
+    filterRegion: "europe",
+    filterSection: "eu",
     url: "https://www.politico.eu/feed/",
     feedUse: "title-only",
   },
@@ -183,6 +219,8 @@ const SOURCES = [
     name: "POLITICO US",
     origin: "Verenigde Staten",
     region: "northAmerica",
+    filterRegion: "northAmerica",
+    filterSection: "usa",
     northAmericaSectionFallback: "usa",
     url: "https://rss.politico.com/politics-news.xml",
     feedUse: "title-only",
@@ -192,6 +230,7 @@ const SOURCES = [
     name: "HLN",
     origin: "België",
     region: "belgium",
+    filterRegion: "belgium",
     url: "https://www.hln.be/home/rss.xml",
     feedUse: "title-only",
   },
@@ -200,6 +239,7 @@ const SOURCES = [
     name: "Het Nieuwsblad",
     origin: "België",
     region: "belgium",
+    filterRegion: "belgium",
     url: "https://www.nieuwsblad.be/Nieuws/feed.xml",
     feedUse: "title-only",
   },
@@ -208,6 +248,7 @@ const SOURCES = [
     name: "De Morgen",
     origin: "België",
     region: "belgium",
+    filterRegion: "belgium",
     url: "https://www.demorgen.be/rss.xml",
     feedUse: "title-only",
   },
@@ -216,6 +257,7 @@ const SOURCES = [
     name: "Africanews",
     origin: "Frankrijk",
     region: "africa",
+    filterRegion: "africa",
     url: "https://www.africanews.com/feed/rss",
     feedUse: "title-only",
     images: false,
@@ -225,6 +267,7 @@ const SOURCES = [
     name: "AllAfrica · Africa",
     origin: "Meerdere Afrikaanse landen",
     region: "africa",
+    filterRegion: "africa",
     url: "https://allafrica.com/tools/headlines/rdf/africa/headlines.rdf",
     feedUse: "title-only",
     images: false,
@@ -234,6 +277,7 @@ const SOURCES = [
     name: "BBC News · Africa",
     origin: "Verenigd Koninkrijk",
     region: "africa",
+    filterRegion: "africa",
     url: "https://feeds.bbci.co.uk/news/world/africa/rss.xml",
     feedUse: "title-only",
     images: false,
@@ -243,6 +287,7 @@ const SOURCES = [
     name: "News24 · Africa",
     origin: "Zuid-Afrika",
     region: "africa",
+    filterRegion: "africa",
     url: "https://www.news24.com/news24RSSFeed/0%2C%2C11%2C00.xml",
     feedUse: "title-only",
     images: false,
@@ -252,6 +297,7 @@ const SOURCES = [
     name: "Le Monde · Africa",
     origin: "Frankrijk",
     region: "africa",
+    filterRegion: "africa",
     url: "https://www.lemonde.fr/en/le-monde-africa/rss_full.xml",
     feedUse: "title-only",
     images: false,
@@ -261,6 +307,8 @@ const SOURCES = [
     name: "SBS News · Australia",
     origin: "Australië",
     region: "oceania",
+    filterRegion: "oceania",
+    filterSection: "australia",
     url: "https://www.sbs.com.au/news/topic/australia/feed",
     feedUse: "title-only",
     images: false,
@@ -270,6 +318,8 @@ const SOURCES = [
     name: "The Guardian · Australia",
     origin: "Australië",
     region: "oceania",
+    filterRegion: "oceania",
+    filterSection: "australia",
     url: "https://www.theguardian.com/australia-news/rss",
     feedUse: "title-only",
     images: false,
@@ -279,6 +329,8 @@ const SOURCES = [
     name: "The Conversation · Australia",
     origin: "Australië",
     region: "oceania",
+    filterRegion: "oceania",
+    filterSection: "australia",
     url: "https://theconversation.com/au/articles.atom",
     feedUse: "title-only",
     images: false,
@@ -288,6 +340,8 @@ const SOURCES = [
     name: "The Conversation · New Zealand",
     origin: "Nieuw-Zeeland",
     region: "oceania",
+    filterRegion: "oceania",
+    filterSection: "newZealand",
     url: "https://theconversation.com/nz/articles.atom",
     feedUse: "title-only",
     images: false,
@@ -297,8 +351,201 @@ const SOURCES = [
     name: "VRT NWS",
     origin: "België",
     region: "belgium",
+    filterRegion: "belgium",
     url: "https://www.vrt.be/vrtnws/nl.rss.articles.xml",
     feedUse: "title-only",
+  },
+  {
+    id: "france24-france",
+    name: "France24 · France",
+    origin: "Frankrijk",
+    region: "europe",
+    filterRegion: "europe",
+    filterSection: "france",
+    url: "https://www.france24.com/fr/france/rss",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "france24-europe",
+    name: "France24 · Europe",
+    origin: "Frankrijk",
+    region: "europe",
+    filterRegion: "europe",
+    filterSection: "eu",
+    url: "https://www.france24.com/fr/europe/rss",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "france24-middle-east",
+    name: "France24 · Moyen-Orient",
+    origin: "Frankrijk",
+    region: "middleEast",
+    filterRegion: "middleEast",
+    url: "https://www.france24.com/fr/moyen-orient/rss",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "france24-africa",
+    name: "France24 · Afrique",
+    origin: "Frankrijk",
+    region: "africa",
+    filterRegion: "africa",
+    url: "https://www.france24.com/fr/afrique/rss",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "france24-americas",
+    name: "France24 · Amériques",
+    origin: "Frankrijk",
+    region: "northAmerica",
+    filterRegion: "northAmerica",
+    url: "https://www.france24.com/fr/ameriques/rss",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "france24-asia",
+    name: "France24 · Asie-Pacifique",
+    origin: "Frankrijk",
+    region: "asia",
+    filterRegion: "asia",
+    url: "https://www.france24.com/fr/asie-pacifique/rss",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "lemonde-english",
+    name: "Le Monde · English",
+    origin: "Frankrijk",
+    region: "europe",
+    filterRegion: "europe",
+    filterSection: "france",
+    url: "https://www.lemonde.fr/en/international/rss_full.xml",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "rtbf-be",
+    name: "RTBF",
+    origin: "België",
+    region: "belgium",
+    filterRegion: "belgium",
+    url: "https://rss.rtbf.be/article/rss/rtbfinfo_homepage.xml",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "cbc-canada",
+    name: "CBC News · Canada",
+    origin: "Canada",
+    region: "northAmerica",
+    filterRegion: "northAmerica",
+    filterSection: "canada",
+    url: "https://rss.cbc.ca/lineup/canada.xml",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "spiegel-de",
+    name: "Der Spiegel",
+    origin: "Duitsland",
+    region: "europe",
+    filterRegion: "europe",
+    filterSection: "germany",
+    url: "https://www.spiegel.de/schlagzeilen/index.rss",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "zdf-de",
+    name: "ZDFheute",
+    origin: "Duitsland",
+    region: "europe",
+    filterRegion: "europe",
+    filterSection: "germany",
+    url: "https://www.zdf.de/rss/zdf/nachrichten",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "welt-de",
+    name: "WELT",
+    origin: "Duitsland",
+    region: "europe",
+    filterRegion: "europe",
+    filterSection: "germany",
+    url: "https://www.welt.de/feeds/latest.rss",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "sky-uk",
+    name: "Sky News · UK",
+    origin: "Verenigd Koninkrijk",
+    region: "europe",
+    filterRegion: "europe",
+    filterSection: "uk",
+    url: "https://feeds.skynews.com/feeds/rss/uk.xml",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "guardian-uk",
+    name: "The Guardian · UK",
+    origin: "Verenigd Koninkrijk",
+    region: "europe",
+    filterRegion: "europe",
+    filterSection: "uk",
+    url: "https://www.theguardian.com/uk/rss",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "telegraph-uk",
+    name: "The Telegraph",
+    origin: "Verenigd Koninkrijk",
+    region: "europe",
+    filterRegion: "europe",
+    filterSection: "uk",
+    url: "https://www.telegraph.co.uk/rss.xml",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "independent-uk",
+    name: "The Independent",
+    origin: "Verenigd Koninkrijk",
+    region: "europe",
+    filterRegion: "europe",
+    filterSection: "uk",
+    url: "https://www.independent.co.uk/rss",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "nu-nl",
+    name: "NU.nl",
+    origin: "Nederland",
+    region: "europe",
+    filterRegion: "europe",
+    filterSection: "netherlands",
+    url: "https://www.nu.nl/rss/Algemeen",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
+    id: "plenglish-southamerica",
+    name: "Prensa Latina · English",
+    origin: "Cuba",
+    region: "southAmerica",
+    filterRegion: "southAmerica",
+    url: "https://www.plenglish.com/feed/",
+    feedUse: "title-only",
+    images: false,
   },
 ];
 
@@ -634,38 +881,14 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
       <nav class="top-nav" aria-label="Hoofdnavigatie"><a href="#news-section" aria-current="page">Nieuws</a><a href="#sources">Bronnen</a></nav>
       <div class="header-actions"><div class="update-box"><button class="refresh" id="refresh" type="button" aria-label="Ververs nieuws">⟳</button><div class="update-time" id="updated">Nog niet bijgewerkt<strong>—</strong></div></div><div class="private-note"><span class="lock" aria-hidden="true"></span>Privé</div></div>
     </header>
-    <nav class="region-nav" aria-label="Nieuwsregio">
-      <button class="region-tab" data-region="belgium" aria-selected="true">België</button>
-      <button class="region-tab" data-region="europe" aria-selected="false">Europa</button>
-      <button class="region-tab" data-region="northAmerica" aria-selected="false">Noord-Amerika</button>
-      <button class="region-tab" data-region="asia" aria-selected="false">Azië</button>
-      <button class="region-tab" data-region="southAmerica" aria-selected="false">Zuid-Amerika</button>
-      <button class="region-tab" data-region="middleEast" aria-selected="false">Midden-Oosten</button>
-      <button class="region-tab" data-region="africa" aria-selected="false">Afrika</button>
-      <button class="region-tab" data-region="oceania" aria-selected="false">Oceanië</button>
-      <button class="region-tab" data-region="world" aria-selected="false">Wereld</button>
-    </nav>
-    <nav class="europe-nav" id="europe-nav" aria-label="Onderverdeling van Europees nieuws" hidden style="display:none!important">
-      <button class="europe-tab" data-europe-section="all" aria-pressed="true">Alle Europa</button>
-      <button class="europe-tab" data-europe-section="netherlands" aria-pressed="false">Nederland</button>
-      <button class="europe-tab" data-europe-section="germany" aria-pressed="false">Duitsland</button>
-      <button class="europe-tab" data-europe-section="uk" aria-pressed="false">Verenigd Koninkrijk</button>
-      <button class="europe-tab" data-europe-section="france" aria-pressed="false">Frankrijk</button>
-      <button class="europe-tab" data-europe-section="spain" aria-pressed="false">Spanje</button>
-      <button class="europe-tab" data-europe-section="italy" aria-pressed="false">Italië</button>
-      <button class="europe-tab" data-europe-section="eu" aria-pressed="false">Europese Unie</button>
-      <button class="europe-tab" data-europe-section="other" aria-pressed="false">Andere Europese landen</button>
-    </nav>
-    <nav class="europe-nav" id="northamerica-nav" aria-label="Onderverdeling van Noord-Amerika" hidden style="display:none!important">
-      <button class="europe-tab" data-northamerica-section="all" aria-pressed="true">Alle Noord-Amerika</button>
-      <button class="europe-tab" data-northamerica-section="canada" aria-pressed="false">Canada</button>
-      <button class="europe-tab" data-northamerica-section="usa" aria-pressed="false">Verenigde Staten</button>
-      <button class="europe-tab" data-northamerica-section="mexico" aria-pressed="false">Mexico</button>
-    </nav>
-    <p class="state-line" id="status" role="status" aria-live="polite"><span class="state-dot"></span><span>Nieuws wordt opgehaald…</span></p>
+    <nav class="region-nav" aria-label="Nieuwsregio"><button class="region-tab" data-region="all" aria-selected="true">Alle nieuws</button><button class="region-tab" data-region="belgium">België</button><button class="region-tab" data-region="europe">Europa</button><button class="region-tab" data-region="northAmerica">Noord-Amerika</button><button class="region-tab" data-region="southAmerica">Zuid-Amerika</button><button class="region-tab" data-region="asia">Azië</button><button class="region-tab" data-region="middleEast">Midden-Oosten</button><button class="region-tab" data-region="africa">Afrika</button><button class="region-tab" data-region="oceania">Oceanië</button></nav>
+<nav class="europe-nav" id="europe-nav" aria-label="Onderverdeling van Europees nieuws" hidden style="display:none!important"><button class="europe-tab" data-europe-section="all">Alle Europa</button><button class="europe-tab" data-europe-section="netherlands">Nederland</button><button class="europe-tab" data-europe-section="germany">Duitsland</button><button class="europe-tab" data-europe-section="uk">Verenigd Koninkrijk</button><button class="europe-tab" data-europe-section="france">Frankrijk</button><button class="europe-tab" data-europe-section="spain">Spanje</button><button class="europe-tab" data-europe-section="italy">Italië</button><button class="europe-tab" data-europe-section="eu">Europese Unie</button><button class="europe-tab" data-europe-section="other">Andere Europese landen</button></nav>
+<nav class="europe-nav" id="northamerica-nav" aria-label="Onderverdeling van Noord-Amerika" hidden style="display:none!important"><button class="europe-tab" data-northamerica-section="all">Alle Noord-Amerika</button><button class="europe-tab" data-northamerica-section="canada">Canada</button><button class="europe-tab" data-northamerica-section="usa">Verenigde Staten</button><button class="europe-tab" data-northamerica-section="mexico">Mexico</button></nav>
+<nav class="europe-nav" id="oceania-nav" aria-label="Onderverdeling van Oceanië" hidden style="display:none!important"><button class="europe-tab" data-oceania-section="all">Alle Oceanië</button><button class="europe-tab" data-oceania-section="australia">Australië</button><button class="europe-tab" data-oceania-section="newZealand">Nieuw-Zeeland</button></nav>
+<p class="state-line" id="status" role="status" aria-live="polite"><span class="state-dot"></span><span>Nieuws wordt opgehaald…</span></p>
     <div class="layout">
       <section id="news-section" aria-labelledby="region-title">
-        <div class="section-heading"><h2 id="region-title">België</h2><span class="count" id="story-count"></span></div>
+        <div class="section-heading"><h2 id="region-title">Alle nieuws</h2><span class="count" id="story-count"></span></div>
         <div class="stories" id="stories"><div class="empty"><strong>Even geduld</strong>De eerste nieuwsfeeds worden opgehaald.</div></div>
       </section>
       <aside class="side">
@@ -675,17 +898,19 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
         <section class="side-card"><h2>Hoe de selectie werkt</h2><p>Meerdere bronnen over een vergelijkbare kop komen samen. Verhalen met meer verschillende bronnen en recentere publicaties staan eerder. Politiek wordt met herkenbare trefwoorden gemarkeerd; dat is geen oordeel over de kwaliteit of het belang.</p></section>
       </aside>
     </div>
-    <details class="method"><summary>Regio, groepering en artikelen</summary><p>De regio gaat over waar het verhaal inhoudelijk over gaat; de vestigingsplaats van de redactie staat apart. Brussel alleen is geen bewijs dat een verhaal over de EU gaat: lokale signalen leiden naar België, duidelijke EU-instellingen of beleid naar Europa. Onduidelijke gevallen volgen de bronrubriek en tonen de gebruikte indelingsgrond. Spotprenten worden herkend aan inhoudstype, categorie of een duidelijke titel zoals “cartoon van de dag”; een gewone nieuwsvermelding over cartoons blijft staan. Verwante koppen worden automatisch gegroepeerd met overeenkomsten tussen titelwoorden. Dat kan verschillende gebeurtenissen soms samenvoegen of een verhaal missen. Tik op een kop voor de artikeltekst wanneer een toegankelijke uitgeverspagina die aanbiedt. De leesweergave toont alleen inhoud die publiek beschikbaar is; login- en betaalmuren worden niet omzeild. Alinea’s, tussenkoppen, lijsten, citaten, afbeeldingen en bijschriften worden waar de bron ze aanbiedt overgenomen. Ontbreekt voldoende artikeltekst, dan zie je een melding met de link naar de uitgever. Er wordt geen samenvatting getoond; de volledige leesweergave wordt alleen gebruikt wanneer de uitgever voldoende artikeltekst publiek aanbiedt.</p></details>
+    <details class="method"><summary>Regio, groepering en artikelen</summary><p>De regiofilters volgen de vaste indeling van de nieuwsfeed, niet de inhoud van het artikel. De bronherkomst blijft als aparte informatie zichtbaar. Brussel alleen is geen bewijs dat een verhaal over de EU gaat: lokale signalen leiden naar België, duidelijke EU-instellingen of beleid naar Europa. Onduidelijke gevallen volgen de bronrubriek en tonen de gebruikte indelingsgrond. Spotprenten worden herkend aan inhoudstype, categorie of een duidelijke titel zoals “cartoon van de dag”; een gewone nieuwsvermelding over cartoons blijft staan. Verwante koppen worden automatisch gegroepeerd met overeenkomsten tussen titelwoorden. Dat kan verschillende gebeurtenissen soms samenvoegen of een verhaal missen. Tik op een kop voor de artikeltekst wanneer een toegankelijke uitgeverspagina die aanbiedt. De leesweergave toont alleen inhoud die publiek beschikbaar is; login- en betaalmuren worden niet omzeild. Alinea’s, tussenkoppen, lijsten, citaten, afbeeldingen en bijschriften worden waar de bron ze aanbiedt overgenomen. Ontbreekt voldoende artikeltekst, dan zie je een melding met de link naar de uitgever. Er wordt geen samenvatting getoond; de volledige leesweergave wordt alleen gebruikt wanneer de uitgever voldoende artikeltekst publiek aanbiedt.</p></details>
     <p class="footer">De nieuwsfeeds verversen wanneer je deze pagina opent en daarna ongeveer elke 10 minuten zolang de pagina open is. De app ververst niet op de achtergrond wanneer je ze sluit. Artikels en eventuele betaalmuren blijven bij de oorspronkelijke uitgever.</p>
   </main>
   <dialog id="reader" aria-label="Artikel lezen"><div class="reader-head"><strong>Scheljuist Media Inc · artikel</strong><button class="reader-close" type="button" aria-label="Sluiten">×</button></div><div id="reader-body" class="reader-content"><p>Artikel wordt geladen…</p></div></dialog>
   <script>
-    const regionNames = {belgium: "België", europe: "Europa", northAmerica: "Noord-Amerika", asia: "Azië", southAmerica: "Zuid-Amerika", middleEast: "Midden-Oosten", africa: "Afrika", oceania: "Oceanië", world: "Wereld"};
+    const regionNames = {all:"Alle nieuws",belgium:"België",europe:"Europa",northAmerica:"Noord-Amerika",asia:"Azië",southAmerica:"Zuid-Amerika",middleEast:"Midden-Oosten",africa:"Afrika",oceania:"Oceanië",unassigned:"Nog niet ingedeeld"};
     const europeSectionNames = {all:"Alle Europa", netherlands:"Nederland", germany:"Duitsland", uk:"Verenigd Koninkrijk", france:"Frankrijk", spain:"Spanje", italy:"Italië", eu:"Europese Unie", other:"Andere Europese landen"};
     const northAmericaSectionNames = {all:"Alle Noord-Amerika", canada:"Canada", usa:"Verenigde Staten", mexico:"Mexico"};
-    let activeRegion = "belgium";
+    const oceaniaSectionNames = {all:"Alle Oceanië", australia:"Australië", newZealand:"Nieuw-Zeeland"};
+    let activeRegion = "all";
     let activeEuropeSection = "all";
     let activeNorthAmericaSection = "all";
+    let activeOceaniaSection = "all";
     let latest = null;
     let updating = false;
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -703,7 +928,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
       const europeNav = document.getElementById("europe-nav"); const showEuropeNav = activeRegion === "europe"; europeNav.hidden = !showEuropeNav; europeNav.setAttribute("aria-hidden", String(!showEuropeNav)); europeNav.style.setProperty("display", showEuropeNav ? "flex" : "none", "important");
       const northAmericaNav = document.getElementById("northamerica-nav"); const showNorthAmericaNav = activeRegion === "northAmerica"; northAmericaNav.hidden = !showNorthAmericaNav; northAmericaNav.setAttribute("aria-hidden", String(!showNorthAmericaNav)); northAmericaNav.style.setProperty("display", showNorthAmericaNav ? "flex" : "none", "important");
       if (!latest) return;
-      const regionGroups = latest.groups.filter(g => g.region === activeRegion);
+      const regionGroups = activeRegion === "all" ? latest.groups : latest.groups.filter(g => g.region === activeRegion);
       europeNav.querySelectorAll(".europe-tab").forEach(button => {
         const key=button.dataset.europeSection, count=key==="all"?regionGroups.length:regionGroups.filter(g=>g.europeSection===key).length;
         button.textContent=europeSectionNames[key]+" · "+count; button.setAttribute("aria-pressed",String(key===activeEuropeSection));
@@ -717,13 +942,14 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
         const key=button.dataset.northamericaSection, count=key==="all"?regionGroups.length:regionGroups.filter(g=>g.northAmericaSection===key).length;
         button.textContent=northAmericaSectionNames[key]+" · "+count; button.setAttribute("aria-pressed",String(key===activeNorthAmericaSection));
       });
-      const groups=activeRegion==="europe"&&activeEuropeSection!=="all"?regionGroups.filter(g=>g.europeSection===activeEuropeSection):activeRegion==="northAmerica"&&activeNorthAmericaSection!=="all"?regionGroups.filter(g=>g.northAmericaSection===activeNorthAmericaSection):regionGroups;
+      const oceaniaNav=document.getElementById("oceania-nav"),showOceaniaNav=activeRegion==="oceania";oceaniaNav.hidden=!showOceaniaNav;oceaniaNav.setAttribute("aria-hidden",String(!showOceaniaNav));oceaniaNav.style.setProperty("display",showOceaniaNav?"flex":"none","important");oceaniaNav.querySelectorAll(".europe-tab").forEach(button=>{const key=button.dataset.oceaniaSection,count=key==="all"?regionGroups.length:regionGroups.filter(g=>g.oceaniaSection===key).length;button.textContent=oceaniaSectionNames[key]+" · "+count;button.setAttribute("aria-pressed",String(key===activeOceaniaSection));});
+      const groups=activeRegion==="europe"&&activeEuropeSection!=="all"?regionGroups.filter(g=>g.europeSection===activeEuropeSection):activeRegion==="northAmerica"&&activeNorthAmericaSection!=="all"?regionGroups.filter(g=>g.northAmericaSection===activeNorthAmericaSection):activeRegion==="oceania"&&activeOceaniaSection!=="all"?regionGroups.filter(g=>g.oceaniaSection===activeOceaniaSection):regionGroups;
       document.getElementById("story-count").textContent=groups.length?groups.length+" "+(groups.length===1?"verhaal":"verhalen"):"";
       const container=document.getElementById("stories");
       if(!groups.length){container.innerHTML='<div class="empty"><strong>Geen berichten gevonden</strong>De beschikbare feeds hebben op dit moment geen berichten in deze rubriek.</div>';return;}
       container.innerHTML=groups.map(group=>{
         const primary=group.articles[0], sources=[...new Set(group.articles.map(a=>a.source))], political=group.topics.includes("Politiek");
-        const tags='<span class="tag">'+esc(regionNames[group.region])+'</span>'+(group.region==="europe"?'<span class="tag">'+esc(europeSectionNames[group.europeSection]||europeSectionNames.other)+'</span>':group.region==="northAmerica"?'<span class="tag">'+esc(northAmericaSectionNames[group.northAmericaSection]||"Noord-Amerika")+'</span>':"")+(political?'<span class="tag politics">Politiek</span>':"")+(sources.length>1?'<span class="tag multiple">'+sources.length+' bronnen</span>':"");
+        const tags='<span class="tag">'+esc(regionNames[group.region]||"Nog niet ingedeeld")+'</span>'+(group.region==="europe"?'<span class="tag">'+esc(europeSectionNames[group.europeSection]||europeSectionNames.other)+'</span>':group.region==="northAmerica"?'<span class="tag">'+esc(northAmericaSectionNames[group.northAmericaSection]||"Noord-Amerika")+'</span>':group.region==="oceania"?'<span class="tag">'+esc(oceaniaSectionNames[group.oceaniaSection]||"Oceanië")+'</span>':"")+(political?'<span class="tag politics">Politiek</span>':"")+(sources.length>1?'<span class="tag multiple">'+sources.length+' bronnen</span>':"");
         const image=primary.image?'<img class="story-image" src="'+esc(primary.image)+'" alt="'+esc(primary.imageAlt||primary.title)+'" loading="lazy">':"";
         const sourceRows=group.articles.map(a=>'<li><a href="'+esc(a.link)+'" target="_blank" rel="noopener noreferrer">'+esc(a.source)+': '+esc(a.title)+' ↗</a><span>Bron gevestigd in '+esc(a.origin)+' · '+esc(dateLabel(a.published))+'</span></li>').join("");
         const feedSummary=primary.summary?'<p class="summary">'+esc(primary.summary)+'</p>':"";
@@ -767,6 +993,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
     document.querySelectorAll(".region-tab").forEach(button => button.addEventListener("click", () => {activeRegion = button.dataset.region; render();}));
     document.querySelectorAll("#europe-nav .europe-tab").forEach(button => button.addEventListener("click", () => {activeEuropeSection = button.dataset.europeSection; render();}));
     document.querySelectorAll("#northamerica-nav .europe-tab").forEach(button => button.addEventListener("click", () => {activeNorthAmericaSection = button.dataset.northamericaSection; render();}));
+    document.querySelectorAll("#oceania-nav .europe-tab").forEach(button => button.addEventListener("click", () => {activeOceaniaSection = button.dataset.oceaniaSection; render();}));
     const readerDialog=document.getElementById("reader"), readerBody=document.getElementById("reader-body"), readerCache=new Map();
     document.querySelector(".reader-close").addEventListener("click",()=>readerDialog.close());
     readerDialog.addEventListener("click",event=>{if(event.target===readerDialog)readerDialog.close();});
@@ -887,10 +1114,11 @@ function parseFeed(xml, source) {
       source: source.name,
       sourceId: source.id,
       origin: source.origin,
-      region: classifyRegion(`${title} ${summary}`, source.region),
-      europeSection: classifyEuropeSection(`${title} ${summary}`, source.europeSectionFallback || "other"),
-      northAmericaSection: classifyNorthAmericaSection(`${title} ${summary}`, source.northAmericaSectionFallback || "other"),
-      classificationBasis: /brussels|bruxelles|brussel/i.test(title+" "+summary) ? "Brussel-context + bronrubriek" : "kop, feedomschrijving en bronrubriek",
+      region: source.filterRegion || "unassigned",
+      europeSection: source.filterRegion === "europe" ? source.filterSection || "other" : "other",
+      northAmericaSection: source.filterRegion === "northAmerica" ? source.filterSection || "other" : "other",
+      oceaniaSection: source.filterRegion === "oceania" ? source.filterSection || "other" : "other",
+      classificationBasis: source.filterRegion ? "vaste bronindeling" : "geen broncategorie ingesteld",
       topics: classifyTopics(title),
       domain: new URL(safeHttpUrl(link)).hostname.replace(/^www\./, ""),
     };
@@ -1024,9 +1252,9 @@ function groupStories(items) {
   }).sort((a,b) => timeValue(b.published) - timeValue(a.published));
   for (const article of sorted) {
     const words = titleWords(article.title);
-    let target = groups.find(group => group.region === article.region && (article.region !== "europe" || group.europeSection === (article.europeSection || "other")) && (article.region !== "northAmerica" || group.northAmericaSection === (article.northAmericaSection || "other")) && !group.articles.some(a => a.link === article.link) && isRelated(words, group.words));
+    let target = groups.find(group => group.region === article.region && (article.region !== "europe" || group.europeSection === (article.europeSection || "other")) && (article.region !== "northAmerica" || group.northAmericaSection === (article.northAmericaSection || "other")) && (article.region !== "oceania" || group.oceaniaSection === (article.oceaniaSection || "other")) && !group.articles.some(a => a.link === article.link) && isRelated(words, group.words));
     if (!target) {
-      target = {region:article.region, europeSection:article.europeSection || "other", northAmericaSection:article.northAmericaSection || "other", articles:[], words, topics:[]}; groups.push(target);
+      target = {region:article.region, europeSection:article.europeSection || "other", northAmericaSection:article.northAmericaSection || "other", oceaniaSection:article.oceaniaSection || "other", articles:[], words, topics:[]}; groups.push(target);
     }
     target.articles.push(article);
     target.topics = [...new Set([...target.topics, ...article.topics])];
@@ -1035,10 +1263,13 @@ function groupStories(items) {
     group.articles.sort((a,b) => timeValue(b.published)-timeValue(a.published));
     if (group.region === "europe") group.europeSection = mostCommonEuropeSection(group.articles);
     if (group.region === "northAmerica") group.northAmericaSection = mostCommonNorthAmericaSection(group.articles);
+    if (group.region === "oceania") group.oceaniaSection = mostCommonSection(group.articles, "oceaniaSection");
   }
   groups.sort((a,b) => distinctSources(b)-distinctSources(a) || politScore(b)-politScore(a) || timeValue(b.articles[0]?.published)-timeValue(a.articles[0]?.published));
   return groups;
 }
+
+function mostCommonSection(articles, field) { const counts=new Map(); for (const article of articles) { const key=article[field]||"other"; counts.set(key,(counts.get(key)||0)+1); } return [...counts].sort((a,b)=>b[1]-a[1])[0]?.[0]||"other"; }
 
 function titleWords(text) {
   const stop = new Set("the and for with from that this have has after before over under says said into about what when where how why a an at by in of on to as is are was were be been will its their his her its our out up down into they them it he she we you i not or but if more most least new live update updates latest politics news world europe us u.s. usa american belgium belgian belgische belgië europa europeans".split(" "));

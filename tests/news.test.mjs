@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import worker, {SOURCES, checkedArticleUrl, classifyRegion, classifyEuropeSection, classifyTopics, extractArticleText, groupStories, parseFeed} from "../worker/index.js";
 import {extractArticleDocument} from "../worker/article-content.js";
 
-const source = {id:"feed-a", name:"Redactie A", origin:"België", region:"world", url:"https://example.test/rss", feedUse:"description"};
+const source = {id:"feed-a", name:"Redactie A", origin:"België", region:"world", filterRegion:"europe", filterSection:"eu", url:"https://example.test/rss", feedUse:"description"};
 
 test("RSS items expose safe title, link, date, and allowed feed description", () => {
   const xml = `<?xml version="1.0"?><rss><channel><item><title><![CDATA[EU leaders agree on budget &amp; climate]]></title><link>https://news.example/story</link><pubDate>Wed, 10 Dec 2026 10:00:00 GMT</pubDate><description><![CDATA[The European Commission presented a new plan.]]></description></item></channel></rss>`;
@@ -204,4 +204,32 @@ test("worker serves the PWA shell, manifest, and a clear not-found response", as
   assert.equal((await manifest.json()).display, "standalone");
   const missing = await worker.fetch(new Request("https://local.test/missing"));
   assert.equal(missing.status, 404);
+});
+
+
+test("All connected feeds have fixed filter categories that ignore article text", () => {
+  assert.equal(SOURCES.length, 52);
+  assert.ok(SOURCES.every(item => item.filterRegion), "every configured feed has a fixed category");
+  const canada = SOURCES.find(item => item.id === "cbc-canada");
+  assert.equal(canada.filterRegion, "northAmerica");
+  assert.equal(canada.filterSection, "canada");
+  const xml = `<rss><item><title>US president visits Ottawa</title><link>https://cbc.example/story</link></item></rss>`;
+  const [article] = parseFeed(xml, canada);
+  assert.equal(article.region, "northAmerica");
+  assert.equal(article.northAmericaSection, "canada");
+  const unknown = parseFeed(xml, {...source, filterRegion:undefined});
+  assert.equal(unknown[0].region, "unassigned");
+});
+
+test("Europe, North America and Oceania source subsections come from fixed feed mappings", () => {
+  for (const [id, region, section] of [
+    ["guardian-world","europe","uk"], ["euronews-world","europe","eu"],
+    ["lemonde-asia","asia",undefined], ["conversation-new-zealand","oceania","newZealand"],
+    ["globalnews-canada","northAmerica","canada"], ["france24-americas","northAmerica",undefined]
+  ]) {
+    const item = SOURCES.find(source => source.id === id);
+    assert.ok(item, `${id} is connected`);
+    assert.equal(item.filterRegion, region);
+    assert.equal(item.filterSection, section);
+  }
 });
