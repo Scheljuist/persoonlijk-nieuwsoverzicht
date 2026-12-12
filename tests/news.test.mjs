@@ -94,20 +94,25 @@ test("feed provenance is separate and weak headlines are not forced to the publi
   assert.equal(article.uncertain,true);
 });
 
-test("only explicit regional RSS sections act as topic metadata, not publisher origin", () => {
-  const xml = `<rss><item><title>Budget talks begin after election</title><link>https://example.test/story</link></item></rss>`;
-  const scoped = parseFeed(xml, {...source, id:"guardian-us", origin:"Verenigd Koninkrijk", region:"northAmerica", feedUse:"title-only"})[0];
-  assert.deepEqual(scoped.regions,["northAmerica"]);
-  assert.match(scoped.classificationBasis,/RSS-rubriek/);
+test("feed-level region hints do not classify every article from a regional feed", () => {
+  const genericXml = `<rss><item><title>Budget talks begin after election</title><link>https://example.test/story</link></item></rss>`;
+  const scoped = parseFeed(genericXml, {...source, id:"guardian-us", origin:"Verenigd Koninkrijk", region:"northAmerica", feedUse:"title-only"})[0];
+  assert.deepEqual(scoped.regions,[]);
+  assert.equal(scoped.uncertain,true);
 
-  const BelgianHomepage = parseFeed(xml, {...source, id:"hln-be", origin:"België", region:"belgium", feedUse:"title-only"})[0];
+  const taggedXml = `<rss><item><title>Milwaukee mosque shooting leaves two dead</title><link>https://example.test/milwaukee</link><category>United States</category></item></rss>`;
+  const tagged = parseFeed(taggedXml, {...source, id:"guardian-us", origin:"Verenigd Koninkrijk", region:"northAmerica", feedUse:"title-only"})[0];
+  assert.deepEqual(tagged.regions,["northAmerica"]);
+  assert.equal(tagged.northAmericaSection,"usa");
+  assert.equal(tagged.uncertain,false);
+
+  const BelgianHomepage = parseFeed(genericXml, {...source, id:"hln-be", origin:"België", region:"belgium", feedUse:"title-only"})[0];
   assert.deepEqual(BelgianHomepage.regions,[]);
   assert.equal(BelgianHomepage.uncertain,true);
 
-  const genericWorldFeed = parseFeed(xml, {...source, id:"euronews-world", origin:"Frankrijk", region:"world", feedUse:"title-only"})[0];
+  const genericWorldFeed = parseFeed(genericXml, {...source, id:"euronews-world", origin:"Frankrijk", region:"world", feedUse:"title-only"})[0];
   assert.deepEqual(genericWorldFeed.regions,[]);
 });
-
 test("multi-region story is one card in each relevant view and deduplicated once", () => {
   const item = (link, regions, title="Trump and Putin negotiate a Ukraine ceasefire") => ({title,link,regions,source:"A",domain:"a.test",published:"2026-12-10T10:00:00.000Z",topics:[],europeSection:"ukraine",northAmericaSection:"usa"});
   const grouped = groupStories([item("https://a.test/story",["europe","northAmerica"]),item("https://a.test/story?utm_source=x",["europe"])]);
