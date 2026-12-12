@@ -1107,33 +1107,6 @@ function classifyRegionsSafely(input, classifier=classifyRegions) {
   }
 }
 
-const FEED_REGION_HINTS = Object.freeze({
-  "globalnews-canada":"northAmerica",
-  "lajornada-mexico":"northAmerica",
-  "merco-press-southamerica":"southAmerica",
-  "lemonde-france":"europe",
-  "lemonde-asia":"asia",
-  "lemonde-middle-east":"middleEast",
-  "elpais-spain":"europe",
-  "elpais-mexico":"northAmerica",
-  "rainews-italy":"europe",
-  "guardian-europe":"europe",
-  "guardian-us":"northAmerica",
-  "nos-politics":"europe",
-  "euronews-europe":"europe",
-  "politico-europe":"europe",
-  "politico-us":"northAmerica",
-  "africanews-africa":"africa",
-  "allafrica-africa":"africa",
-  "bbc-africa":"africa",
-  "news24-africa":"africa",
-  "lemonde-africa":"africa",
-  "sbs-australia":"oceania",
-  "guardian-australia":"oceania",
-  "conversation-australia":"oceania",
-  "conversation-new-zealand":"oceania"
-});
-
 function parseFeed(xml, source) {
   if (typeof xml !== "string" || !/<(?:rss|feed|rdf:RDF)\b/i.test(xml)) return [];
   const blocks = [
@@ -1154,7 +1127,7 @@ function parseFeed(xml, source) {
     const cleanTitle = stripMarkup(decodeXml(title)).trim();
     if (isEditorialCartoon({title:cleanTitle,link,categories,mediaType}) || isSportsArticle({title:cleanTitle,categories,link,mediaType})) return null;
     const summary = source.feedUse === "description" && text ? publisherExcerpt(text) : "";
-    const classification = classifyRegionsSafely({title:cleanTitle, intro:summary, body:"", categories, sourceId:source.id, feedRegionHint:FEED_REGION_HINTS[source.id] || ""});
+    const classification = classifyRegionsSafely({title:cleanTitle, intro:summary, body:"", categories, sourceId:source.id});
     const date = published ? new Date(published) : null;
     const normalizedDate = date && !Number.isNaN(+date) ? date.toISOString() : "";
     return {
