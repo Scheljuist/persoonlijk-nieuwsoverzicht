@@ -888,7 +888,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #3c
 <p class="state-line" id="status" role="status" aria-live="polite"><span class="state-dot"></span><span>Nieuws wordt opgehaald…</span></p>
     <div class="layout">
       <section id="news-section" aria-labelledby="region-title">
-        <div class="section-heading"><h2 id="region-title">België</h2><span class="count" id="story-count"></span></div>
+        <div class="section-heading"><h2 id="region-title">Alle nieuws</h2><span class="count" id="story-count"></span></div>
         <div class="stories" id="stories"><div class="empty"><strong>Even geduld</strong>De eerste nieuwsfeeds worden opgehaald.</div></div>
       </section>
       <aside class="side">
