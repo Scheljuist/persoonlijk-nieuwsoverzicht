@@ -1,6 +1,6 @@
 # Mijn nieuws — persoonlijke eerste versie
 
-Dit project maakt een persoonlijke nieuwswebsite voor België, Europa, de Verenigde Staten en Wereld. De code is voorbereid voor Netlify Functions. De nieuwsfeed wordt pas opgehaald wanneer de pagina wordt geopend of ververst; er staat geen automatische taak op de achtergrond.
+Dit project maakt Scheljuist Media Inc met vaste bronfeeds voor België, Europa, Noord-Amerika, Zuid-Amerika, Afrika, Midden-Oosten, Azië en Oceanië. De filters volgen de ingestelde bronfeed, niet de inhoud van het artikel. Het algemene overzicht toont alle opgehaalde artikelen. De site gebruikt geen Supabase.
 
 ## Bronnen in deze proef
 
@@ -18,7 +18,7 @@ De site toont geen artikelteksten, afbeeldingen of betaalmuurinhoud. Alleen NPR 
 
 ## Selectie en beperkingen
 
-De regio gaat over het onderwerp van een artikel; de vestigingsplaats van de redactie staat daarnaast apart. Herkenbare woorden uit de kop en toegestane feedomschrijving bepalen de regio. De feedrubriek of het URL-pad vormt een terugval wanneer er geen duidelijke plaats genoemd wordt. Binnen Europa zijn er filters voor Nederland, Duitsland, Verenigd Koninkrijk, Europese Unie en andere Europese landen. Een eenvoudige trefwoordcontrole bepaalt deze subregio; landen hebben voorrang op EU-termen en koppen zonder herkende plek vallen terug op de feedrubriek (bij NOS Politiek: Nederland). Daardoor kunnen brede Europese onderwerpen ook bij “Andere Europese landen” belanden. Gelijke artikellinks worden ontdubbeld; eenvoudige woordovereenkomst groepeert verwante koppen. Dat kan verhalen missen of gebeurtenissen ten onrechte samenvoegen. Meer onafhankelijke bronnen en actualiteit wegen mee in de volgorde; een trefwoord markeert mogelijke politiek.
+Elke feed heeft een vaste filtercategorie en eventueel een vaste subcategorie. De artikeltekst, taal, uitgeversherkomst en oude inhoudelijke regiolabels wijzigen die filtercategorie niet. De herkomst van de uitgever blijft apart zichtbaar. Nieuwe artikelen erven de categorie van hun feed; een feed zonder ingestelde categorie valt alleen in “Alle nieuws”. De website groepeert vergelijkbare koppen en ontdubbelt identieke links. Dat kan verhalen missen of gebeurtenissen ten onrechte samenvoegen. De ingebouwde bronstatus toont wanneer afzonderlijke feeds tijdelijk niet werken; een fout bij één bron blokkeert de andere feeds niet. Sommige nieuw voorgestelde websites hebben nog geen bevestigde RSS-feed en kunnen daarom voorlopig alleen als uitgeverswebsite worden gebruikt.
 
 ## Netlify en toegang
 
@@ -34,7 +34,7 @@ npm test
 npm run validate
 ```
 
-De lokale tests controleren de RSS-parser, regioherkenning, groepering en PWA-bestanden. Live ophalen van feeds en toegangsbeveiliging moeten na een private Netlify-deploy worden gecontroleerd.
+De lokale tests controleren de RSS-parser, vaste bron-naar-filterkoppelingen, groepering en PWA-bestanden. Live ophalen van feeds en toegangsbeveiliging moeten na een private Netlify-deploy worden gecontroleerd.
 
 ## Officiële voorwaarden
 
