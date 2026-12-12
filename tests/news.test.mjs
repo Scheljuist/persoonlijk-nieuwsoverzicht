@@ -1,9 +1,31 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker, {SOURCES, checkedArticleUrl, classifyRegion, classifyEuropeSection, classifyTopics, extractArticleText, groupStories, parseFeed} from "../worker/index.js";
+import worker, {SOURCES, checkedArticleUrl, classifyRegion, classifyEuropeSection, classifyTopics, extractArticleText, groupStories, parseFeed, parseAlJazeeraCategoryPage} from "../worker/index.js";
 import {extractArticleDocument} from "../worker/article-content.js";
 
 const source = {id:"feed-a", name:"Redactie A", origin:"België", region:"world", filterRegion:"europe", filterSection:"eu", url:"https://example.test/rss", feedUse:"description"};
+
+test("Al Jazeera Middle East category page yields only dated Al Jazeera story links", () => {
+  const configured = SOURCES.find(item => item.id === "aljazeera-middle-east");
+  assert.ok(configured);
+  assert.equal(configured.url, "https://www.aljazeera.com/middle-east/");
+  assert.equal(configured.filterRegion, "middleEast");
+  assert.equal(configured.origin, "Qatar");
+  assert.ok(checkedArticleUrl("https://www.aljazeera.com/news/2026/12/12/example-story").href.startsWith("https://www.aljazeera.com/"));
+
+  const html = `<main>
+    <a href="/news/2026/12/12/iran-example"><span>Iran announces new regional talks</span></a>
+    <a href="/news/2026/12/12/iran-example" aria-label="Iran announces new regional talks"><img alt=""></a>
+    <a href="https://other.example/news/2026/12/12/not-aljazeera">Outside story</a>
+    <a href="/middle-east/">Middle East home</a>
+  </main>`;
+  const items = parseAlJazeeraCategoryPage(html, configured);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].title, "Iran announces new regional talks");
+  assert.equal(items[0].region, "middleEast");
+  assert.equal(items[0].categories[0], "Middle East");
+  assert.equal(items[0].published, "2026-12-12T12:00:00.000Z");
+});
 
 test("RSS items expose safe title, link, date, and allowed feed description", () => {
   const xml = `<?xml version="1.0"?><rss><channel><item><title><![CDATA[EU leaders agree on budget &amp; climate]]></title><link>https://news.example/story</link><pubDate>Wed, 10 Dec 2026 10:00:00 GMT</pubDate><description><![CDATA[The European Commission presented a new plan.]]></description></item></channel></rss>`;
