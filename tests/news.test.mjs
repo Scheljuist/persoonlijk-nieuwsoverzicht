@@ -16,15 +16,18 @@ test("Al Jazeera Middle East category page yields only dated Al Jazeera story li
   const html = `<main>
     <a href="/news/2026/12/12/iran-example"><span>Iran announces new regional talks</span></a>
     <a href="/news/2026/12/12/iran-example" aria-label="Iran announces new regional talks"><img alt=""></a>
+    <a href="/video/newsfeed/2026/12/12/hezbollah-example">Explainer on Lebanon tensions</a>
     <a href="https://other.example/news/2026/12/12/not-aljazeera">Outside story</a>
     <a href="/middle-east/">Middle East home</a>
   </main>`;
   const items = parseAlJazeeraCategoryPage(html, configured);
-  assert.equal(items.length, 1);
+  assert.equal(items.length, 2);
   assert.equal(items[0].title, "Iran announces new regional talks");
   assert.equal(items[0].region, "middleEast");
   assert.equal(items[0].categories[0], "Middle East");
   assert.equal(items[0].published, "2026-12-12T12:00:00.000Z");
+  assert.equal(items[1].title, "Explainer on Lebanon tensions");
+  assert.equal(items[1].published, "2026-12-12T12:00:00.000Z");
 });
 
 test("RSS items expose safe title, link, date, and allowed feed description", () => {
@@ -230,7 +233,7 @@ test("worker serves the PWA shell, manifest, and a clear not-found response", as
 
 
 test("All connected feeds have fixed filter categories that ignore article text", () => {
-  assert.equal(SOURCES.length, 52);
+  assert.equal(SOURCES.length, 53);
   assert.ok(SOURCES.every(item => item.filterRegion), "every configured feed has a fixed category");
   const canada = SOURCES.find(item => item.id === "cbc-canada");
   assert.equal(canada.filterRegion, "northAmerica");
