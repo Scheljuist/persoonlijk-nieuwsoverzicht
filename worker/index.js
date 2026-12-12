@@ -1094,27 +1094,27 @@ function safeReason(error) {
 function parseAlJazeeraCategoryPage(html, source) {
   if (typeof html !== "string" || !html.trim()) return [];
   const articles = new Map();
-  for (const match of html.matchAll(/<a\\b([^>]*)>([\\s\\S]*?)<\\/a\\s*>/gi)) {
-    const hrefMatch = match[1].match(/\\bhref\\s*=\\s*(["'])(.*?)\\1/i);
+  for (const match of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi)) {
+    const hrefMatch = match[1].match(/\bhref\s*=\s*(["'])(.*?)\1/i);
     if (!hrefMatch) continue;
     let url;
     try { url = new URL(decodeHtmlEntities(hrefMatch[2]), "https://www.aljazeera.com"); } catch { continue; }
     if (url.protocol !== "https:" || !["www.aljazeera.com", "aljazeera.com"].includes(url.hostname.toLowerCase())) continue;
-    if (!/^\\/(?:news|features|opinions|opinion|economy|program|sports)\\/\\d{4}\\/\\d{1,2}\\/\\d{1,2}\\//i.test(url.pathname)) continue;
-    const titleAttribute = match[1].match(/\\b(?:aria-label|title)\\s*=\\s*(["'])(.*?)\\1/i)?.[2] || "";
+    if (!/^\/(?:news|features|opinions|opinion|economy|program|sports)\/\d{4}\/\d{1,2}\/\d{1,2}\//i.test(url.pathname)) continue;
+    const titleAttribute = match[1].match(/\b(?:aria-label|title)\s*=\s*(["'])(.*?)\1/i)?.[2] || "";
     const title = htmlToPlainText(match[2]) || htmlToPlainText(titleAttribute);
     if (title.length < 8 || title.length > 240) continue;
     const link = "https://www.aljazeera.com" + url.pathname + url.search;
     const key = canonicalLink(link);
     if (!key || articles.has(key) || isSportsArticle({title, link}) || isEditorialCartoon({title, link})) continue;
-    const dateMatch = url.pathname.match(/\\/(\\d{4})\\/(\\d{1,2})\\/(\\d{1,2})\\//);
+    const dateMatch = url.pathname.match(/\/(\d{4})\/(\d{1,2})\/(\d{1,2})\//);
     const published = dateMatch ? new Date(Date.UTC(Number(dateMatch[1]), Number(dateMatch[2]) - 1, Number(dateMatch[3]), 12)).toISOString() : "";
     articles.set(key, {
       title, link, image:"", imageAlt:title, categories:["Middle East"], mediaType:"", published, summary:"",
       source:source.name, sourceId:source.id, origin:source.origin, region:source.filterRegion || "unassigned",
       europeSection:"other", northAmericaSection:"other", oceaniaSection:"other",
       classificationBasis:source.filterRegion ? "vaste bronindeling" : "geen broncategorie ingesteld",
-      topics:classifyTopics(title), domain:url.hostname.replace(/^www\\./, ""),
+      topics:classifyTopics(title), domain:url.hostname.replace(/^www\./, ""),
     });
   }
   return [...articles.values()].slice(0, 30);
