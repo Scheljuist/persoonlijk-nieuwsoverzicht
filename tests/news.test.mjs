@@ -314,7 +314,7 @@ test("category paths can add more than one explicit dimension without collapsing
   assert.deepEqual(mapped.regions,["northAmerica"]);
   assert.deepEqual(mapped.topics,["Politiek"]);
   assert.equal(mapped.northAmericaSection,"usa");
-  const article = parseFeed(`<rss><item><title>Brussels street market opens this weekend</title><link>https://example.test/story</link><category>Verenigde Staten</category><category>Binnenland</category></item></rss>`, {...source,feedUse:"title-only"})[0];
+  const article = parseFeed(`<rss><item><title>Brussels mayor meets U.S. officials on trade</title><link>https://example.test/story</link><category>Verenigde Staten</category><category>Binnenland</category></item></rss>`, {...source,feedUse:"title-only"})[0];
   assert.ok(article.regions.includes("northAmerica"));
   assert.ok(article.regions.includes("belgium"));
 });
@@ -351,4 +351,17 @@ test("category-like markup in descriptions is not mistaken for item metadata", (
   const article=parseFeed(xml,{...source,feedUse:"description"})[0];
   assert.deepEqual(article.categories,[]);
   assert.deepEqual(article.regions,[]);
+});
+
+test("publisher geography labels require support in article text", () => {
+  const unrelated=parseFeed(`<rss><item><title>Indonesia's supreme court opens a corruption inquiry</title><link>https://example.test/unrelated</link><category>United States</category></item></rss>`, {...source,feedUse:"title-only"})[0];
+  assert.deepEqual(unrelated.regions,[]);
+  assert.equal(unrelated.uncertain,true);
+  assert.equal(unrelated.publisherCategoryMappings[0].used,false);
+
+  const Milwaukee=parseFeed(`<rss><item><title>Dead and injured after shooting at Milwaukee mosque</title><link>https://hln.be/milwaukee</link><category>Verenigde Staten</category></item></rss>`, {...source,id:"hln-be",origin:"België",region:"belgium",feedUse:"title-only"})[0];
+  assert.deepEqual(Milwaukee.regions,["northAmerica"]);
+  assert.equal(Milwaukee.northAmericaSection,"usa");
+  assert.equal(Milwaukee.regions.includes("belgium"),false);
+  assert.equal(Milwaukee.publisherCategoryMappings[0].used,true);
 });

@@ -2,7 +2,8 @@ const GEO = new Map();
 const addGeo=(region,section,...labels)=>labels.forEach(label=>GEO.set(key(label),{region,section:section||"other"}));
 
 addGeo("northAmerica","usa","Verenigde Staten","United States","United States of America","USA","U.S.","US","Estados Unidos","États-Unis","Etats Unis","Vereinigte Staaten","Stati Uniti");
-addGeo("northAmerica","canada","Canada");
+addGeo("northAmerica","other","North America","Noord-Amerika","Amérique du Nord","America del Norte","Norteamérica");
+addGeo("northAmerica","canada","Canada","Canadá");
 addGeo("northAmerica","mexico","Mexico","México");
 addGeo("europe","eu","Europese Unie","European Union","EU","EU institutions","EU-beleid","EU policy","Union européenne","Unión Europea","Unione Europea","Europäische Union");
 addGeo("europe","netherlands","Nederland","Netherlands","The Netherlands","Dutch","Pays-Bas","Países Bajos","Niederlande");
@@ -13,11 +14,11 @@ addGeo("europe","spain","Spanje","Spain","España","Espagne","Spanien");
 addGeo("europe","italy","Italië","Italy","Italia","Italie","Italien");
 addGeo("europe","other","Europa","Europe","Europees nieuws","European news");
 addGeo("belgium","other","België","Belgium","Belgian","Belgique","Belgien");
-addGeo("asia","other","Azië","Asia","China","Japan","India","Taiwan","South Korea","North Korea","Vietnam","Indonesia");
-addGeo("middleEast","other","Midden-Oosten","Middle East","Israel","Israël","Palestine","Palestina","Iran","Iraq","Syria","Gaza");
-addGeo("africa","other","Afrika","Africa","South Africa","Nigeria","Kenya","Ethiopia","Sudan","Congo");
-addGeo("southAmerica","other","Zuid-Amerika","South America","Latin America","Brazil","Argentinië","Argentina","Colombia","Chile");
-addGeo("oceania","other","Oceanië","Oceania","Australia","Australië","New Zealand","Nieuw-Zeeland");
+addGeo("asia","other","Azië","Asia","Asie","Ásia","China","Japan","India","Taiwan","South Korea","North Korea","Vietnam","Indonesia");
+addGeo("middleEast","other","Midden-Oosten","Middle East","Proche-Orient","Moyen-Orient","Oriente Medio","Israel","Israël","Palestine","Palestina","Iran","Iraq","Syria","Gaza");
+addGeo("africa","other","Afrika","Africa","Afrique","África","South Africa","Nigeria","Kenya","Ethiopia","Sudan","Congo");
+addGeo("southAmerica","other","Zuid-Amerika","South America","Amérique du Sud","América del Sur","Latin America","Amérique latine","América Latina","Brazil","Argentinië","Argentina","Colombia","Chile");
+addGeo("oceania","other","Oceanië","Oceania","Océanie","Australia","Australië","New Zealand","Nieuw-Zeeland");
 
 const TOPICS = new Map();
 const addTopic=(topic,...labels)=>labels.forEach(label=>TOPICS.set(key(label),topic));
