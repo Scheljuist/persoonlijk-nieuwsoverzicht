@@ -1100,7 +1100,7 @@ function parseAlJazeeraCategoryPage(html, source) {
     let url;
     try { url = new URL(decodeHtmlEntities(hrefMatch[2]), "https://www.aljazeera.com"); } catch { continue; }
     if (url.protocol !== "https:" || !["www.aljazeera.com", "aljazeera.com"].includes(url.hostname.toLowerCase())) continue;
-    if (!/^\/(?:news|features|opinions|opinion|economy|program|sports)\/\d{4}\/\d{1,2}\/\d{1,2}\//i.test(url.pathname)) continue;
+    if (!/^\/(?:(?:news|features|opinions|opinion|economy|program|sports)\/|news\/liveblog\/|video\/newsfeed\/)\d{4}\/\d{1,2}\/\d{1,2}\//i.test(url.pathname)) continue;
     const titleAttribute = match[1].match(/\b(?:aria-label|title)\s*=\s*(["'])(.*?)\1/i)?.[2] || "";
     const title = htmlToPlainText(match[2]) || htmlToPlainText(titleAttribute);
     if (title.length < 8 || title.length > 240) continue;
