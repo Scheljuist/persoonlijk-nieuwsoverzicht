@@ -1,11 +1,17 @@
+import {mapPublisherLabels} from "./publisher-categories.js";
 const norm = value => String(value ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const event = /\b(announc\w*|agree\w*|approv\w*|attack\w*|counter\w*|ceasefire|clash\w*|decid\w*|elect\w*|extend\w*|add\w*|breidt|uitbreid\w*|voert|invoer\w*|wijzig\w*|begint|start\w*|verleng\w*|krijg\w*|receive\w*|gain\w*|fall|meet\w*|negotiat\w*|discuss\w*|resum\w*|restor\w*|return\w*|visit\w*|order\w*|pass\w*|plan\w*|propos\w*|protest\w*|challenge\w*|challeng\w*|reject\w*|say|said|sign\w*|strike\w*|talk\w*|vot\w*|war|aankondig\w*|akkoord|aanval|besluit|bespreek\w*|bots\w*|conflict|onderhandel\w*|ontmoet\w*|oorlog|protest\w*|regering|stemt|staakt|vuur|verkiez\w*|voorstel|wet|overleg|onderteken\w*|treft|sankti\w*|verwerpt|kondig\w*|summit)\b/i;
-export function classifyRegions({title="",intro="",body="",categories=[],feedRegionHint=""}={}) {
- const titleText=norm(title), cats=norm((Array.isArray(categories)?categories:[]).join(" "));
+export function classifyRegions({title="",intro="",body="",categories=[],feedRegionHint="",sourceId=""}={}) {
+ const publisherLabels=Array.isArray(categories)?categories.filter(value=>typeof value==="string"):[];
+ const publisherMapping=mapPublisherLabels(sourceId,publisherLabels);
+ const titleText=norm(title), cats="";
  const sentences=[intro,body].filter(Boolean).join(" ").split(/(?<=[.!?])\s+/).map(norm).filter(Boolean);
- const all=norm([title,intro,body,...(Array.isArray(categories)?categories:[])].join(" "));
+ const all=norm([title,intro,body].join(" "));
  const regions=new Set(),reasons=[];
  const add=(id,reason)=>{if(!regions.has(id)){regions.add(id);reasons.push(reason)}};
+ for(const id of publisherMapping.regions) add(id,"Uitgeverslabel “"+publisherMapping.matched.find(match=>match.region===id)?.label+"” → "+id);
+ if(publisherMapping.europeSection==="eu") { /* region already mapped */ }
+ if(publisherMapping.northAmericaSection==="usa"&&publisherMapping.regions.includes("northAmerica")) { /* retain exact section below */ }
  const match=(re,s=all)=>re.test(s);
  const crossRegion=/\b(between|met|samen met|in overleg met|na gesprek met|na overleg met|after talks with|following talks with|bilateral|agreement with|deal with|akkoord met|tegen|against|in reactie op|in response to|involving|gezamenlijk|joint|across|grensoverschrijdend|cross border)\b/i;
  const titleRegion=/\b(belgium|belgian|belgie|belgisch|belgische|brussels|bruxelles|brussel|europe|european|europa|united states|usa|american|trump|canada|mexico|asia|china|india|africa|south africa|middle east|israel|gaza|brazil|argentina|australia|new zealand|united nations|worldwide|global)\b/i.test(titleText);
@@ -38,16 +44,16 @@ export function classifyRegions({title="",intro="",body="",categories=[],feedReg
  if(match(global,titleText)||match(global,cats)||sentences.some(s=>match(global,s)&&match(event,s))) add("world","Expliciet wereldwijd onderwerp of mondiale instelling");
  if(["belgium","europe","northAmerica","asia","southAmerica","middleEast","africa","oceania"].includes(feedRegionHint)) add(feedRegionHint,"Expliciete geografische RSS-rubriek");
  const result=[...regions], hasMoreThanTitle=Boolean(intro||body||cats);
- const europeSection=!result.includes("europe")?"other":match(eu,titleText)||match(eu,cats)||sentences.some(s=>match(eu,s)&&match(event,s))?"eu":
+ const europeSection=!result.includes("europe")?"other":publisherMapping.europeSection!=="other"?publisherMapping.europeSection:match(eu,titleText)||sentences.some(s=>match(eu,s)&&match(event,s))?"eu":
   relevant(/\b(netherlands|dutch|nederland|holland|hague|den haag|amsterdam)\b/i)?"netherlands":
   relevant(/\b(germany|german|duitsland|berlin|bundestag|bundeskanzler|deutschland|saksen|sachsen)\b/i)?"germany":
   relevant(/\b(united kingdom|uk|grossbritannien|großbritannien|britain|british|england|scotland|wales|ireland|london|westminster|starmer)\b/i)?"uk":
   relevant(/\b(france|french|frankrijk|paris|macron)\b/i)?"france":
   relevant(/\b(spain|spanish|spanje|madrid|sanchez)\b/i)?"spain":
   relevant(/\b(italy|italian|italie|rome|meloni)\b/i)?"italy":"other";
- const northAmericaSection=!result.includes("northAmerica")?"other":
+ const northAmericaSection=!result.includes("northAmerica")?"other":publisherMapping.northAmericaSection!=="other"?publisherMapping.northAmericaSection:
   relevant(/\b(canada|canadian|canadese|ottawa|toronto|montreal|vancouver|carney)\b/i)?"canada":
   relevant(/\b(mexico|mexican|mexicaanse|mexico city|ciudad de mexico|sheinbaum)\b/i)?"mexico":
   relevant(/\b(united states|u s|usa|vs|american|white house|congress|senate|supreme court|washington|trump|biden|harris|federal reserve|fbi|pentagon)\b/i)?"usa":"other";
- return {regions:result,europeSection,northAmericaSection,uncertain:result.length===0||(!hasMoreThanTitle&&result.length>1),classificationBasis:result.length?reasons.join("; "):"Onvoldoende inhoud of onderwerpmetadata; geen regio geforceerd"};
+ return {regions:result,europeSection,northAmericaSection,uncertain:result.length===0||(!hasMoreThanTitle&&result.length>1),classificationBasis:result.length?reasons.join("; "):"Onvoldoende inhoud of onderwerpmetadata; geen regio geforceerd",publisherLabels,publisherCategoryMappings:publisherMapping.matched,topics:publisherMapping.topics};
 }

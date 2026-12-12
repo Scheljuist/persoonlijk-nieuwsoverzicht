@@ -1098,9 +1098,12 @@ function classifyRegionsSafely(input, classifier=classifyRegions) {
       northAmericaSection: result.northAmericaSection || "other",
       uncertain: Boolean(result.uncertain),
       classificationBasis: String(result.classificationBasis || ""),
+      publisherLabels: Array.isArray(result.publisherLabels) ? result.publisherLabels : [],
+      publisherCategoryMappings: Array.isArray(result.publisherCategoryMappings) ? result.publisherCategoryMappings : [],
+      topics: Array.isArray(result.topics) ? result.topics : [],
     };
   } catch {
-    return {regions:[], europeSection:"other", northAmericaSection:"other", uncertain:true, classificationBasis:"Classificatie mislukt; artikel blijft zichtbaar"};
+    return {regions:[], europeSection:"other", northAmericaSection:"other", uncertain:true, classificationBasis:"Classificatie mislukt; artikel blijft zichtbaar",publisherLabels:[],publisherCategoryMappings:[],topics:[]};
   }
 }
 
@@ -1143,7 +1146,7 @@ function parseFeed(xml, source) {
     const published = getTag(block, "pubDate") || getTag(block, "published") || getTag(block, "updated") || getTag(block, "dc:date");
     const description = getTag(block, "description") || getTag(block, "summary") || getTag(block, "content:encoded");
     if (!title || !safeHttpUrl(link)) return null;
-    const categories = [...block.matchAll(/<category\b([^>]*)>([\s\S]*?)<\/category\s*>/gi)].map(match => stripMarkup(decodeXml(match[2] || match[1])).trim()).filter(Boolean);
+    const categories = extractFeedCategories(block);
     const mediaUrl = block.match(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*\burl=["']([^"']+)["'][^>]*>/i)?.[1] || block.match(/<img\b[^>]*\bsrc=["']([^"']+)["']/i)?.[1] || "";
     const image = source.images === false ? "" : safeHttpUrl(mediaUrl);
     const mediaType = block.match(/<(?:media:content|enclosure)\b[^>]*\btype=["']([^"']+)["']/i)?.[1] || "";
@@ -1151,7 +1154,7 @@ function parseFeed(xml, source) {
     const cleanTitle = stripMarkup(decodeXml(title)).trim();
     if (isEditorialCartoon({title:cleanTitle,link,categories,mediaType}) || isSportsArticle({title:cleanTitle,categories,link,mediaType})) return null;
     const summary = source.feedUse === "description" && text ? publisherExcerpt(text) : "";
-    const classification = classifyRegionsSafely({title:cleanTitle, intro:summary, body:"", categories, feedRegionHint:FEED_REGION_HINTS[source.id] || ""});
+    const classification = classifyRegionsSafely({title:cleanTitle, intro:summary, body:"", categories, sourceId:source.id, feedRegionHint:FEED_REGION_HINTS[source.id] || ""});
     const date = published ? new Date(published) : null;
     const normalizedDate = date && !Number.isNaN(+date) ? date.toISOString() : "";
     return {
@@ -1160,6 +1163,8 @@ function parseFeed(xml, source) {
       image,
       imageAlt: cleanTitle,
       categories,
+      publisherLabels: classification.publisherLabels,
+      publisherCategoryMappings: classification.publisherCategoryMappings,
       mediaType,
       published: normalizedDate,
       summary,
@@ -1169,10 +1174,29 @@ function parseFeed(xml, source) {
       ...classification,
       europeSection: classification.europeSection,
       northAmericaSection: classification.northAmericaSection,
-      topics: classifyTopics(title),
+      topics: [...new Set([...classifyTopics(title), ...classification.topics])],
       domain: new URL(safeHttpUrl(link)).hostname.replace(/^www\./, ""),
     };
   }).filter(Boolean).filter(item => item.title).slice(0, 30);
+}
+
+
+function extractFeedCategories(block) {
+  const values=[];
+  const add=value=>{
+    const raw=String(value??"").replace(/^<!\[CDATA\[([\s\S]*?)\]\]>$/i,"$1");
+    const clean=stripMarkup(decodeXml(raw)).trim();
+    if(!clean) return;
+    // Some feeds serialize news:keywords as a comma-separated list.
+    for(const part of clean.split(/\s*,\s*/).map(item=>item.trim()).filter(Boolean)) values.push(part);
+  };
+  for(const match of block.matchAll(/<(category|media:category)\b([^>]*)>([\s\S]*?)<\/\1\s*>|<(category|media:category)\b([^>]*)\/\s*>/gi)) {
+    const attrs=match[2]||match[5]||"", body=match[3]||"";
+    const term=attrs.match(/\b(?:term|label)=["']([^"']+)["']/i)?.[1];
+    add(term||body);
+  }
+  for(const match of block.matchAll(/<(?:dc:subject|subject|news:keywords)\b[^>]*>([\s\S]*?)<\/(?:dc:subject|subject|news:keywords)\s*>/gi)) add(match[1]);
+  return [...new Map(values.map(value=>[value.toLocaleLowerCase(),value])).values()];
 }
 
 function getFeedLink(block) {

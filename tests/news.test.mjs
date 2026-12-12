@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import worker, {SOURCES, checkedArticleUrl, classifyRegions, classifyRegionsSafely, classifyEuropeSection, classifyTopics, extractArticleText, groupStories, groupsForRegion, parseFeed} from "../worker/index.js";
 import {extractArticleDocument} from "../worker/article-content.js";
+import {mapPublisherLabels} from "../worker/publisher-categories.js";
 
 const source = {id:"feed-a", name:"Redactie A", origin:"België", region:"world", url:"https://example.test/rss", feedUse:"description"};
 
@@ -274,4 +275,59 @@ test("publisher-origin world fallback does not become a content region", () => {
   assert.deepEqual(article.regions, []);
   assert.equal(article.uncertain, true);
   assert.equal(article.origin,"Frankrijk");
+});
+
+test("publisher taxonomy signals map to regions while publisher origin stays separate", () => {
+  const xml = `<rss><channel><item><title>Dead and injured after shooting at Milwaukee mosque</title><link>https://hln.be/story</link><category>Verenigde Staten</category><category>Politiek</category></item></channel></rss>`;
+  const article = parseFeed(xml, {...source,id:"hln-be",origin:"België",region:"belgium",feedUse:"title-only"})[0];
+  assert.deepEqual(article.regions,["northAmerica"]);
+  assert.equal(article.northAmericaSection,"usa");
+  assert.equal(article.origin,"België");
+  assert.deepEqual(article.topics,["Politiek"]);
+  assert.match(article.classificationBasis,/Uitgeverslabel/);
+  assert.deepEqual(article.publisherLabels,["Verenigde Staten","Politiek"]);
+  assert.equal(article.publisherCategoryMappings[0].region,"northAmerica");
+});
+
+test("Atom, Media RSS, DC subject, and news keywords category formats are read", () => {
+  const xml = `<feed><entry><title>EU and US sign a trade agreement</title><link href="https://example.test/story"/><category term="EU"/><media:category>United States</media:category><dc:subject><![CDATA[Politics]]></dc:subject><news:keywords>Business, North America</news:keywords></entry></feed>`;
+  const article = parseFeed(xml, {...source,id:"feed-metadata",feedUse:"title-only"})[0];
+  assert.deepEqual(article.categories,["EU","United States","Politics","Business","North America"]);
+  assert.ok(article.regions.includes("europe"));
+  assert.ok(article.regions.includes("northAmerica"));
+  assert.equal(article.europeSection,"eu");
+  assert.equal(article.northAmericaSection,"usa");
+  assert.deepEqual(article.topics,["Politiek","Economie"]);
+});
+
+test("broad publisher sections do not force geography; subject labels stay separate", () => {
+  const xml = `<rss><item><title>Unfamiliar public debate continues</title><link>https://example.test/story</link><category>Buitenland</category><category>Politics</category></item></rss>`;
+  const article = parseFeed(xml, {...source,id:"hln-be",region:"belgium",origin:"België",feedUse:"title-only"})[0];
+  assert.deepEqual(article.regions,[]);
+  assert.equal(article.uncertain,true);
+  assert.deepEqual(article.topics,["Politiek"]);
+  assert.equal(article.origin,"België");
+});
+
+test("category paths can add more than one explicit dimension without collapsing topics into regions", () => {
+  const mapped = mapPublisherLabels("guardian-us",["world/usa/politics","international"]);
+  assert.deepEqual(mapped.regions,["northAmerica"]);
+  assert.deepEqual(mapped.topics,["Politiek"]);
+  assert.equal(mapped.northAmericaSection,"usa");
+  const article = parseFeed(`<rss><item><title>Brussels street market opens this weekend</title><link>https://example.test/story</link><category>Verenigde Staten</category><category>Binnenland</category></item></rss>`, {...source,feedUse:"title-only"})[0];
+  assert.ok(article.regions.includes("northAmerica"));
+  assert.ok(article.regions.includes("belgium"));
+});
+
+test("missing and contradictory publisher labels keep the article visible with transparent evidence", () => {
+  const noLabel = parseFeed(`<rss><item><title>A minister mentions Canada during a local schools speech</title><link>https://example.test/no-label</link></item></rss>`, {...source,feedUse:"title-only"})[0];
+  assert.ok(noLabel);
+  assert.deepEqual(noLabel.regions,[]);
+  assert.equal(noLabel.uncertain,true);
+
+  const conflict = parseFeed(`<rss><item><title>Belgian cabinet rejects US tariff proposal</title><link>https://example.test/conflict</link><category>United States</category></item></rss>`, {...source,feedUse:"title-only"})[0];
+  assert.ok(conflict.regions.includes("northAmerica"));
+  assert.ok(conflict.regions.includes("belgium"));
+  assert.match(conflict.classificationBasis,/Uitgeverslabel/);
+  assert.match(conflict.classificationBasis,/Belgische actor/);
 });
