@@ -331,3 +331,24 @@ test("missing and contradictory publisher labels keep the article visible with t
   assert.match(conflict.classificationBasis,/Uitgeverslabel/);
   assert.match(conflict.classificationBasis,/Belgische actor/);
 });
+
+test("publisher labels in supported languages map to the existing regional sections", () => {
+  for (const label of ["Estados Unidos","États-Unis","Vereinigte Staaten","US","USA"]) {
+    const mapped=mapPublisherLabels("hln-be",[label]);
+    assert.deepEqual(mapped.regions,["northAmerica"],label);
+    assert.equal(mapped.northAmericaSection,"usa",label);
+  }
+  for (const label of ["España","Espagne","Spanien"]) {
+    const mapped=mapPublisherLabels("elpais-spain",[label]);
+    assert.deepEqual(mapped.regions,["europe"],label);
+    assert.equal(mapped.europeSection,"spain",label);
+  }
+  assert.deepEqual(mapPublisherLabels("nos-abroad",["Buitenland"]).regions,[]);
+});
+
+test("category-like markup in descriptions is not mistaken for item metadata", () => {
+  const xml=`<rss><item><title>A report with a recommendation</title><link>https://example.test/body-category</link><description><![CDATA[<article><p>Related article</p><category>Verenigde Staten</category></article>]]></description></item></rss>`;
+  const article=parseFeed(xml,{...source,feedUse:"description"})[0];
+  assert.deepEqual(article.categories,[]);
+  assert.deepEqual(article.regions,[]);
+});

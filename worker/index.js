@@ -1182,20 +1182,21 @@ function parseFeed(xml, source) {
 
 
 function extractFeedCategories(block) {
+  // Ignore markup embedded in descriptions or article bodies; only item-level metadata is eligible.
+  const metadata=block.replace(/<(?:description|summary|content:encoded)\b[^>]*>[\s\S]*?<\/(?:description|summary|content:encoded)\s*>/gi," ");
   const values=[];
   const add=value=>{
     const raw=String(value??"").replace(/^<!\[CDATA\[([\s\S]*?)\]\]>$/i,"$1");
     const clean=stripMarkup(decodeXml(raw)).trim();
     if(!clean) return;
-    // Some feeds serialize news:keywords as a comma-separated list.
     for(const part of clean.split(/\s*,\s*/).map(item=>item.trim()).filter(Boolean)) values.push(part);
   };
-  for(const match of block.matchAll(/<(category|media:category)\b([^>]*)>([\s\S]*?)<\/\1\s*>|<(category|media:category)\b([^>]*)\/\s*>/gi)) {
+  for(const match of metadata.matchAll(/<(category|media:category)\b([^>]*)>([\s\S]*?)<\/\1\s*>|<(category|media:category)\b([^>]*)\/\s*>/gi)) {
     const attrs=match[2]||match[5]||"", body=match[3]||"";
     const term=attrs.match(/\b(?:term|label)=["']([^"']+)["']/i)?.[1];
     add(term||body);
   }
-  for(const match of block.matchAll(/<(?:dc:subject|subject|news:keywords)\b[^>]*>([\s\S]*?)<\/(?:dc:subject|subject|news:keywords)\s*>/gi)) add(match[1]);
+  for(const match of metadata.matchAll(/<(?:dc:subject|subject|news:keywords)\b[^>]*>([\s\S]*?)<\/(?:dc:subject|subject|news:keywords)\s*>/gi)) add(match[1]);
   return [...new Map(values.map(value=>[value.toLocaleLowerCase(),value])).values()];
 }
 

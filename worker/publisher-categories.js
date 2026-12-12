@@ -1,18 +1,18 @@
 const GEO = new Map();
 const addGeo=(region,section,...labels)=>labels.forEach(label=>GEO.set(key(label),{region,section:section||"other"}));
 
-addGeo("northAmerica","usa","Verenigde Staten","United States","United States of America","USA","U.S.","US");
+addGeo("northAmerica","usa","Verenigde Staten","United States","United States of America","USA","U.S.","US","Estados Unidos","États-Unis","Etats Unis","Vereinigte Staaten","Stati Uniti");
 addGeo("northAmerica","canada","Canada");
 addGeo("northAmerica","mexico","Mexico","México");
-addGeo("europe","eu","Europese Unie","European Union","EU","EU institutions","EU-beleid","EU policy");
-addGeo("europe","netherlands","Nederland","Netherlands","The Netherlands","Dutch");
-addGeo("europe","germany","Duitsland","Germany","Deutschland");
-addGeo("europe","uk","Verenigd Koninkrijk","United Kingdom","UK","Britain","Great Britain");
-addGeo("europe","france","Frankrijk","France");
-addGeo("europe","spain","Spanje","Spain","España");
-addGeo("europe","italy","Italië","Italy","Italia");
+addGeo("europe","eu","Europese Unie","European Union","EU","EU institutions","EU-beleid","EU policy","Union européenne","Unión Europea","Unione Europea","Europäische Union");
+addGeo("europe","netherlands","Nederland","Netherlands","The Netherlands","Dutch","Pays-Bas","Países Bajos","Niederlande");
+addGeo("europe","germany","Duitsland","Germany","Deutschland","Allemagne","Alemania","Germania");
+addGeo("europe","uk","Verenigd Koninkrijk","United Kingdom","UK","Britain","Great Britain","Royaume-Uni","Reino Unido","Vereinigtes Königreich");
+addGeo("europe","france","Frankrijk","France","Francia","Frankreich");
+addGeo("europe","spain","Spanje","Spain","España","Espagne","Spanien");
+addGeo("europe","italy","Italië","Italy","Italia","Italie","Italien");
 addGeo("europe","other","Europa","Europe","Europees nieuws","European news");
-addGeo("belgium","other","België","Belgium","Belgian");
+addGeo("belgium","other","België","Belgium","Belgian","Belgique","Belgien");
 addGeo("asia","other","Azië","Asia","China","Japan","India","Taiwan","South Korea","North Korea","Vietnam","Indonesia");
 addGeo("middleEast","other","Midden-Oosten","Middle East","Israel","Israël","Palestine","Palestina","Iran","Iraq","Syria","Gaza");
 addGeo("africa","other","Afrika","Africa","South Africa","Nigeria","Kenya","Ethiopia","Sudan","Congo");
@@ -21,12 +21,12 @@ addGeo("oceania","other","Oceanië","Oceania","Australia","Australië","New Zeal
 
 const TOPICS = new Map();
 const addTopic=(topic,...labels)=>labels.forEach(label=>TOPICS.set(key(label),topic));
-addTopic("Politiek","Politiek","Politics","Political","Politique","Politik","Política","Politica","Verkiezingen","Elections");
-addTopic("Economie","Economie","Economy","Business","Finance","Financiën","Markets","Markten");
-addTopic("Sport","Sport","Sports","Football","Soccer","Voetbal");
-addTopic("Technologie","Technologie","Technology","Tech","Digital");
+addTopic("Politiek","Politiek","Politics","Political","Politique","Politik","Política","Politica","Verkiezingen","Elections","Elecciones","Elecciones Generales","Élections","Campañas electorales","Votaciones","Wahlen","Élection","Élections générales");
+addTopic("Economie","Economie","Economy","Business","Finance","Financiën","Markets","Markten","Économie","Economía","Economia","Wirtschaft");
+addTopic("Sport","Sport","Sports","Football","Soccer","Voetbal","Deportes","Sportif");
+addTopic("Technologie","Technologie","Technology","Tech","Digital","Tecnología","Tecnologia");
 addTopic("Gezondheid","Gezondheid","Health","Healthcare","Geneeskunde");
-addTopic("Cultuur","Cultuur","Culture","Arts","Entertainment");
+addTopic("Cultuur","Cultuur","Culture","Arts","Entertainment","Cultura");
 
 const GENERIC = new Set([
   "buitenland","foreign","international","internationaal","wereld","world","news","nieuws",
