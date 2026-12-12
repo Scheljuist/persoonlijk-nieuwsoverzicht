@@ -388,6 +388,17 @@ const SOURCES = [
     images: false,
   },
   {
+    id: "aljazeera-middle-east",
+    name: "Al Jazeera · Midden-Oosten",
+    origin: "Qatar",
+    region: "middleEast",
+    filterRegion: "middleEast",
+    url: "https://www.aljazeera.com/middle-east/",
+    format: "html-section",
+    feedUse: "title-only",
+    images: false,
+  },
+  {
     id: "france24-africa",
     name: "France24 · Afrique",
     origin: "Frankrijk",
@@ -1058,8 +1069,8 @@ async function getNews() {
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const xml = await response.text();
-      const items = parseFeed(xml, source);
-      if (!items.length) throw new Error("De feed bevat geen herkenbare RSS-artikels.");
+      const items = source.format === "html-section" ? parseAlJazeeraCategoryPage(xml, source) : parseFeed(xml, source);
+      if (!items.length) throw new Error("De bron bevat geen herkenbare artikels.");
       return {source, items, status:{id:source.id, name:source.name, ok:true, items:items.length}};
     } catch (error) {
       return {source, items:[], status:{id:source.id, name:source.name, ok:false, items:0, reason:safeReason(error)}};
@@ -1078,6 +1089,35 @@ function safeReason(error) {
   if (/HTTP \d+/.test(message)) return message;
   if (/timeout|abort/i.test(message)) return "Time-out bij het ophalen.";
   return "Feed niet bereikbaar of onverwacht formaat.";
+}
+
+function parseAlJazeeraCategoryPage(html, source) {
+  if (typeof html !== "string" || !html.trim()) return [];
+  const articles = new Map();
+  for (const match of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi)) {
+    const hrefMatch = match[1].match(/\bhref\s*=\s*(["'])(.*?)\1/i);
+    if (!hrefMatch) continue;
+    let url;
+    try { url = new URL(decodeHtmlEntities(hrefMatch[2]), "https://www.aljazeera.com"); } catch { continue; }
+    if (url.protocol !== "https:" || !["www.aljazeera.com", "aljazeera.com"].includes(url.hostname.toLowerCase())) continue;
+    if (!/^\/(?:(?:news|features|opinions|opinion|economy|program|sports)\/|news\/liveblog\/|video\/newsfeed\/)\d{4}\/\d{1,2}\/\d{1,2}\//i.test(url.pathname)) continue;
+    const titleAttribute = match[1].match(/\b(?:aria-label|title)\s*=\s*(["'])(.*?)\1/i)?.[2] || "";
+    const title = htmlToPlainText(match[2]) || htmlToPlainText(titleAttribute);
+    if (title.length < 8 || title.length > 240) continue;
+    const link = "https://www.aljazeera.com" + url.pathname + url.search;
+    const key = canonicalLink(link);
+    if (!key || articles.has(key) || isSportsArticle({title, link}) || isEditorialCartoon({title, link})) continue;
+    const dateMatch = url.pathname.match(/\/(\d{4})\/(\d{1,2})\/(\d{1,2})\//);
+    const published = dateMatch ? new Date(Date.UTC(Number(dateMatch[1]), Number(dateMatch[2]) - 1, Number(dateMatch[3]), 12)).toISOString() : "";
+    articles.set(key, {
+      title, link, image:"", imageAlt:title, categories:["Middle East"], mediaType:"", published, summary:"",
+      source:source.name, sourceId:source.id, origin:source.origin, region:source.filterRegion || "unassigned",
+      europeSection:"other", northAmericaSection:"other", oceaniaSection:"other",
+      classificationBasis:source.filterRegion ? "vaste bronindeling" : "geen broncategorie ingesteld",
+      topics:classifyTopics(title), domain:url.hostname.replace(/^www\./, ""),
+    });
+  }
+  return [...articles.values()].slice(0, 30);
 }
 
 function parseFeed(xml, source) {
@@ -1314,7 +1354,7 @@ const ARTICLE_HOSTS = [
   "politico.eu", "politico.com", "vrt.be", "vrtnws.be", "cnn.com",
   "globalnews.ca", "jornada.com.mx", "mercopress.com", "lemonde.fr",
   "elpais.com", "rainews.it", "africanews.com", "allafrica.com",
-  "bbc.com", "bbc.co.uk", "bbci.co.uk", "news24.com", "sbs.com.au", "theconversation.com",
+  "bbc.com", "bbc.co.uk", "bbci.co.uk", "news24.com", "sbs.com.au", "theconversation.com", "aljazeera.com",
 ];
 
 class SummaryError extends Error {
@@ -1492,4 +1532,4 @@ async function summaryResponse(request, apiKey) {
   }
 }
 
-export {SOURCES, getNews, parseFeed, classifyRegion, classifyEuropeSection, classifyTopics, groupStories, isSportsArticle, checkedArticleUrl, extractArticleText, summarizeArticle, articleResponse, summaryResponse};
+export {SOURCES, getNews, parseFeed, parseAlJazeeraCategoryPage, classifyRegion, classifyEuropeSection, classifyTopics, groupStories, isSportsArticle, checkedArticleUrl, extractArticleText, summarizeArticle, articleResponse, summaryResponse};
